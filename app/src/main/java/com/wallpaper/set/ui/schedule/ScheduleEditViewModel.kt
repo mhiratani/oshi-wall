@@ -1,0 +1,154 @@
+package com.wallpaper.set.ui.schedule
+
+import android.app.AlarmManager
+import android.app.Application
+import android.content.Context
+import android.os.Build
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.wallpaper.set.SetWallpaperApp
+import com.wallpaper.set.data.model.DayOfWeek
+import com.wallpaper.set.data.model.Schedule
+import com.wallpaper.set.data.model.Wallpaper
+import com.wallpaper.set.service.WallpaperScheduler
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class ScheduleEditUiState(
+    val id: Long = 0,
+    val hour: Int = 7,
+    val minute: Int = 0,
+    val selectedDays: Set<DayOfWeek> = emptySet(),
+    val wallpaperId: Long = 0,
+    val wallpaperTarget: Int = 2, // 0=home, 1=lock, 2=both
+    val isLoading: Boolean = false,
+    val isSaved: Boolean = false,
+    val needsExactAlarmPermission: Boolean = false
+)
+
+class ScheduleEditViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application as SetWallpaperApp
+    private val scheduleRepository = app.scheduleRepository
+    private val wallpaperRepository = app.wallpaperRepository
+
+    private val _uiState = MutableStateFlow(ScheduleEditUiState())
+    val uiState: StateFlow<ScheduleEditUiState> = _uiState.asStateFlow()
+
+    val wallpapers: StateFlow<List<Wallpaper>> = wallpaperRepository.allWallpapers
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun loadSchedule(id: Long) {
+        if (id <= 0) return
+        viewModelScope.launch {
+            val schedule = scheduleRepository.getById(id)
+            if (schedule != null) {
+                _uiState.value = ScheduleEditUiState(
+                    id = schedule.id,
+                    hour = schedule.hour,
+                    minute = schedule.minute,
+                    selectedDays = DayOfWeek.fromBitmask(schedule.daysOfWeek),
+                    wallpaperId = schedule.wallpaperId,
+                    wallpaperTarget = schedule.wallpaperTarget
+                )
+            }
+        }
+    }
+
+    fun updateHour(hour: Int) {
+        _uiState.value = _uiState.value.copy(hour = hour)
+    }
+
+    fun updateMinute(minute: Int) {
+        _uiState.value = _uiState.value.copy(minute = minute)
+    }
+
+    fun toggleDay(day: DayOfWeek) {
+        val currentDays = _uiState.value.selectedDays.toMutableSet()
+        if (currentDays.contains(day)) {
+            currentDays.remove(day)
+        } else {
+            currentDays.add(day)
+        }
+        _uiState.value = _uiState.value.copy(selectedDays = currentDays)
+    }
+
+    fun updateWallpaperId(id: Long) {
+        _uiState.value = _uiState.value.copy(wallpaperId = id)
+    }
+
+    fun updateWallpaperTarget(target: Int) {
+        _uiState.value = _uiState.value.copy(wallpaperTarget = target)
+    }
+
+    fun canScheduleExactAlarms(): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val alarmManager = getApplication<Application>()
+                .getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            return alarmManager.canScheduleExactAlarms()
+        }
+        return true
+    }
+
+    fun dismissPermissionDialog() {
+        _uiState.value = _uiState.value.copy(needsExactAlarmPermission = false)
+    }
+
+    fun save() {
+        val state = _uiState.value
+        if (state.wallpaperId == 0L) return
+
+        if (!canScheduleExactAlarms()) {
+            _uiState.value = _uiState.value.copy(needsExactAlarmPermission = true)
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.value = state.copy(isLoading = true)
+            val schedule = Schedule(
+                id = state.id,
+                wallpaperId = state.wallpaperId,
+                hour = state.hour,
+                minute = state.minute,
+                daysOfWeek = DayOfWeek.toBitmask(state.selectedDays),
+                wallpaperTarget = state.wallpaperTarget,
+                isEnabled = true
+            )
+
+            if (state.id == 0L) {
+                val newId = scheduleRepository.insert(schedule)
+                WallpaperScheduler.scheduleAlarm(
+                    getApplication(),
+                    schedule.copy(id = newId)
+                )
+            } else {
+                // Cancel old alarm before update
+                val oldSchedule = scheduleRepository.getById(state.id)
+                if (oldSchedule != null) {
+                    WallpaperScheduler.cancelAlarm(getApplication(), oldSchedule)
+                }
+                scheduleRepository.update(schedule)
+                WallpaperScheduler.scheduleAlarm(getApplication(), schedule)
+            }
+
+            _uiState.value = _uiState.value.copy(isLoading = false, isSaved = true)
+        }
+    }
+
+    fun delete() {
+        val state = _uiState.value
+        if (state.id == 0L) return
+
+        viewModelScope.launch {
+            val schedule = scheduleRepository.getById(state.id)
+            if (schedule != null) {
+                WallpaperScheduler.cancelAlarm(getApplication(), schedule)
+                scheduleRepository.delete(schedule)
+            }
+            _uiState.value = _uiState.value.copy(isSaved = true)
+        }
+    }
+}

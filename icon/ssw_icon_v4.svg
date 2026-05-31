@@ -1,0 +1,111 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="iconClip">
+      <rect width="512" height="512" rx="108"/>
+    </clipPath>
+    <clipPath id="phoneScreen">
+      <rect x="148" y="28" width="216" height="432" rx="18"/>
+    </clipPath>
+    <clipPath id="sunClipScreen">
+      <rect x="148" y="28" width="216" height="262"/>
+    </clipPath>
+    <clipPath id="sunClipBg">
+      <rect x="0" y="0" width="512" height="300"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#iconClip)">
+    <!-- Background sky -->
+    <rect width="512" height="512" fill="#ff6b35"/>
+    <rect y="200" width="512" height="312" fill="#ef476f" opacity="0.4"/>
+
+    <!-- Background sun (clipped at horizon y=300) -->
+    <g clip-path="url(#sunClipBg)">
+      <circle cx="256" cy="300" r="55" fill="#ffba08" opacity="0.5"/>
+      <circle cx="256" cy="300" r="40" fill="#ffd166" opacity="0.6"/>
+    </g>
+
+    <!-- Background water (covers bottom half of sun) -->
+    <rect y="300" width="512" height="212" fill="#0077b6" opacity="0.85"/>
+
+    <!-- Sun reflection on water -->
+    <line x1="235" y1="308" x2="277" y2="308" stroke="#ffd166" stroke-width="2" opacity="0.3"/>
+    <line x1="240" y1="320" x2="272" y2="320" stroke="#ffd166" stroke-width="1.5" opacity="0.2"/>
+    <line x1="245" y1="332" x2="267" y2="332" stroke="#ffd166" stroke-width="1" opacity="0.15"/>
+
+    <!-- Background water shimmer -->
+    <line x1="15" y1="340" x2="80" y2="340" stroke="#48cae4" stroke-width="1.5" opacity="0.3"/>
+    <line x1="430" y1="330" x2="500" y2="330" stroke="#48cae4" stroke-width="1.5" opacity="0.3"/>
+    <line x1="20" y1="380" x2="95" y2="380" stroke="#48cae4" stroke-width="1.5" opacity="0.2"/>
+    <line x1="415" y1="375" x2="495" y2="375" stroke="#48cae4" stroke-width="1.5" opacity="0.2"/>
+    <line x1="10" y1="420" x2="85" y2="420" stroke="#48cae4" stroke-width="1.5" opacity="0.15"/>
+    <line x1="425" y1="420" x2="500" y2="420" stroke="#48cae4" stroke-width="1.5" opacity="0.15"/>
+    <line x1="25" y1="460" x2="100" y2="460" stroke="#48cae4" stroke-width="1.5" opacity="0.1"/>
+    <line x1="410" y1="465" x2="498" y2="465" stroke="#48cae4" stroke-width="1.5" opacity="0.1"/>
+
+    <!-- Background distant sailboats -->
+    <g transform="translate(50, 285)" opacity="0.3">
+      <line x1="0" y1="-14" x2="0" y2="8" stroke="#f8f9fa" stroke-width="1.2"/>
+      <polygon points="0,-14 0,5 10,-1" fill="#f8f9fa" opacity="0.6"/>
+    </g>
+    <g transform="translate(472, 288)" opacity="0.25">
+      <line x1="0" y1="-12" x2="0" y2="7" stroke="#f8f9fa" stroke-width="1.2"/>
+      <polygon points="0,-12 0,4 9,-1" fill="#f8f9fa" opacity="0.6"/>
+    </g>
+
+    <!-- Phone body -->
+    <rect x="140" y="18" width="232" height="452" rx="26" fill="#1a1a1a"/>
+    <rect x="148" y="28" width="216" height="432" rx="18" fill="#0d1b2a"/>
+
+    <!-- Phone screen content -->
+    <g clip-path="url(#phoneScreen)">
+      <!-- Sky -->
+      <rect x="148" y="28" width="216" height="432" fill="#ff8c42"/>
+      <rect x="148" y="210" width="216" height="250" fill="#ef476f" opacity="0.5"/>
+
+      <!-- Sun on screen (clipped at horizon y=290) -->
+      <g clip-path="url(#sunClipScreen)">
+        <circle cx="256" cy="290" r="40" fill="#ffba08"/>
+        <circle cx="256" cy="290" r="28" fill="#ffd166"/>
+      </g>
+
+      <!-- Water on screen (covers sun bottom) -->
+      <rect x="148" y="290" width="216" height="170" fill="#0096c7"/>
+
+      <!-- Sun reflection on screen water -->
+      <line x1="238" y1="298" x2="274" y2="298" stroke="#ffd166" stroke-width="1.5" opacity="0.35"/>
+      <line x1="242" y1="310" x2="270" y2="310" stroke="#ffd166" stroke-width="1" opacity="0.25"/>
+      <line x1="246" y1="322" x2="266" y2="322" stroke="#ffd166" stroke-width="0.8" opacity="0.15"/>
+
+      <!-- Clouds -->
+      <ellipse cx="195" cy="100" rx="22" ry="9" fill="#f8f9fa" opacity="0.25"/>
+      <ellipse cx="320" cy="135" rx="18" ry="7" fill="#f8f9fa" opacity="0.2"/>
+
+      <!-- Water shimmer on screen -->
+      <line x1="165" y1="330" x2="215" y2="330" stroke="#48cae4" stroke-width="1" opacity="0.4"/>
+      <line x1="285" y1="345" x2="345" y2="345" stroke="#48cae4" stroke-width="1" opacity="0.35"/>
+      <line x1="170" y1="370" x2="230" y2="370" stroke="#48cae4" stroke-width="1" opacity="0.3"/>
+      <line x1="280" y1="390" x2="350" y2="390" stroke="#48cae4" stroke-width="1" opacity="0.25"/>
+      <line x1="175" y1="415" x2="235" y2="415" stroke="#48cae4" stroke-width="1" opacity="0.2"/>
+      <line x1="270" y1="435" x2="340" y2="435" stroke="#48cae4" stroke-width="1" opacity="0.15"/>
+
+      <!-- Sailboat on screen (foreground, large) -->
+      <g transform="translate(220, 340)">
+        <line x1="0" y1="-55" x2="0" y2="30" stroke="#e9ecef" stroke-width="2.5"/>
+        <polygon points="0,-55 0,18 35,-10" fill="#f8f9fa"/>
+        <polygon points="-2,-45 -2,18 -28,-5" fill="#dee2e6"/>
+        <path d="M-28,30 Q0,40 35,30" stroke="#1a1a1a" stroke-width="2" fill="none"/>
+      </g>
+
+      <!-- Status bar -->
+      <text x="168" y="52" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#f8f9fa" opacity="0.8">9:41</text>
+
+      <!-- Clock widget -->
+      <text x="256" y="200" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="44" font-weight="500" fill="#f8f9fa" opacity="0.9">9:41</text>
+      <text x="256" y="222" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#f8f9fa" opacity="0.55">Saturday, April 18</text>
+    </g>
+
+    <!-- Phone notch -->
+    <rect x="224" y="24" width="64" height="6" rx="3" fill="#1a1a1a"/>
+  </g>
+</svg>

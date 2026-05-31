@@ -1,0 +1,313 @@
+package com.wallpaper.set.ui.wallpaper
+
+import android.net.Uri
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.wallpaper.set.data.model.Wallpaper
+import com.wallpaper.set.data.model.WallpaperTarget
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WallpaperListScreen(
+    onAddWallpaper: () -> Unit,
+    onEditWallpaper: (Long) -> Unit,
+    viewModel: WallpaperListViewModel = viewModel()
+) {
+    val wallpapers by viewModel.wallpapers.collectAsState()
+    val userMessage by viewModel.userMessage.collectAsState()
+    val isSettingWallpaper by viewModel.isSettingWallpaper.collectAsState()
+    var showDeleteDialog by remember { mutableStateOf<Wallpaper?>(null) }
+    var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Show snackbar when there's a user message
+    LaunchedEffect(userMessage) {
+        userMessage?.let {
+            snackbarHostState.showSnackbar(it)
+            viewModel.clearMessage()
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                title = { Text("壁紙") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                expandedHeight = 48.dp
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddWallpaper) {
+                Icon(Icons.Default.Add, contentDescription = "壁紙を追加")
+            }
+        }
+    ) { paddingValues ->
+        if (wallpapers.isEmpty()) {
+            EmptyWallpaperContent(modifier = Modifier.padding(paddingValues))
+        } else {
+            WallpaperRow(
+                wallpapers = wallpapers,
+                onTap = { onEditWallpaper(it.id) },
+                onLongPress = { showDeleteDialog = it },
+                onSetNow = { showTargetDialog = it },
+                modifier = Modifier.padding(paddingValues)
+            )
+        }
+    }
+
+    // Delete confirmation dialog
+    showDeleteDialog?.let { wallpaper ->
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = null },
+            title = { Text("壁紙を削除") },
+            text = { Text("「${wallpaper.title}」を削除しますか？\n関連するスケジュールも削除されます。") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteWallpaper(wallpaper)
+                        showDeleteDialog = null
+                    }
+                ) { Text("削除") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = null }) { Text("キャンセル") }
+            }
+        )
+    }
+
+    // Wallpaper target selection dialog
+    showTargetDialog?.let { wallpaper ->
+        WallpaperTargetDialog(
+            onDismiss = { showTargetDialog = null },
+            onConfirm = { target ->
+                viewModel.setWallpaperNow(wallpaper, target)
+                showTargetDialog = null
+            }
+        )
+    }
+
+    // Loading overlay while setting wallpaper
+    if (isSettingWallpaper) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.5f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+                Text(
+                    text = "壁紙を設定中…",
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun WallpaperTargetDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (WallpaperTarget) -> Unit
+) {
+    var selectedTarget by remember { mutableIntStateOf(2) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("適用先を選択") },
+        text = {
+            Column {
+                WallpaperTarget.entries.forEach { target ->
+                    androidx.compose.foundation.layout.Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { selectedTarget = target.value }
+                            .padding(vertical = 4.dp)
+                    ) {
+                        RadioButton(
+                            selected = selectedTarget == target.value,
+                            onClick = { selectedTarget = target.value }
+                        )
+                        Text(
+                            text = target.label,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(WallpaperTarget.fromValue(selectedTarget)) }
+            ) { Text("設定") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("キャンセル") }
+        }
+    )
+}
+
+@Composable
+private fun EmptyWallpaperContent(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = Icons.Default.Wallpaper,
+                contentDescription = null,
+                modifier = Modifier.padding(bottom = 16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+            )
+            Text(
+                text = "壁紙がまだ登録されていません",
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WallpaperRow(
+    wallpapers: List<Wallpaper>,
+    onTap: (Wallpaper) -> Unit,
+    onLongPress: (Wallpaper) -> Unit,
+    onSetNow: (Wallpaper) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(wallpapers.size) {
+        if (wallpapers.isNotEmpty()) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
+    LazyRow(
+        state = listState,
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+    ) {
+        items(wallpapers, key = { it.id }) { wallpaper ->
+            WallpaperGridItem(
+                wallpaper = wallpaper,
+                onTap = { onTap(wallpaper) },
+                onLongPress = { onLongPress(wallpaper) },
+                onSetNow = { onSetNow(wallpaper) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WallpaperGridItem(
+    wallpaper: Wallpaper,
+    onTap: () -> Unit,
+    onLongPress: () -> Unit,
+    onSetNow: () -> Unit
+) {
+    val context = LocalContext.current
+    val deviceAspectRatio = remember { getDeviceAspectRatio(context) }
+
+    Card(
+        modifier = Modifier
+            .width(160.dp)
+            .combinedClickable(
+                onClick = onTap,
+                onLongClick = onLongPress
+            ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column {
+            AsyncImage(
+                model = Uri.parse(wallpaper.imageUri),
+                contentDescription = wallpaper.title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(deviceAspectRatio)
+                    .clip(MaterialTheme.shapes.medium),
+                contentScale = ContentScale.Crop
+            )
+            Column(modifier = Modifier.padding(8.dp)) {
+                Text(
+                    text = wallpaper.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                FilledTonalButton(
+                    onClick = onSetNow,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("今すぐ設定", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}

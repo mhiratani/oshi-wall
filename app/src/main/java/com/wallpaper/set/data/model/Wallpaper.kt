@@ -1,0 +1,13 @@
+package com.wallpaper.set.data.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "wallpapers")
+data class Wallpaper(
+    @PrimaryKey(autoGenerate = true)
+    val id: Long = 0,
+    val title: String,
+    val imageUri: String,
+    val createdAt: Long = System.currentTimeMillis()
+)

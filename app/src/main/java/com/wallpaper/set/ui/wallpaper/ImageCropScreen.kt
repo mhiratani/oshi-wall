@@ -1,0 +1,336 @@
+
+package com.wallpaper.set.ui.wallpaper
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+@Composable
+fun ImageCropScreen(
+    imageUri: String,
+    onCropComplete: (String) -> Unit,
+    onCancel: () -> Unit
+) {
+    val context = LocalContext.current
+
+    // Get device screen aspect ratio (width / height)
+    val screenAspectRatio = remember {
+        getDeviceAspectRatio(context)
+    }
+
+    // Load bitmap
+    val bitmap = remember(imageUri) {
+        try {
+            val uri = Uri.parse(imageUri)
+            val inputStream = context.contentResolver.openInputStream(uri)
+            val bmp = BitmapFactory.decodeStream(inputStream)
+            inputStream?.close()
+            bmp
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    if (bitmap == null) {
+        LaunchedEffect(Unit) { onCancel() }
+        return
+    }
+
+    // Clean up bitmap when leaving the composable to prevent memory leak
+    DisposableEffect(bitmap) {
+        onDispose {
+            if (!bitmap.isRecycled) {
+                bitmap.recycle()
+            }
+        }
+    }
+
+    var scale by remember { mutableFloatStateOf(1f) }
+    var minScale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
+    var initialized by remember { mutableStateOf(false) }
+
+    // Calculate crop rect based on device aspect ratio
+    val cropRect = remember(containerSize, screenAspectRatio) {
+        if (containerSize.width == 0 || containerSize.height == 0) return@remember Rect.Zero
+
+        val containerW = containerSize.width.toFloat()
+        val containerH = containerSize.height.toFloat()
+
+        val cropW: Float
+        val cropH: Float
+        if (containerW / containerH > screenAspectRatio) {
+            cropH = containerH * 0.85f
+            cropW = cropH * screenAspectRatio
+        } else {
+            cropW = containerW * 0.85f
+            cropH = cropW / screenAspectRatio
+        }
+
+        val left = (containerW - cropW) / 2f
+        val top = (containerH - cropH) / 2f
+        Rect(left, top, left + cropW, top + cropH)
+    }
+
+    // Initialize scale and center image on crop rect
+    // Recalculate whenever containerSize or cropRect becomes valid
+    LaunchedEffect(cropRect) {
+        if (cropRect == Rect.Zero) return@LaunchedEffect
+        if (containerSize.width == 0 || containerSize.height == 0) return@LaunchedEffect
+
+        val bmpW = bitmap.width.toFloat()
+        val bmpH = bitmap.height.toFloat()
+        val cropW = cropRect.width
+        val cropH = cropRect.height
+
+        // Compute scale: for portrait images match height; for landscape cover crop rect
+        val newScale = if (bmpH >= bmpW) {
+            val scaleByHeight = cropH / bmpH
+            val scaledW = bmpW * scaleByHeight
+            if (scaledW >= cropW) scaleByHeight else cropW / bmpW
+        } else {
+            max(cropW / bmpW, cropH / bmpH)
+        }
+
+        val newOffset = Offset(
+            cropRect.center.x - bmpW * newScale / 2f,
+            cropRect.center.y - bmpH * newScale / 2f
+        )
+
+        minScale = newScale
+        scale = newScale
+        offset = newOffset
+        initialized = true
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+    ) {
+        // Image + gesture area
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onSizeChanged { containerSize = it }
+                .pointerInput(minScale) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        val newScale = (scale * zoom).coerceIn(
+                            minScale,
+                            minScale * 5f
+                        )
+
+                        val imgW = bitmap.width * newScale
+                        val imgH = bitmap.height * newScale
+
+                        var newOffsetX = offset.x + pan.x
+                        var newOffsetY = offset.y + pan.y
+
+                        // Constrain so image always covers the crop rect
+                        if (cropRect != Rect.Zero) {
+                            newOffsetX = newOffsetX.coerceIn(
+                                cropRect.right - imgW,
+                                cropRect.left
+                            )
+                            newOffsetY = newOffsetY.coerceIn(
+                                cropRect.bottom - imgH,
+                                cropRect.top
+                            )
+                        }
+
+                        scale = newScale
+                        offset = Offset(newOffsetX, newOffsetY)
+                    }
+                }
+        ) {
+            // Draw the image
+            val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                drawImage(
+                    image = imageBitmap,
+                    dstOffset = IntOffset(offset.x.roundToInt(), offset.y.roundToInt()),
+                    dstSize = IntSize(
+                        (bitmap.width * scale).roundToInt(),
+                        (bitmap.height * scale).roundToInt()
+                    )
+                )
+            }
+
+            // Draw overlay (dim area outside crop rect) + crop border
+            if (cropRect != Rect.Zero) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val fullPath = Path().apply {
+                        addRect(Rect(0f, 0f, size.width, size.height))
+                    }
+                    val cropPath = Path().apply {
+                        addRect(cropRect)
+                    }
+                    val overlayPath = Path().apply {
+                        op(fullPath, cropPath, PathOperation.Difference)
+                    }
+                    drawPath(overlayPath, Color.Black.copy(alpha = 0.6f))
+
+                    // Crop border
+                    drawRect(
+                        color = Color.White,
+                        topLeft = Offset(cropRect.left, cropRect.top),
+                        size = Size(cropRect.width, cropRect.height),
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+
+                    // Grid lines (rule of thirds)
+                    val thirdW = cropRect.width / 3f
+                    val thirdH = cropRect.height / 3f
+                    for (i in 1..2) {
+                        // Vertical lines
+                        drawLine(
+                            color = Color.White.copy(alpha = 0.4f),
+                            start = Offset(cropRect.left + thirdW * i, cropRect.top),
+                            end = Offset(cropRect.left + thirdW * i, cropRect.bottom),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                        // Horizontal lines
+                        drawLine(
+                            color = Color.White.copy(alpha = 0.4f),
+                            start = Offset(cropRect.left, cropRect.top + thirdH * i),
+                            end = Offset(cropRect.right, cropRect.top + thirdH * i),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                    }
+                }
+            }
+        }
+
+        // Top bar: Cancel / Confirm buttons
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+                .align(Alignment.TopCenter),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(
+                onClick = onCancel,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = Color.Black.copy(alpha = 0.5f),
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(Icons.Default.Close, contentDescription = "キャンセル")
+            }
+
+            IconButton(
+                onClick = {
+                    val croppedUri = cropAndSave(context, bitmap, scale, offset, cropRect)
+                    if (croppedUri != null) {
+                        onCropComplete(croppedUri)
+                    } else {
+                        onCancel()
+                    }
+                },
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = Color.Black.copy(alpha = 0.5f),
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(Icons.Default.Check, contentDescription = "完了")
+            }
+        }
+    }
+}
+
+/**
+ * Crop the visible area within the crop rect and save to internal storage.
+ */
+private fun cropAndSave(
+    context: Context,
+    bitmap: Bitmap,
+    scale: Float,
+    offset: Offset,
+    cropRect: Rect
+): String? {
+    return try {
+        // Map crop rect back to original bitmap coordinates
+        val srcLeft = ((cropRect.left - offset.x) / scale).roundToInt().coerceIn(0, bitmap.width - 1)
+        val srcTop = ((cropRect.top - offset.y) / scale).roundToInt().coerceIn(0, bitmap.height - 1)
+        val srcWidth = (cropRect.width / scale).roundToInt().coerceIn(1, bitmap.width - srcLeft)
+        val srcHeight = (cropRect.height / scale).roundToInt().coerceIn(1, bitmap.height - srcTop)
+
+        val cropped = Bitmap.createBitmap(bitmap, srcLeft, srcTop, srcWidth, srcHeight)
+
+        // Save to internal storage
+        val dir = File(context.filesDir, "wallpapers")
+        if (!dir.exists()) dir.mkdirs()
+
+        val file = File(dir, "wallpaper_${System.currentTimeMillis()}.jpg")
+        FileOutputStream(file).use { out ->
+            cropped.compress(Bitmap.CompressFormat.JPEG, 95, out)
+        }
+        cropped.recycle()
+
+        Uri.fromFile(file).toString()
+    } catch (e: Exception) {
+        e.printStackTrace()
+        null
+    }
+}
+
+/**
+ * Get the device screen aspect ratio (width / height).
+ * Uses DisplayMetrics to get the actual screen portrait dimensions.
+ */
+fun getDeviceAspectRatio(context: Context): Float {
+    val dm = context.resources.displayMetrics
+    val w = dm.widthPixels
+    val h = dm.heightPixels
+    // Always return portrait ratio (shorter side / longer side)
+    val shorter = minOf(w, h).toFloat()
+    val longer = maxOf(w, h).toFloat()
+    return shorter / longer
+}

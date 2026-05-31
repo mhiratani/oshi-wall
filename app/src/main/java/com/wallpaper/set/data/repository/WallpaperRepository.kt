@@ -1,0 +1,19 @@
+package com.wallpaper.set.data.repository
+
+import com.wallpaper.set.data.db.WallpaperDao
+import com.wallpaper.set.data.model.Wallpaper
+import kotlinx.coroutines.flow.Flow
+
+class WallpaperRepository(private val wallpaperDao: WallpaperDao) {
+    val allWallpapers: Flow<List<Wallpaper>> = wallpaperDao.getAll()
+
+    suspend fun getById(id: Long): Wallpaper? = wallpaperDao.getById(id)
+
+    suspend fun insert(wallpaper: Wallpaper): Long = wallpaperDao.insert(wallpaper)
+
+    suspend fun update(wallpaper: Wallpaper) = wallpaperDao.update(wallpaper)
+
+    suspend fun delete(wallpaper: Wallpaper) = wallpaperDao.delete(wallpaper)
+
+    suspend fun deleteById(id: Long) = wallpaperDao.deleteById(id)
+}

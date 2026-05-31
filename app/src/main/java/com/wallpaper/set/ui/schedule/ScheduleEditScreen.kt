@@ -1,0 +1,350 @@
+package com.wallpaper.set.ui.schedule
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.wallpaper.set.data.model.DayOfWeek
+import com.wallpaper.set.data.model.WallpaperTarget
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScheduleEditScreen(
+    scheduleId: Long = 0,
+    onNavigateBack: () -> Unit,
+    viewModel: ScheduleEditViewModel = viewModel()
+) {
+    val uiState by viewModel.uiState.collectAsState()
+    val wallpapers by viewModel.wallpapers.collectAsState()
+
+    LaunchedEffect(scheduleId) {
+        viewModel.loadSchedule(scheduleId)
+    }
+
+    LaunchedEffect(uiState.isSaved) {
+        if (uiState.isSaved) {
+            onNavigateBack()
+        }
+    }
+
+    val isEditing = scheduleId > 0
+
+    // Exact alarm permission dialog
+    if (uiState.needsExactAlarmPermission) {
+        val context = LocalContext.current
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissPermissionDialog() },
+            title = { Text("権限が必要です") },
+            text = {
+                Text("スケジュールによる壁紙の自動切り替えには「正確なアラーム」の権限が必要です。設定画面で許可してください。")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                Uri.parse("package:${context.packageName}")
+                            )
+                        )
+                    }
+                    viewModel.dismissPermissionDialog()
+                }) {
+                    Text("設定を開く")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissPermissionDialog() }) {
+                    Text("キャンセル")
+                }
+            }
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (isEditing) "スケジュールを編集" else "スケジュールを追加") },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                    }
+                },
+                actions = {
+                    if (isEditing) {
+                        IconButton(onClick = { viewModel.delete() }) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "削除",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ),
+                expandedHeight = 48.dp
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // Time Picker - use key(uiState.id) to re-create TimePicker when schedule data is loaded
+            key(uiState.id) {
+                val timePickerState = rememberTimePickerState(
+                    initialHour = uiState.hour,
+                    initialMinute = uiState.minute,
+                    is24Hour = true
+                )
+
+                // Sync time picker state changes back to ViewModel
+                LaunchedEffect(timePickerState.hour, timePickerState.minute) {
+                    viewModel.updateHour(timePickerState.hour)
+                    viewModel.updateMinute(timePickerState.minute)
+                }
+
+                TimePicker(state = timePickerState)
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Day of week selection (alarm-style circular buttons)
+            Text(
+                text = "繰り返し",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                DayOfWeek.entries.forEach { day ->
+                    val isSelected = uiState.selectedDays.contains(day)
+                    Surface(
+                        modifier = Modifier.size(40.dp),
+                        shape = CircleShape,
+                        color = if (isSelected)
+                            MaterialTheme.colorScheme.primary
+                        else
+                            MaterialTheme.colorScheme.surfaceVariant,
+                        onClick = { viewModel.toggleDay(day) }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = day.shortLabel,
+                                color = if (isSelected)
+                                    MaterialTheme.colorScheme.onPrimary
+                                else
+                                    MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (uiState.selectedDays.isEmpty()) {
+                Text(
+                    text = "曜日を選択しない場合、毎日指定時刻に実行されます",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Wallpaper target selection
+            Text(
+                text = "適用先",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            )
+
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                WallpaperTarget.entries.forEachIndexed { index, target ->
+                    SegmentedButton(
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = WallpaperTarget.entries.size
+                        ),
+                        onClick = { viewModel.updateWallpaperTarget(target.value) },
+                        selected = uiState.wallpaperTarget == target.value,
+                        icon = {
+                            if (uiState.wallpaperTarget == target.value) {
+                                Icon(
+                                    Icons.Default.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    ) {
+                        Text(target.label)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Wallpaper selection
+            Text(
+                text = "壁紙を選択",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+            )
+
+            if (wallpapers.isEmpty()) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Text(
+                        text = "壁紙がまだ登録されていません\n先に壁紙タブから壁紙を追加してください",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(wallpapers, key = { it.id }) { wallpaper ->
+                        val isSelected = uiState.wallpaperId == wallpaper.id
+                        Card(
+                            modifier = Modifier
+                                .width(100.dp)
+                                .clickable { viewModel.updateWallpaperId(wallpaper.id) },
+                            border = if (isSelected)
+                                BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
+                            else
+                                null,
+                            elevation = CardDefaults.cardElevation(
+                                defaultElevation = if (isSelected) 4.dp else 1.dp
+                            )
+                        ) {
+                            Column {
+                                AsyncImage(
+                                    model = Uri.parse(wallpaper.imageUri),
+                                    contentDescription = wallpaper.title,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(140.dp)
+                                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                                    contentScale = ContentScale.Crop
+                                )
+                                Text(
+                                    text = wallpaper.title,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(4.dp),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Save button
+            Button(
+                onClick = { viewModel.save() },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = uiState.wallpaperId != 0L && !uiState.isLoading
+            ) {
+                Text(if (isEditing) "更新" else "保存")
+            }
+
+            if (isEditing) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = { viewModel.delete() },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    )
+                ) {
+                    Text("このスケジュールを削除")
+                }
+            }
+        }
+    }
+}
