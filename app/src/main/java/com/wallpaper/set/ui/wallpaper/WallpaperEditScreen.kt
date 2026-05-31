@@ -79,9 +79,10 @@ fun WallpaperEditScreen(
     }
 
     // Show crop screen as a full-screen overlay if we have a pending crop URI
-    if (pendingCropUri != null) {
+    val cropUri = pendingCropUri
+    if (cropUri != null) {
         ImageCropScreen(
-            imageUri = pendingCropUri!!,
+            imageUri = cropUri,
             onCropComplete = { croppedUri ->
                 viewModel.updateImageUri(croppedUri)
                 pendingCropUri = null

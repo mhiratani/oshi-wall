@@ -37,9 +37,14 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
 
     fun deleteWallpaper(wallpaper: Wallpaper) {
         viewModelScope.launch {
-            // Delete the cropped image file from internal storage if it exists
-            deleteInternalFileIfExists(wallpaper.imageUri)
-            repository.delete(wallpaper)
+            try {
+                // Delete the cropped image file from internal storage if it exists
+                deleteInternalFileIfExists(wallpaper.imageUri)
+                repository.delete(wallpaper)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _userMessage.value = "削除に失敗しました"
+            }
         }
     }
 

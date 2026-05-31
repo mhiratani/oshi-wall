@@ -38,6 +38,23 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Allow plain JVM unit tests to reference Android framework constants
+    // (e.g. WallpaperManager.FLAG_*) without hitting "Stub!" exceptions.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
+    // Make the exported Room schemas available to migration tests.
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
+}
+
+// Export Room schema JSON to app/schemas so schema changes are tracked in Git
+// and can be validated by Room migration tests.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // Workaround for AGP 9.x: Android Studio tries to run :app:testClasses which no longer exists
@@ -69,6 +86,7 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)

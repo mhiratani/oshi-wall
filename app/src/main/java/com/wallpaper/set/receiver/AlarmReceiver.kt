@@ -72,6 +72,11 @@ class AlarmReceiver : BroadcastReceiver() {
 
                 // Reschedule for next occurrence
                 WallpaperScheduler.scheduleAlarm(context, schedule)
+            } catch (e: Throwable) {
+                // Guard the whole coroutine body: DB access (getById) or
+                // scheduleAlarm may throw outside the inner try. An uncaught
+                // exception here would crash the entire app process.
+                Log.e(TAG, "Failed to process alarm for schedule $scheduleId", e)
             } finally {
                 pendingResult.finish()
             }

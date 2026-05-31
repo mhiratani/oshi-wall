@@ -3,6 +3,7 @@ package com.wallpaper.set.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import com.wallpaper.set.SetWallpaperApp
 import com.wallpaper.set.service.WallpaperScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -10,6 +11,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class BootReceiver : BroadcastReceiver() {
+
+    companion object {
+        private const val TAG = "BootReceiver"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             // goAsync() to prevent process being killed before async work completes
@@ -20,6 +26,10 @@ class BootReceiver : BroadcastReceiver() {
                 try {
                     val enabledSchedules = app.scheduleRepository.getEnabledSchedules()
                     WallpaperScheduler.rescheduleAll(context, enabledSchedules)
+                } catch (e: Throwable) {
+                    // An uncaught exception (DB error, etc.) would crash the
+                    // app process during boot; log and finish gracefully.
+                    Log.e(TAG, "Failed to reschedule alarms on boot", e)
                 } finally {
                     pendingResult.finish()
                 }

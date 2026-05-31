@@ -66,10 +66,10 @@ fun ImageCropScreen(
     val bitmap = remember(imageUri) {
         try {
             val uri = Uri.parse(imageUri)
-            val inputStream = context.contentResolver.openInputStream(uri)
-            val bmp = BitmapFactory.decodeStream(inputStream)
-            inputStream?.close()
-            bmp
+            // use {} guarantees the stream is closed even if decodeStream throws
+            context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                BitmapFactory.decodeStream(inputStream)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             null

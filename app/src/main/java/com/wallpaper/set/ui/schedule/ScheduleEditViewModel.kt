@@ -27,7 +27,8 @@ data class ScheduleEditUiState(
     val wallpaperTarget: Int = 2, // 0=home, 1=lock, 2=both
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
-    val needsExactAlarmPermission: Boolean = false
+    val needsExactAlarmPermission: Boolean = false,
+    val errorMessage: String? = null
 )
 
 class ScheduleEditViewModel(application: Application) : AndroidViewModel(application) {
@@ -44,18 +45,29 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
     fun loadSchedule(id: Long) {
         if (id <= 0) return
         viewModelScope.launch {
-            val schedule = scheduleRepository.getById(id)
-            if (schedule != null) {
-                _uiState.value = ScheduleEditUiState(
-                    id = schedule.id,
-                    hour = schedule.hour,
-                    minute = schedule.minute,
-                    selectedDays = DayOfWeek.fromBitmask(schedule.daysOfWeek),
-                    wallpaperId = schedule.wallpaperId,
-                    wallpaperTarget = schedule.wallpaperTarget
+            try {
+                val schedule = scheduleRepository.getById(id)
+                if (schedule != null) {
+                    _uiState.value = ScheduleEditUiState(
+                        id = schedule.id,
+                        hour = schedule.hour,
+                        minute = schedule.minute,
+                        selectedDays = DayOfWeek.fromBitmask(schedule.daysOfWeek),
+                        wallpaperId = schedule.wallpaperId,
+                        wallpaperTarget = schedule.wallpaperTarget
+                    )
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "スケジュールの読み込みに失敗しました"
                 )
             }
         }
+    }
+
+    fun dismissError() {
+        _uiState.value = _uiState.value.copy(errorMessage = null)
     }
 
     fun updateHour(hour: Int) {
@@ -107,34 +119,44 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         }
 
         viewModelScope.launch {
-            _uiState.value = state.copy(isLoading = true)
-            val schedule = Schedule(
-                id = state.id,
-                wallpaperId = state.wallpaperId,
-                hour = state.hour,
-                minute = state.minute,
-                daysOfWeek = DayOfWeek.toBitmask(state.selectedDays),
-                wallpaperTarget = state.wallpaperTarget,
-                isEnabled = true
-            )
-
-            if (state.id == 0L) {
-                val newId = scheduleRepository.insert(schedule)
-                WallpaperScheduler.scheduleAlarm(
-                    getApplication(),
-                    schedule.copy(id = newId)
+            _uiState.value = state.copy(isLoading = true, errorMessage = null)
+            try {
+                val schedule = Schedule(
+                    id = state.id,
+                    wallpaperId = state.wallpaperId,
+                    hour = state.hour,
+                    minute = state.minute,
+                    daysOfWeek = DayOfWeek.toBitmask(state.selectedDays),
+                    wallpaperTarget = state.wallpaperTarget,
+                    isEnabled = true
                 )
-            } else {
-                // Cancel old alarm before update
-                val oldSchedule = scheduleRepository.getById(state.id)
-                if (oldSchedule != null) {
-                    WallpaperScheduler.cancelAlarm(getApplication(), oldSchedule)
-                }
-                scheduleRepository.update(schedule)
-                WallpaperScheduler.scheduleAlarm(getApplication(), schedule)
-            }
 
-            _uiState.value = _uiState.value.copy(isLoading = false, isSaved = true)
+                if (state.id == 0L) {
+                    val newId = scheduleRepository.insert(schedule)
+                    WallpaperScheduler.scheduleAlarm(
+                        getApplication(),
+                        schedule.copy(id = newId)
+                    )
+                } else {
+                    // Cancel old alarm before update
+                    val oldSchedule = scheduleRepository.getById(state.id)
+                    if (oldSchedule != null) {
+                        WallpaperScheduler.cancelAlarm(getApplication(), oldSchedule)
+                    }
+                    scheduleRepository.update(schedule)
+                    WallpaperScheduler.scheduleAlarm(getApplication(), schedule)
+                }
+
+                _uiState.value = _uiState.value.copy(isLoading = false, isSaved = true)
+            } catch (e: Exception) {
+                // DB write or alarm scheduling failed; keep the user on screen
+                // with an error instead of crashing the app process.
+                e.printStackTrace()
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    errorMessage = "保存に失敗しました"
+                )
+            }
         }
     }
 
@@ -143,12 +165,19 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         if (state.id == 0L) return
 
         viewModelScope.launch {
-            val schedule = scheduleRepository.getById(state.id)
-            if (schedule != null) {
-                WallpaperScheduler.cancelAlarm(getApplication(), schedule)
-                scheduleRepository.delete(schedule)
+            try {
+                val schedule = scheduleRepository.getById(state.id)
+                if (schedule != null) {
+                    WallpaperScheduler.cancelAlarm(getApplication(), schedule)
+                    scheduleRepository.delete(schedule)
+                }
+                _uiState.value = _uiState.value.copy(isSaved = true)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _uiState.value = _uiState.value.copy(
+                    errorMessage = "削除に失敗しました"
+                )
             }
-            _uiState.value = _uiState.value.copy(isSaved = true)
         }
     }
 }
