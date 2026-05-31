@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Auto Backup rules (Android 11 and below).
+  The Room DB only stores references; the actual cropped wallpaper JPEGs live in
+  filesDir/wallpapers. Both must be backed up together, otherwise a restore
+  leaves dangling references and every wallpaper fails to load.
+  Note: Auto Backup is capped at 25 MB per app.
+-->
 <full-backup-content>
-    <include domain="sharedpref" path="." />
     <include domain="database" path="." />
+    <include domain="file" path="wallpapers/" />
 </full-backup-content>

@@ -5,9 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.util.Log
 import com.wallpaper.set.SetWallpaperApp
+import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.WallpaperTarget
 import com.wallpaper.set.service.WallpaperScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -39,7 +39,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
                 try {
                     val wallpaperManager = WallpaperManager.getInstance(context)
-                    val uri = Uri.parse(wallpaper.imageUri)
+                    val uri = WallpaperStorage.resolveUri(context, wallpaper.imageUri)
 
                     // Decode with downsampling to avoid OOM for large images
                     val bitmap = context.contentResolver.openInputStream(uri)?.use { inputStream ->

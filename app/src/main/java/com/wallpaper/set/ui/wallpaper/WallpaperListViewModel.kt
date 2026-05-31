@@ -3,10 +3,10 @@ package com.wallpaper.set.ui.wallpaper
 import android.app.Application
 import android.app.WallpaperManager
 import android.graphics.BitmapFactory
-import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wallpaper.set.SetWallpaperApp
+import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.data.model.WallpaperTarget
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.io.File
 
 class WallpaperListViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as SetWallpaperApp).wallpaperRepository
@@ -39,7 +38,7 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
         viewModelScope.launch {
             try {
                 // Delete the cropped image file from internal storage if it exists
-                deleteInternalFileIfExists(wallpaper.imageUri)
+                WallpaperStorage.deleteIfExists(getApplication(), wallpaper.imageUri)
                 repository.delete(wallpaper)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -54,7 +53,7 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
             try {
                 val context = getApplication<SetWallpaperApp>()
                 val wallpaperManager = WallpaperManager.getInstance(context)
-                val uri = Uri.parse(wallpaper.imageUri)
+                val uri = WallpaperStorage.resolveUri(context, wallpaper.imageUri)
 
                 // Decode with downsampling to avoid OOM for large images
                 val bitmap = context.contentResolver.openInputStream(uri)?.use { inputStream ->
@@ -107,22 +106,5 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
             }
         }
         return inSampleSize
-    }
-
-    /**
-     * Delete a cropped wallpaper file from internal storage if the URI points to one.
-     */
-    private fun deleteInternalFileIfExists(uriString: String) {
-        try {
-            val uri = Uri.parse(uriString)
-            if (uri.scheme == "file") {
-                val file = File(uri.path ?: return)
-                if (file.exists() && file.absolutePath.contains("wallpapers")) {
-                    file.delete()
-                }
-            }
-        } catch (_: Exception) {
-            // Ignore deletion errors
-        }
     }
 }

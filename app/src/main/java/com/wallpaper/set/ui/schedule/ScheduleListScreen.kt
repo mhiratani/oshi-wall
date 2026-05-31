@@ -1,6 +1,5 @@
 package com.wallpaper.set.ui.schedule
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,11 +42,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.Schedule
 import com.wallpaper.set.data.model.WallpaperTarget
@@ -153,6 +154,7 @@ private fun ScheduleItem(
     onTap: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
     val schedule = scheduleWithWallpaper.schedule
     val wallpaper = scheduleWithWallpaper.wallpaper
     val days = DayOfWeek.fromBitmask(schedule.daysOfWeek)
@@ -178,7 +180,7 @@ private fun ScheduleItem(
             // Wallpaper thumbnail
             if (wallpaper != null) {
                 AsyncImage(
-                    model = Uri.parse(wallpaper.imageUri),
+                    model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
                     contentDescription = wallpaper.title,
                     modifier = Modifier
                         .size(56.dp)

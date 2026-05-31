@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.data.WallpaperStorage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -128,7 +129,7 @@ fun WallpaperEditScreen(
             ) {
                 if (uiState.imageUri.isNotBlank()) {
                     AsyncImage(
-                        model = Uri.parse(uiState.imageUri),
+                        model = WallpaperStorage.resolveUri(context, uiState.imageUri),
                         contentDescription = "壁紙プレビュー",
                         modifier = Modifier
                             .fillMaxSize()

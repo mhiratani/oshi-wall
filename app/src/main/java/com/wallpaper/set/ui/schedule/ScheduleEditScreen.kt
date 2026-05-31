@@ -64,6 +64,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.WallpaperTarget
 
@@ -76,6 +77,7 @@ fun ScheduleEditScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val wallpapers by viewModel.wallpapers.collectAsState()
+    val context = LocalContext.current
 
     LaunchedEffect(scheduleId) {
         viewModel.loadSchedule(scheduleId)
@@ -101,7 +103,6 @@ fun ScheduleEditScreen(
 
     // Exact alarm permission dialog
     if (uiState.needsExactAlarmPermission) {
-        val context = LocalContext.current
         AlertDialog(
             onDismissRequest = { viewModel.dismissPermissionDialog() },
             title = { Text("権限が必要です") },
@@ -316,7 +317,7 @@ fun ScheduleEditScreen(
                         ) {
                             Column {
                                 AsyncImage(
-                                    model = Uri.parse(wallpaper.imageUri),
+                                    model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
                                     contentDescription = wallpaper.title,
                                     modifier = Modifier
                                         .fillMaxWidth()
