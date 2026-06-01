@@ -38,6 +38,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -53,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,6 +64,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.WallpaperTarget
 
@@ -73,6 +77,7 @@ fun ScheduleEditScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val wallpapers by viewModel.wallpapers.collectAsState()
+    val context = LocalContext.current
 
     LaunchedEffect(scheduleId) {
         viewModel.loadSchedule(scheduleId)
@@ -86,9 +91,18 @@ fun ScheduleEditScreen(
 
     val isEditing = scheduleId > 0
 
+    // Surface save/delete/load failures to the user instead of crashing
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(uiState.errorMessage) {
+        val message = uiState.errorMessage
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            viewModel.dismissError()
+        }
+    }
+
     // Exact alarm permission dialog
     if (uiState.needsExactAlarmPermission) {
-        val context = LocalContext.current
         AlertDialog(
             onDismissRequest = { viewModel.dismissPermissionDialog() },
             title = { Text("権限が必要です") },
@@ -119,6 +133,7 @@ fun ScheduleEditScreen(
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(if (isEditing) "スケジュールを編集" else "スケジュールを追加") },
@@ -302,7 +317,7 @@ fun ScheduleEditScreen(
                         ) {
                             Column {
                                 AsyncImage(
-                                    model = Uri.parse(wallpaper.imageUri),
+                                    model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
                                     contentDescription = wallpaper.title,
                                     modifier = Modifier
                                         .fillMaxWidth()

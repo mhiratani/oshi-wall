@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.wallpaper.set.data.WallpaperStorage
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max
@@ -66,10 +67,10 @@ fun ImageCropScreen(
     val bitmap = remember(imageUri) {
         try {
             val uri = Uri.parse(imageUri)
-            val inputStream = context.contentResolver.openInputStream(uri)
-            val bmp = BitmapFactory.decodeStream(inputStream)
-            inputStream?.close()
-            bmp
+            // use {} guarantees the stream is closed even if decodeStream throws
+            context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                BitmapFactory.decodeStream(inputStream)
+            }
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -304,17 +305,20 @@ private fun cropAndSave(
 
         val cropped = Bitmap.createBitmap(bitmap, srcLeft, srcTop, srcWidth, srcHeight)
 
-        // Save to internal storage
-        val dir = File(context.filesDir, "wallpapers")
+        // Save to internal storage (filesDir/wallpapers)
+        val dir = WallpaperStorage.dir(context)
         if (!dir.exists()) dir.mkdirs()
 
-        val file = File(dir, "wallpaper_${System.currentTimeMillis()}.jpg")
+        val fileName = WallpaperStorage.newFileName()
+        val file = File(dir, fileName)
         FileOutputStream(file).use { out ->
             cropped.compress(Bitmap.CompressFormat.JPEG, 95, out)
         }
         cropped.recycle()
 
-        Uri.fromFile(file).toString()
+        // Store only the relative file name so the reference survives a
+        // backup restore / data-dir path change.
+        fileName
     } catch (e: Exception) {
         e.printStackTrace()
         null

@@ -1,6 +1,5 @@
 package com.wallpaper.set.ui.wallpaper
 
-import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -55,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.data.model.WallpaperTarget
 
@@ -286,7 +286,7 @@ private fun WallpaperGridItem(
     ) {
         Column {
             AsyncImage(
-                model = Uri.parse(wallpaper.imageUri),
+                model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
                 contentDescription = wallpaper.title,
                 modifier = Modifier
                     .fillMaxWidth()

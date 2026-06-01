@@ -34,22 +34,37 @@ object WallpaperScheduler {
             // No specific days = schedule for next occurrence
             val nextTime = getNextAlarmTime(schedule.hour, schedule.minute, null)
             val pendingIntent = createPendingIntent(context, schedule.id, 0)
-            alarmManager.setExactAndAllowWhileIdle(
-                AlarmManager.RTC_WAKEUP,
-                nextTime,
-                pendingIntent
-            )
+            setExactAlarm(alarmManager, nextTime, pendingIntent)
         } else {
             // Schedule for each selected day
             for (day in days) {
                 val nextTime = getNextAlarmTime(schedule.hour, schedule.minute, day)
                 val pendingIntent = createPendingIntent(context, schedule.id, day.bit)
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC_WAKEUP,
-                    nextTime,
-                    pendingIntent
-                )
+                setExactAlarm(alarmManager, nextTime, pendingIntent)
             }
+        }
+    }
+
+    /**
+     * Set an exact alarm, swallowing [SecurityException]. The exact-alarm
+     * permission may be revoked between [AlarmManager.canScheduleExactAlarms]
+     * and this call (TOCTOU). When that happens we skip this alarm instead of
+     * propagating the exception, which would otherwise crash the calling
+     * BroadcastReceiver or ViewModel coroutine.
+     */
+    private fun setExactAlarm(
+        alarmManager: AlarmManager,
+        triggerAtMillis: Long,
+        pendingIntent: PendingIntent
+    ) {
+        try {
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent
+            )
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Exact alarm permission revoked while scheduling", e)
         }
     }
 

@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Backup / transfer rules (Android 12+).
+  Keep the Room DB and the cropped wallpaper JPEGs (filesDir/wallpapers) in sync
+  so restores and device-to-device transfers don't leave dangling references.
+-->
 <data-extraction-rules>
     <cloud-backup>
-        <include domain="sharedpref" path="." />
         <include domain="database" path="." />
+        <include domain="file" path="wallpapers/" />
     </cloud-backup>
     <device-transfer>
-        <include domain="sharedpref" path="." />
         <include domain="database" path="." />
+        <include domain="file" path="wallpapers/" />
     </device-transfer>
 </data-extraction-rules>
