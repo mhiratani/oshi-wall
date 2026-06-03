@@ -173,16 +173,30 @@ fun ImageCropScreen(
                         var newOffsetX = offset.x + pan.x
                         var newOffsetY = offset.y + pan.y
 
-                        // Constrain so image always covers the crop rect
+                        // Constrain so image always covers the crop rect.
+                        // Guard against floating-point precision issues where
+                        // imgW/imgH may be marginally smaller than cropRect's
+                        // size at minimum scale, which would produce an
+                        // invalid (min > max) range for coerceIn.
                         if (cropRect != Rect.Zero) {
-                            newOffsetX = newOffsetX.coerceIn(
-                                cropRect.right - imgW,
-                                cropRect.left
-                            )
-                            newOffsetY = newOffsetY.coerceIn(
-                                cropRect.bottom - imgH,
-                                cropRect.top
-                            )
+                            if (imgW >= cropRect.width) {
+                                newOffsetX = newOffsetX.coerceIn(
+                                    cropRect.right - imgW,
+                                    cropRect.left
+                                )
+                            } else {
+                                // Image narrower than crop rect: center horizontally
+                                newOffsetX = cropRect.left + (cropRect.width - imgW) / 2f
+                            }
+                            if (imgH >= cropRect.height) {
+                                newOffsetY = newOffsetY.coerceIn(
+                                    cropRect.bottom - imgH,
+                                    cropRect.top
+                                )
+                            } else {
+                                // Image shorter than crop rect: center vertically
+                                newOffsetY = cropRect.top + (cropRect.height - imgH) / 2f
+                            }
                         }
 
                         scale = newScale
