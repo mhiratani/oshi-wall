@@ -16,7 +16,10 @@ import kotlinx.coroutines.launch
 
 data class ScheduleWithWallpaper(
     val schedule: Schedule,
-    val wallpaper: Wallpaper?
+    /** Representative wallpaper for the thumbnail (last applied, else first in pool). */
+    val wallpaper: Wallpaper?,
+    /** Number of wallpapers assigned to the schedule. >1 means shuffle. */
+    val wallpaperCount: Int
 )
 
 class ScheduleListViewModel(application: Application) : AndroidViewModel(application) {
@@ -27,12 +30,20 @@ class ScheduleListViewModel(application: Application) : AndroidViewModel(applica
     val schedulesWithWallpaper: StateFlow<List<ScheduleWithWallpaper>> =
         combine(
             scheduleRepository.allSchedules,
-            wallpaperRepository.allWallpapers
-        ) { schedules, wallpapers ->
+            wallpaperRepository.allWallpapers,
+            scheduleRepository.allScheduleWallpapers
+        ) { schedules, wallpapers, refs ->
+            val refsBySchedule = refs.groupBy { it.scheduleId }
             schedules.map { schedule ->
+                val assignedIds = refsBySchedule[schedule.id].orEmpty().map { it.wallpaperId }
+                // Prefer the last applied wallpaper for the thumbnail, else the
+                // first one still assigned to the schedule.
+                val representative = wallpapers.find { it.id == schedule.lastWallpaperId }
+                    ?: assignedIds.firstNotNullOfOrNull { id -> wallpapers.find { it.id == id } }
                 ScheduleWithWallpaper(
                     schedule = schedule,
-                    wallpaper = wallpapers.find { it.id == schedule.wallpaperId }
+                    wallpaper = representative,
+                    wallpaperCount = assignedIds.size
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

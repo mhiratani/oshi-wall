@@ -8,5 +8,7 @@ import com.wallpaper.set.data.repository.WallpaperRepository
 class SetWallpaperApp : Application() {
     val database by lazy { AppDatabase.getDatabase(this) }
     val wallpaperRepository by lazy { WallpaperRepository(database.wallpaperDao()) }
-    val scheduleRepository by lazy { ScheduleRepository(database.scheduleDao()) }
+    val scheduleRepository by lazy {
+        ScheduleRepository(database.scheduleDao(), database.scheduleWallpaperDao())
+    }
 }

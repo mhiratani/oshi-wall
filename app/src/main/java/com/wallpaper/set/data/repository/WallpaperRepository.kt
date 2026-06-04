@@ -9,6 +9,9 @@ class WallpaperRepository(private val wallpaperDao: WallpaperDao) {
 
     suspend fun getById(id: Long): Wallpaper? = wallpaperDao.getById(id)
 
+    suspend fun getForSchedule(scheduleId: Long): List<Wallpaper> =
+        wallpaperDao.getForSchedule(scheduleId)
+
     suspend fun insert(wallpaper: Wallpaper): Long = wallpaperDao.insert(wallpaper)
 
     suspend fun update(wallpaper: Wallpaper) = wallpaperDao.update(wallpaper)

@@ -1,11 +1,10 @@
 package com.wallpaper.set.ui.wallpaper
 
 import android.app.Application
-import android.app.WallpaperManager
-import android.graphics.BitmapFactory
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wallpaper.set.SetWallpaperApp
+import com.wallpaper.set.data.WallpaperApplier
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.data.model.WallpaperTarget
@@ -52,35 +51,12 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
             _isSettingWallpaper.value = true
             try {
                 val context = getApplication<SetWallpaperApp>()
-                val wallpaperManager = WallpaperManager.getInstance(context)
                 val uri = WallpaperStorage.resolveUri(context, wallpaper.imageUri)
-
-                // Decode with downsampling to avoid OOM for large images
-                val bitmap = context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    val options = BitmapFactory.Options().apply {
-                        inJustDecodeBounds = true
-                    }
-                    BitmapFactory.decodeStream(inputStream, null, options)
-
-                    // Calculate inSampleSize based on screen resolution
-                    val dm = context.resources.displayMetrics
-                    val targetWidth = dm.widthPixels
-                    val targetHeight = dm.heightPixels
-                    options.inSampleSize = calculateInSampleSize(options, targetWidth, targetHeight)
-                    options.inJustDecodeBounds = false
-
-                    // Re-open stream for actual decode
-                    context.contentResolver.openInputStream(uri)?.use { decodeStream ->
-                        BitmapFactory.decodeStream(decodeStream, null, options)
-                    }
-                }
-
-                if (bitmap != null) {
-                    wallpaperManager.setBitmap(bitmap, null, true, target.flag)
-                    bitmap.recycle()
-                    _userMessage.value = "壁紙を設定しました"
+                val applied = WallpaperApplier.apply(context, uri, target.flag)
+                _userMessage.value = if (applied) {
+                    "壁紙を設定しました"
                 } else {
-                    _userMessage.value = "画像の読み込みに失敗しました"
+                    "画像の読み込みに失敗しました"
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -89,22 +65,5 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
                 _isSettingWallpaper.value = false
             }
         }
-    }
-
-    private fun calculateInSampleSize(
-        options: BitmapFactory.Options,
-        reqWidth: Int,
-        reqHeight: Int
-    ): Int {
-        val (height, width) = options.outHeight to options.outWidth
-        var inSampleSize = 1
-        if (height > reqHeight || width > reqWidth) {
-            val halfHeight = height / 2
-            val halfWidth = width / 2
-            while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
-                inSampleSize *= 2
-            }
-        }
-        return inSampleSize
     }
 }

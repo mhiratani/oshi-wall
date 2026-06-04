@@ -157,6 +157,7 @@ private fun ScheduleItem(
     val context = LocalContext.current
     val schedule = scheduleWithWallpaper.schedule
     val wallpaper = scheduleWithWallpaper.wallpaper
+    val wallpaperCount = scheduleWithWallpaper.wallpaperCount
     val days = DayOfWeek.fromBitmask(schedule.daysOfWeek)
     val target = WallpaperTarget.fromValue(schedule.wallpaperTarget)
 
@@ -223,10 +224,14 @@ private fun ScheduleItem(
                     )
                 }
 
-                // Wallpaper name + target
+                // Wallpaper name (or shuffle indicator) + target
                 Row {
                     Text(
-                        text = wallpaper?.title ?: "不明な壁紙",
+                        text = when {
+                            wallpaperCount > 1 -> "🔀 シャッフル · ${wallpaperCount}枚"
+                            wallpaper != null -> wallpaper.title
+                            else -> "壁紙が未設定"
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )

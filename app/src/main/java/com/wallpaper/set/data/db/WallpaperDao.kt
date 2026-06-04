@@ -16,6 +16,13 @@ interface WallpaperDao {
     @Query("SELECT * FROM wallpapers WHERE id = :id")
     suspend fun getById(id: Long): Wallpaper?
 
+    @Query(
+        "SELECT w.* FROM wallpapers w " +
+            "INNER JOIN schedule_wallpapers sw ON w.id = sw.wallpaperId " +
+            "WHERE sw.scheduleId = :scheduleId ORDER BY w.createdAt DESC"
+    )
+    suspend fun getForSchedule(scheduleId: Long): List<Wallpaper>
+
     @Insert
     suspend fun insert(wallpaper: Wallpaper): Long
 

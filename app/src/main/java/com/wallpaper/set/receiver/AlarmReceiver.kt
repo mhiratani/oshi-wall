@@ -1,15 +1,16 @@
 package com.wallpaper.set.receiver
 
-import android.app.WallpaperManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.graphics.BitmapFactory
 import android.util.Log
 import com.wallpaper.set.SetWallpaperApp
+import com.wallpaper.set.data.WallpaperApplier
 import com.wallpaper.set.data.WallpaperStorage
+import com.wallpaper.set.data.model.Schedule
 import com.wallpaper.set.data.model.WallpaperTarget
 import com.wallpaper.set.service.WallpaperScheduler
+import com.wallpaper.set.service.WallpaperShuffler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,37 +36,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 val schedule = app.scheduleRepository.getById(scheduleId) ?: return@launch
                 if (!schedule.isEnabled) return@launch
 
-                val wallpaper = app.wallpaperRepository.getById(schedule.wallpaperId) ?: return@launch
-
                 try {
-                    val wallpaperManager = WallpaperManager.getInstance(context)
-                    val uri = WallpaperStorage.resolveUri(context, wallpaper.imageUri)
-
-                    // Decode with downsampling to avoid OOM for large images
-                    val bitmap = context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                        val options = BitmapFactory.Options().apply {
-                            inJustDecodeBounds = true
-                        }
-                        BitmapFactory.decodeStream(inputStream, null, options)
-
-                        // Calculate inSampleSize based on screen resolution
-                        val dm = context.resources.displayMetrics
-                        val targetWidth = dm.widthPixels
-                        val targetHeight = dm.heightPixels
-                        options.inSampleSize = calculateInSampleSize(options, targetWidth, targetHeight)
-                        options.inJustDecodeBounds = false
-
-                        // Re-open stream for actual decode
-                        context.contentResolver.openInputStream(uri)?.use { decodeStream ->
-                            BitmapFactory.decodeStream(decodeStream, null, options)
-                        }
-                    }
-
-                    if (bitmap != null) {
-                        val target = WallpaperTarget.fromValue(schedule.wallpaperTarget)
-                        wallpaperManager.setBitmap(bitmap, null, true, target.flag)
-                        bitmap.recycle()
-                    }
+                    applyNextWallpaper(context, app, schedule)
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to set wallpaper for schedule $scheduleId", e)
                 }
@@ -83,20 +55,43 @@ class AlarmReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun calculateInSampleSize(
-        options: BitmapFactory.Options,
-        reqWidth: Int,
-        reqHeight: Int
-    ): Int {
-        val (height, width) = options.outHeight to options.outWidth
-        var inSampleSize = 1
-        if (height > reqHeight || width > reqWidth) {
-            val halfHeight = height / 2
-            val halfWidth = width / 2
-            while (halfHeight / inSampleSize >= reqHeight && halfWidth / inSampleSize >= reqWidth) {
-                inSampleSize *= 2
-            }
+    /**
+     * Pick the next wallpaper from the schedule's pool (shuffled when more than
+     * one is assigned), apply it, and persist the shuffle state.
+     */
+    private suspend fun applyNextWallpaper(
+        context: Context,
+        app: SetWallpaperApp,
+        schedule: Schedule
+    ) {
+        val scheduleId = schedule.id
+        val refs = app.scheduleRepository.getRefs(scheduleId)
+        val pick = WallpaperShuffler.pickNext(refs, schedule.lastWallpaperId)
+        if (pick == null) {
+            Log.w(TAG, "No wallpapers assigned to schedule $scheduleId; skipping")
+            return
         }
-        return inSampleSize
+
+        if (pick.cycleReset) {
+            app.scheduleRepository.resetCycle(scheduleId)
+        }
+
+        val wallpaper = app.wallpaperRepository.getById(pick.wallpaperId)
+        if (wallpaper == null) {
+            // Pool references a wallpaper that no longer exists; clean it up so it
+            // is not picked again.
+            Log.w(TAG, "Wallpaper ${pick.wallpaperId} missing for schedule $scheduleId; removing ref")
+            app.scheduleRepository.deleteRef(scheduleId, pick.wallpaperId)
+            return
+        }
+
+        val uri = WallpaperStorage.resolveUri(context, wallpaper.imageUri)
+        val target = WallpaperTarget.fromValue(schedule.wallpaperTarget)
+        val applied = WallpaperApplier.apply(context, uri, target.flag)
+
+        if (applied) {
+            app.scheduleRepository.markShown(scheduleId, pick.wallpaperId)
+            app.scheduleRepository.update(schedule.copy(lastWallpaperId = pick.wallpaperId))
+        }
     }
 }

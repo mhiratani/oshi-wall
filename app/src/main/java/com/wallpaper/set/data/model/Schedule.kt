@@ -1,26 +1,17 @@
 package com.wallpaper.set.data.model
 
 import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(
-    tableName = "schedules",
-    foreignKeys = [
-        ForeignKey(
-            entity = Wallpaper::class,
-            parentColumns = ["id"],
-            childColumns = ["wallpaperId"],
-            onDelete = ForeignKey.CASCADE
-        )
-    ],
-    indices = [Index("wallpaperId")]
-)
+/**
+ * A scheduled wallpaper change. The wallpapers assigned to a schedule are stored
+ * in the [ScheduleWallpaper] join table (many-to-many): a schedule may reference
+ * one wallpaper (fixed) or several (shuffled on each fire).
+ */
+@Entity(tableName = "schedules")
 data class Schedule(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
-    val wallpaperId: Long,
     val hour: Int,
     val minute: Int,
     /**
@@ -32,5 +23,12 @@ data class Schedule(
     val daysOfWeek: Int,
     val wallpaperTarget: Int = 2, // 0=home, 1=lock, 2=both (see WallpaperTarget enum)
     val isEnabled: Boolean = true,
+    /**
+     * Id of the wallpaper most recently applied by this schedule. Used to show a
+     * representative thumbnail in the list and to avoid repeating the same
+     * wallpaper across a shuffle-cycle boundary. May reference a deleted
+     * wallpaper, so callers must treat a missing lookup gracefully.
+     */
+    val lastWallpaperId: Long? = null,
     val createdAt: Long = System.currentTimeMillis()
 )
