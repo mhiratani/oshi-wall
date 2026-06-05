@@ -21,6 +21,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.SetWallpaper">
 
+        <!--
+            Sentry: ContentProvider による自動初期化を無効化
+            SetWallpaperApp#onCreate() で SentryAndroid.init() を呼ぶため auto-init は不要。
+            DSN を local.properties → BuildConfig から動的に注入するためコード初期化方式を採用。
+        -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

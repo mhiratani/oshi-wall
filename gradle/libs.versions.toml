@@ -12,6 +12,8 @@ room = "2.7.0"
 ksp = "2.2.10-2.0.2"
 navigationCompose = "2.9.0"
 coil = "3.0.4"
+sentryGradle = "6.9.0"
+sentrySdk = "8.43.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -39,8 +41,13 @@ androidx-room-testing = { group = "androidx.room", name = "room-testing", versio
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 # Coil
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
+# Sentry
+sentry-android = { group = "io.sentry", name = "sentry-android", version.ref = "sentrySdk" }
+sentry-android-core = { group = "io.sentry", name = "sentry-android-core", version.ref = "sentrySdk" }
+sentry-android-replay = { group = "io.sentry", name = "sentry-android-replay", version.ref = "sentrySdk" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+sentry-android = { id = "io.sentry.android.gradle", version.ref = "sentryGradle" }

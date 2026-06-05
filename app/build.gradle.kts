@@ -1,7 +1,10 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.sentry.android)
 }
 
 android {
@@ -16,6 +19,32 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // ──────────────────────────────────────────────────────────────
+        // Sentry 設定を local.properties から注入（git 管理外）
+        //   SENTRY_DSN : Sentry プロジェクトの DSN
+        //                空欄 / 未設定の場合は Sentry 初期化をスキップする（アプリは正常起動）
+        //                セルフホスト例: http://<key>@<sentry-host>:<port>/<project_id>
+        //
+        // 設計判断:
+        //   セルフホスト Sentry のホスト URL（= 社内 IP / 内部 FQDN）が公開リモート
+        //   （バックアップ remote 等）に漏れないよう、gradle.properties ではなく
+        //   git 管理外の local.properties から読み込む。
+        //   フォールバックとして project.findProperty("SENTRY_DSN")（Gradle CLI / 環境変数）
+        //   も許容する（CI ビルド向け）。
+        // ──────────────────────────────────────────────────────────────
+        var sentryDsn = ""
+        val localPropertiesFile = rootProject.file("local.properties")
+        if (localPropertiesFile.exists()) {
+            val localProps = Properties()
+            localPropertiesFile.inputStream().use { localProps.load(it) }
+            sentryDsn = (localProps.getProperty("SENTRY_DSN") ?: "").trim()
+        }
+        // フォールバック: -PSENTRY_DSN=... / 環境変数 ORG_GRADLE_PROJECT_SENTRY_DSN
+        if (sentryDsn.isEmpty()) {
+            sentryDsn = (project.findProperty("SENTRY_DSN") as? String ?: "").trim()
+        }
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     buildTypes {
@@ -37,6 +66,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     // Allow plain JVM unit tests to reference Android framework constants
@@ -83,6 +113,11 @@ dependencies {
     // Coil
     implementation(libs.coil.compose)
 
+    // Sentry Android SDK
+    implementation(libs.sentry.android)
+    implementation(libs.sentry.android.core)
+    implementation(libs.sentry.android.replay)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -91,4 +126,99 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// ──────────────────────────────────────────────────────────────
+// Sentry Gradle Plugin 設定
+//
+// ProGuard マッピング & ソースコンテキストの自動アップロードには
+// 以下を設定する（設定がなければ自動 UP はスキップ）:
+//   SENTRY_AUTH_TOKEN : Sentry ユーザー設定 → Auth Tokens で発行
+//   SENTRY_ORG        : Sentry 組織名（例: konekuto）
+//   SENTRY_PROJECT    : Sentry プロジェクト名（例: dcm-android）
+//   SENTRY_URL        : セルフホストの場合のサーバー URL
+//                       例: http://192.168.1.10:9000/ （末尾 / 必須）
+//
+// 設定場所（優先順位順）:
+//   1. local.properties（git 管理外。社内 URL を含むためここを推奨）
+//   2. 環境変数 / Gradle CLI -P オプション
+// ──────────────────────────────────────────────────────────────
+
+// local.properties から Sentry 関連設定を読み込み、Sentry CLI が参照する
+// 環境変数経由で渡す（Sentry Gradle Plugin の sentry-cli 呼び出しで利用される）。
+val sentryAuthToken: String = run {
+    var v = System.getenv("SENTRY_AUTH_TOKEN") ?: ""
+    val lp = rootProject.file("local.properties")
+    if (v.isEmpty() && lp.exists()) {
+        val p = Properties()
+        lp.inputStream().use { p.load(it) }
+        v = (p.getProperty("SENTRY_AUTH_TOKEN") ?: "").trim()
+    }
+    v
+}
+val sentryOrgName: String = run {
+    var v = System.getenv("SENTRY_ORG") ?: ""
+    val lp = rootProject.file("local.properties")
+    if (v.isEmpty() && lp.exists()) {
+        val p = Properties()
+        lp.inputStream().use { p.load(it) }
+        v = (p.getProperty("SENTRY_ORG") ?: "").trim()
+    }
+    v
+}
+val sentryProjectName: String = run {
+    var v = System.getenv("SENTRY_PROJECT") ?: ""
+    val lp = rootProject.file("local.properties")
+    if (v.isEmpty() && lp.exists()) {
+        val p = Properties()
+        lp.inputStream().use { p.load(it) }
+        v = (p.getProperty("SENTRY_PROJECT") ?: "").trim()
+    }
+    v
+}
+val sentryServerUrl: String = run {
+    var v = System.getenv("SENTRY_URL") ?: ""
+    val lp = rootProject.file("local.properties")
+    if (v.isEmpty() && lp.exists()) {
+        val p = Properties()
+        lp.inputStream().use { p.load(it) }
+        v = (p.getProperty("SENTRY_URL") ?: "").trim()
+    }
+    v
+}
+
+// 必須情報が揃っているときのみアップロードを有効化
+val sentryUploadEnabled: Boolean =
+    sentryAuthToken.isNotEmpty() && sentryOrgName.isNotEmpty() && sentryProjectName.isNotEmpty()
+
+sentry {
+    // ProGuard マッピングをアップロードして難読化されたスタックトレースを復元する
+    includeProguardMapping.set(true)
+    // 必須情報が local.properties / 環境変数で揃っているときだけ自動アップロード
+    autoUploadProguardMapping.set(sentryUploadEnabled)
+
+    // ソースコンテキスト（issue にソースコード周辺を表示）
+    // 認証情報が無い場合は sentryBundleSources タスクが組織情報必須でエラーになるため
+    // 揃っているときだけ有効化する。
+    includeSourceContext.set(sentryUploadEnabled)
+    autoUploadSourceContext.set(sentryUploadEnabled)
+
+    // local.properties に書かれた Auth/Org/Project/URL を Sentry Gradle Plugin に渡す
+    if (sentryUploadEnabled) {
+        authToken.set(sentryAuthToken)
+        org.set(sentryOrgName)
+        projectName.set(sentryProjectName)
+        if (sentryServerUrl.isNotEmpty()) {
+            url.set(sentryServerUrl)
+        }
+    }
+
+    // Native NDK シンボルアップロードは使用しないため無効
+    uploadNativeSymbols.set(false)
+    includeNativeSources.set(false)
+
+    // Activity / Fragment 等の自動計測を有効化（クラッシュ・ANR 解析のコンテキストに有用）
+    tracingInstrumentation {
+        enabled.set(true)
+    }
 }
