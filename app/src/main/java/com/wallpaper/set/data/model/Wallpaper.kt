@@ -10,4 +10,8 @@ data class Wallpaper(
     val title: String,
     val imageUri: String,
     val createdAt: Long = System.currentTimeMillis()
-)
+) {
+    // Empty companion object so external helpers (e.g. BackupManager) can
+    // hang `fromJson` extensions off `Wallpaper.Companion`.
+    companion object
+}

@@ -22,7 +22,7 @@ import com.wallpaper.set.data.model.Wallpaper
 // and make the app fail to start. The Room migration test guards against this.
 @Database(
     entities = [Wallpaper::class, Schedule::class, ScheduleWallpaper::class],
-    version = 2,
+    version = AppDatabase.DB_VERSION,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -31,6 +31,13 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun scheduleWallpaperDao(): ScheduleWallpaperDao
 
     companion object {
+        /**
+         * Current Room schema version. Exposed so non-Room code (e.g. the
+         * backup manifest writer) can record it without duplicating the value.
+         * Bump this together with adding a [Migration] in [getDatabase].
+         */
+        const val DB_VERSION = 2
+
         @Volatile
         private var INSTANCE: AppDatabase? = null
 

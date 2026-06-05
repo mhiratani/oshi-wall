@@ -33,6 +33,11 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
         _userMessage.value = null
     }
 
+    /** Surface a one-shot message via the same Snackbar used for set/delete. */
+    fun showMessage(message: String) {
+        _userMessage.value = message
+    }
+
     fun deleteWallpaper(wallpaper: Wallpaper) {
         viewModelScope.launch {
             try {

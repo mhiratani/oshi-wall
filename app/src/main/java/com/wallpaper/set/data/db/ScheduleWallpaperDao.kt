@@ -15,6 +15,12 @@ interface ScheduleWallpaperDao {
     @Query("SELECT * FROM schedule_wallpapers")
     fun getAll(): Flow<List<ScheduleWallpaper>>
 
+    @Query("SELECT * FROM schedule_wallpapers")
+    suspend fun getAllSnapshot(): List<ScheduleWallpaper>
+
+    @Query("DELETE FROM schedule_wallpapers")
+    suspend fun deleteAll()
+
     @Query("DELETE FROM schedule_wallpapers WHERE scheduleId = :scheduleId")
     suspend fun clearForSchedule(scheduleId: Long)
 

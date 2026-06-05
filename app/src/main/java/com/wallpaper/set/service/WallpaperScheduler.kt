@@ -91,6 +91,17 @@ object WallpaperScheduler {
         }
     }
 
+    /**
+     * Cancel every alarm registered for the supplied [schedules]. Used by the
+     * restore-from-backup flow before the database is replaced — without this
+     * the AlarmManager keeps PendingIntents pointing at stale schedule ids.
+     */
+    fun cancelAll(context: Context, schedules: List<Schedule>) {
+        for (schedule in schedules) {
+            cancelAlarm(context, schedule)
+        }
+    }
+
     private fun createPendingIntent(context: Context, scheduleId: Long, dayBit: Int): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra(AlarmReceiver.EXTRA_SCHEDULE_ID, scheduleId)

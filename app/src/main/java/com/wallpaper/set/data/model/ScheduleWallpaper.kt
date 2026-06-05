@@ -35,4 +35,6 @@ data class ScheduleWallpaper(
     val scheduleId: Long,
     val wallpaperId: Long,
     val shownInCycle: Boolean = false
-)
+) {
+    companion object
+}

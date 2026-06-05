@@ -13,6 +13,9 @@ interface ScheduleDao {
     @Query("SELECT * FROM schedules ORDER BY hour, minute")
     fun getAll(): Flow<List<Schedule>>
 
+    @Query("SELECT * FROM schedules ORDER BY id")
+    suspend fun getAllSnapshot(): List<Schedule>
+
     @Query("SELECT * FROM schedules WHERE id = :id")
     suspend fun getById(id: Long): Schedule?
 
@@ -22,6 +25,10 @@ interface ScheduleDao {
     @Insert
     suspend fun insert(schedule: Schedule): Long
 
+    /** Insert preserving the supplied [Schedule.id]. Used by restore-from-backup. */
+    @Insert
+    suspend fun insertWithId(schedule: Schedule): Long
+
     @Update
     suspend fun update(schedule: Schedule)
 
@@ -30,6 +37,9 @@ interface ScheduleDao {
 
     @Query("DELETE FROM schedules WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM schedules")
+    suspend fun deleteAll()
 
     @Query("UPDATE schedules SET isEnabled = :enabled WHERE id = :id")
     suspend fun setEnabled(id: Long, enabled: Boolean)

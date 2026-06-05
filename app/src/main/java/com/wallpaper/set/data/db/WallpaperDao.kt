@@ -13,6 +13,9 @@ interface WallpaperDao {
     @Query("SELECT * FROM wallpapers ORDER BY createdAt DESC")
     fun getAll(): Flow<List<Wallpaper>>
 
+    @Query("SELECT * FROM wallpapers ORDER BY id")
+    suspend fun getAllSnapshot(): List<Wallpaper>
+
     @Query("SELECT * FROM wallpapers WHERE id = :id")
     suspend fun getById(id: Long): Wallpaper?
 
@@ -26,6 +29,15 @@ interface WallpaperDao {
     @Insert
     suspend fun insert(wallpaper: Wallpaper): Long
 
+    /**
+     * Insert preserving the supplied [Wallpaper.id]. Used by the
+     * restore-from-backup flow where ids in the data file must be kept exactly
+     * so that schedule_wallpapers references stay valid. The caller is
+     * responsible for clearing existing rows first (see [deleteAll]).
+     */
+    @Insert
+    suspend fun insertWithId(wallpaper: Wallpaper): Long
+
     @Update
     suspend fun update(wallpaper: Wallpaper)
 
@@ -34,4 +46,7 @@ interface WallpaperDao {
 
     @Query("DELETE FROM wallpapers WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM wallpapers")
+    suspend fun deleteAll()
 }

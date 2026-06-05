@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -27,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -57,6 +59,7 @@ import coil3.compose.AsyncImage
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.data.model.WallpaperTarget
+import com.wallpaper.set.ui.backup.BackupRestoreDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,6 +73,7 @@ fun WallpaperListScreen(
     val isSettingWallpaper by viewModel.isSettingWallpaper.collectAsState()
     var showDeleteDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
+    var showBackupDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Show snackbar when there's a user message
@@ -85,9 +89,21 @@ fun WallpaperListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("壁紙") },
+                actions = {
+                    // Gear icon: opens the backup / restore dialog. Placed in
+                    // the wallpaper list header because the user accesses
+                    // backups by analogy with image import flows.
+                    IconButton(onClick = { showBackupDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "バックアップ / 復元"
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
                 expandedHeight = 48.dp
             )
@@ -139,6 +155,14 @@ fun WallpaperListScreen(
                 viewModel.setWallpaperNow(wallpaper, target)
                 showTargetDialog = null
             }
+        )
+    }
+
+    // Backup / restore dialog (gear icon)
+    if (showBackupDialog) {
+        BackupRestoreDialog(
+            onDismiss = { showBackupDialog = false },
+            onMessage = { msg -> viewModel.showMessage(msg) }
         )
     }
 

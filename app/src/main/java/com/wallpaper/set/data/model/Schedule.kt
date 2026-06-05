@@ -31,4 +31,6 @@ data class Schedule(
      */
     val lastWallpaperId: Long? = null,
     val createdAt: Long = System.currentTimeMillis()
-)
+) {
+    companion object
+}

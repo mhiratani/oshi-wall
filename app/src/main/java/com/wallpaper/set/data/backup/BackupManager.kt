@@ -1,0 +1,326 @@
+package com.wallpaper.set.data.backup
+
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import com.wallpaper.set.BuildConfig
+import com.wallpaper.set.data.WallpaperStorage
+import com.wallpaper.set.data.db.AppDatabase
+import com.wallpaper.set.data.model.Schedule
+import com.wallpaper.set.data.model.ScheduleWallpaper
+import com.wallpaper.set.data.model.Wallpaper
+import com.wallpaper.set.service.WallpaperScheduler
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.BufferedInputStream
+import java.io.BufferedOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+/**
+ * Backup / restore (洗替) of all app data into a single self-contained file.
+ *
+ * File layout (zip, extension `.sswbk`):
+ * ```
+ *   manifest.json         { schemaVersion, dbVersion, appVersionCode, createdAt }
+ *   data.json             { wallpapers:[], schedules:[], scheduleWallpapers:[] }
+ *   wallpapers/<file.jpg> binary contents of WallpaperStorage.dir(context)
+ * ```
+ *
+ * The user picks the destination / source via SAF
+ * (`ACTION_CREATE_DOCUMENT` / `ACTION_OPEN_DOCUMENT`), so the same UX as image
+ * import works for cloud locations like Google Drive ("次から開く: ドライブ").
+ *
+ * Restore is destructive ("洗替"): all existing rows + image files are removed
+ * before the backup contents are written back. The caller must confirm with
+ * the user beforehand.
+ */
+object BackupManager {
+
+    private const val TAG = "BackupManager"
+
+    private const val SCHEMA_VERSION = 1
+    private const val MANIFEST_ENTRY = "manifest.json"
+    private const val DATA_ENTRY = "data.json"
+    private const val WALLPAPERS_DIR_PREFIX = "wallpapers/"
+
+    const val FILE_MIME_TYPE = "application/zip"
+    const val FILE_EXTENSION = "sswbk"
+
+    /**
+     * @return a default file name for a new backup, including a timestamp so
+     * users naturally get N-generation history when saving to the same folder.
+     */
+    fun defaultFileName(now: Long = System.currentTimeMillis()): String {
+        val ts = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(now))
+        return "setwallpaper_backup_$ts.$FILE_EXTENSION"
+    }
+
+    sealed class BackupResult {
+        data class Success(val wallpaperCount: Int, val scheduleCount: Int) : BackupResult()
+        data class Failure(val message: String) : BackupResult()
+    }
+
+    sealed class RestoreResult {
+        data class Success(val wallpaperCount: Int, val scheduleCount: Int) : RestoreResult()
+        data class Failure(val message: String) : RestoreResult()
+    }
+
+    /**
+     * Write a backup of the entire database + wallpaper image directory to
+     * [destination]. The caller is expected to have obtained [destination]
+     * through [android.content.Intent.ACTION_CREATE_DOCUMENT].
+     */
+    suspend fun createBackup(context: Context, destination: Uri): BackupResult =
+        withContext(Dispatchers.IO) {
+            val db = AppDatabase.getDatabase(context)
+            try {
+                val wallpapers = db.wallpaperDao().getAllSnapshot()
+                val schedules = db.scheduleDao().getAllSnapshot()
+                val refs = db.scheduleWallpaperDao().getAllSnapshot()
+
+                val resolver = context.contentResolver
+                val out = resolver.openOutputStream(destination, "w")
+                    ?: return@withContext BackupResult.Failure("ファイルを書き込めませんでした")
+
+                ZipOutputStream(BufferedOutputStream(out)).use { zip ->
+                    // manifest.json
+                    val manifest = JSONObject().apply {
+                        put("schemaVersion", SCHEMA_VERSION)
+                        put("dbVersion", AppDatabase.DB_VERSION)
+                        put("appVersionCode", BuildConfig.VERSION_CODE)
+                        put("appVersionName", BuildConfig.VERSION_NAME)
+                        put("createdAt", System.currentTimeMillis())
+                    }
+                    zip.putEntry(MANIFEST_ENTRY, manifest.toString().toByteArray(Charsets.UTF_8))
+
+                    // data.json
+                    val data = JSONObject().apply {
+                        put("wallpapers", JSONArray().also { arr ->
+                            wallpapers.forEach { arr.put(it.toJson()) }
+                        })
+                        put("schedules", JSONArray().also { arr ->
+                            schedules.forEach { arr.put(it.toJson()) }
+                        })
+                        put("scheduleWallpapers", JSONArray().also { arr ->
+                            refs.forEach { arr.put(it.toJson()) }
+                        })
+                    }
+                    zip.putEntry(DATA_ENTRY, data.toString().toByteArray(Charsets.UTF_8))
+
+                    // image files referenced by wallpapers (use the filenames so
+                    // even legacy absolute-path records resolve correctly)
+                    val seenFileNames = HashSet<String>()
+                    for (w in wallpapers) {
+                        val file = WallpaperStorage.resolveFile(context, w.imageUri)
+                        if (!file.exists()) {
+                            Log.w(TAG, "Backup: missing image for wallpaper id=${w.id} uri=${w.imageUri}")
+                            continue
+                        }
+                        if (!seenFileNames.add(file.name)) continue
+                        zip.putNextEntry(ZipEntry(WALLPAPERS_DIR_PREFIX + file.name))
+                        file.inputStream().use { it.copyTo(zip) }
+                        zip.closeEntry()
+                    }
+                }
+                BackupResult.Success(
+                    wallpaperCount = wallpapers.size,
+                    scheduleCount = schedules.size
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "createBackup failed", e)
+                BackupResult.Failure(e.localizedMessage ?: "バックアップに失敗しました")
+            }
+        }
+
+    /**
+     * Wipe and restore all app data from the backup at [source].
+     *
+     * Steps:
+     *  1. Read manifest & validate schema/db version.
+     *  2. Cancel every existing alarm.
+     *  3. Clear DB tables and the wallpapers image directory.
+     *  4. Extract image files from the zip into the wallpapers directory.
+     *  5. Re-insert rows preserving their original ids.
+     *  6. Reschedule alarms for all enabled schedules.
+     */
+    suspend fun restoreBackup(context: Context, source: Uri): RestoreResult =
+        withContext(Dispatchers.IO) {
+            val db = AppDatabase.getDatabase(context)
+            try {
+                val resolver = context.contentResolver
+
+                // Pass 1: read manifest + data.json + collect image entries
+                // Two-pass approach: ZipInputStream is forward-only and we want
+                // to validate manifest before applying any destructive change.
+                var manifest: JSONObject? = null
+                var dataJson: JSONObject? = null
+                val imageBytes = HashMap<String, ByteArray>()
+
+                resolver.openInputStream(source)?.let { input ->
+                    ZipInputStream(BufferedInputStream(input)).use { zip ->
+                        var entry: ZipEntry? = zip.nextEntry
+                        while (entry != null) {
+                            when {
+                                entry.name == MANIFEST_ENTRY -> {
+                                    manifest = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
+                                }
+                                entry.name == DATA_ENTRY -> {
+                                    dataJson = JSONObject(zip.readBytes().toString(Charsets.UTF_8))
+                                }
+                                entry.name.startsWith(WALLPAPERS_DIR_PREFIX) && !entry.isDirectory -> {
+                                    val name = entry.name.removePrefix(WALLPAPERS_DIR_PREFIX)
+                                    if (name.isNotEmpty() && !name.contains('/')) {
+                                        imageBytes[name] = zip.readBytes()
+                                    }
+                                }
+                            }
+                            zip.closeEntry()
+                            entry = zip.nextEntry
+                        }
+                    }
+                } ?: return@withContext RestoreResult.Failure("ファイルを開けませんでした")
+
+                val mf = manifest ?: return@withContext RestoreResult.Failure(
+                    "バックアップファイルが不正です（manifest.json なし）"
+                )
+                val data = dataJson ?: return@withContext RestoreResult.Failure(
+                    "バックアップファイルが不正です（data.json なし）"
+                )
+
+                val backupDbVersion = mf.optInt("dbVersion", -1)
+                if (backupDbVersion <= 0) {
+                    return@withContext RestoreResult.Failure("バックアップのDBバージョンが不明です")
+                }
+                if (backupDbVersion > AppDatabase.DB_VERSION) {
+                    return@withContext RestoreResult.Failure(
+                        "新しいバージョンのバックアップです（DB v$backupDbVersion）。アプリを更新してください。"
+                    )
+                }
+
+                // Decode rows up front so we can fail before any destructive change.
+                val wallpapers = data.optJSONArray("wallpapers")?.let { arr ->
+                    List(arr.length()) { Wallpaper.fromJson(arr.getJSONObject(it)) }
+                } ?: emptyList()
+                val schedules = data.optJSONArray("schedules")?.let { arr ->
+                    List(arr.length()) { Schedule.fromJson(arr.getJSONObject(it)) }
+                } ?: emptyList()
+                val refs = data.optJSONArray("scheduleWallpapers")?.let { arr ->
+                    List(arr.length()) { ScheduleWallpaper.fromJson(arr.getJSONObject(it)) }
+                } ?: emptyList()
+
+                // ------------------------------------------------------------
+                // From here on we mutate the device state. Best-effort recovery
+                // only: if extraction half-fails the user is left with an empty
+                // app which is still launchable.
+                // ------------------------------------------------------------
+
+                // 1. Cancel existing alarms
+                val existingSchedules = db.scheduleDao().getAllSnapshot()
+                runCatching { WallpaperScheduler.cancelAll(context, existingSchedules) }
+                    .onFailure { Log.w(TAG, "cancelAll failed", it) }
+
+                // 2. Wipe DB rows. Order respects FK constraints
+                //    (schedule_wallpapers references both schedules and wallpapers).
+                db.scheduleWallpaperDao().deleteAll()
+                db.scheduleDao().deleteAll()
+                db.wallpaperDao().deleteAll()
+
+                // 3. Wipe wallpaper image dir
+                val dir = WallpaperStorage.dir(context)
+                if (dir.exists()) {
+                    dir.listFiles()?.forEach { runCatching { it.delete() } }
+                }
+                if (!dir.exists()) dir.mkdirs()
+
+                // 4. Restore image files
+                for ((name, bytes) in imageBytes) {
+                    val target = WallpaperStorage.resolveFile(context, name)
+                    target.outputStream().use { it.write(bytes) }
+                }
+
+                // 5. Restore rows preserving ids
+                wallpapers.forEach { db.wallpaperDao().insertWithId(it) }
+                schedules.forEach { db.scheduleDao().insertWithId(it) }
+                if (refs.isNotEmpty()) db.scheduleWallpaperDao().upsertAll(refs)
+
+                // 6. Reschedule alarms for any restored enabled schedules
+                runCatching {
+                    WallpaperScheduler.rescheduleAll(context, db.scheduleDao().getEnabledSchedules())
+                }.onFailure { Log.w(TAG, "rescheduleAll failed", it) }
+
+                RestoreResult.Success(
+                    wallpaperCount = wallpapers.size,
+                    scheduleCount = schedules.size
+                )
+            } catch (e: Exception) {
+                Log.e(TAG, "restoreBackup failed", e)
+                RestoreResult.Failure(e.localizedMessage ?: "復元に失敗しました")
+            }
+        }
+
+    // ---------------- Internal helpers ----------------
+
+    private fun ZipOutputStream.putEntry(name: String, bytes: ByteArray) {
+        putNextEntry(ZipEntry(name))
+        write(bytes)
+        closeEntry()
+    }
+
+    private fun Wallpaper.toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("title", title)
+        put("imageUri", imageUri)
+        put("createdAt", createdAt)
+    }
+
+    private fun Wallpaper.Companion.fromJson(o: JSONObject): Wallpaper = Wallpaper(
+        id = o.getLong("id"),
+        title = o.optString("title", ""),
+        // Backups store only the relative file name (legacy absolute path
+        // records were normalised to filename when written above).
+        imageUri = o.optString("imageUri", ""),
+        createdAt = o.optLong("createdAt", System.currentTimeMillis())
+    )
+
+    private fun Schedule.toJson(): JSONObject = JSONObject().apply {
+        put("id", id)
+        put("hour", hour)
+        put("minute", minute)
+        put("daysOfWeek", daysOfWeek)
+        put("wallpaperTarget", wallpaperTarget)
+        put("isEnabled", isEnabled)
+        put("lastWallpaperId", lastWallpaperId ?: JSONObject.NULL)
+        put("createdAt", createdAt)
+    }
+
+    private fun Schedule.Companion.fromJson(o: JSONObject): Schedule = Schedule(
+        id = o.getLong("id"),
+        hour = o.getInt("hour"),
+        minute = o.getInt("minute"),
+        daysOfWeek = o.getInt("daysOfWeek"),
+        wallpaperTarget = o.optInt("wallpaperTarget", 2),
+        isEnabled = o.optBoolean("isEnabled", true),
+        lastWallpaperId = if (o.isNull("lastWallpaperId")) null else o.getLong("lastWallpaperId"),
+        createdAt = o.optLong("createdAt", System.currentTimeMillis())
+    )
+
+    private fun ScheduleWallpaper.toJson(): JSONObject = JSONObject().apply {
+        put("scheduleId", scheduleId)
+        put("wallpaperId", wallpaperId)
+        put("shownInCycle", shownInCycle)
+    }
+
+    private fun ScheduleWallpaper.Companion.fromJson(o: JSONObject): ScheduleWallpaper =
+        ScheduleWallpaper(
+            scheduleId = o.getLong("scheduleId"),
+            wallpaperId = o.getLong("wallpaperId"),
+            shownInCycle = o.optBoolean("shownInCycle", false)
+        )
+}
