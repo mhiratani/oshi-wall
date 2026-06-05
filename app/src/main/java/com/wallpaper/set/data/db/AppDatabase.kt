@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.wallpaper.set.data.model.Schedule
+import com.wallpaper.set.data.model.ScheduleWallpaper
 import com.wallpaper.set.data.model.Wallpaper
 
 // exportSchema = true: schema JSON is written to app/schemas (see build.gradle.kts)
@@ -17,14 +20,80 @@ import com.wallpaper.set.data.model.Wallpaper
 //   2. add a Migration (e.g. addMigrations(MIGRATION_1_2)) in databaseBuilder.
 // Forgetting a migration would otherwise throw IllegalStateException on DB open
 // and make the app fail to start. The Room migration test guards against this.
-@Database(entities = [Wallpaper::class, Schedule::class], version = 1, exportSchema = true)
+@Database(
+    entities = [Wallpaper::class, Schedule::class, ScheduleWallpaper::class],
+    version = 2,
+    exportSchema = true
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun wallpaperDao(): WallpaperDao
     abstract fun scheduleDao(): ScheduleDao
+    abstract fun scheduleWallpaperDao(): ScheduleWallpaperDao
 
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
+
+        /**
+         * v1 → v2: introduce the many-to-many [ScheduleWallpaper] join table so a
+         * schedule can reference several wallpapers (shuffle), and drop the single
+         * `wallpaperId` column from `schedules` in favour of `lastWallpaperId`.
+         *
+         * Each existing schedule's single wallpaperId is migrated into a join row.
+         * SQLite cannot drop a column or change a foreign key in place, so the
+         * `schedules` table is recreated (create-new → copy → drop → rename).
+         */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                // 1. Create the join table.
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `schedule_wallpapers` (" +
+                        "`scheduleId` INTEGER NOT NULL, " +
+                        "`wallpaperId` INTEGER NOT NULL, " +
+                        "`shownInCycle` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`scheduleId`, `wallpaperId`), " +
+                        "FOREIGN KEY(`scheduleId`) REFERENCES `schedules`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                        "FOREIGN KEY(`wallpaperId`) REFERENCES `wallpapers`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_schedule_wallpapers_scheduleId` " +
+                        "ON `schedule_wallpapers` (`scheduleId`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_schedule_wallpapers_wallpaperId` " +
+                        "ON `schedule_wallpapers` (`wallpaperId`)"
+                )
+
+                // 2. Migrate each existing single wallpaperId into a join row.
+                db.execSQL(
+                    "INSERT INTO `schedule_wallpapers` (`scheduleId`, `wallpaperId`, `shownInCycle`) " +
+                        "SELECT `id`, `wallpaperId`, 0 FROM `schedules`"
+                )
+
+                // 3. Recreate `schedules` without `wallpaperId` and with `lastWallpaperId`.
+                db.execSQL(
+                    "CREATE TABLE `schedules_new` (" +
+                        "`id` INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, " +
+                        "`hour` INTEGER NOT NULL, " +
+                        "`minute` INTEGER NOT NULL, " +
+                        "`daysOfWeek` INTEGER NOT NULL, " +
+                        "`wallpaperTarget` INTEGER NOT NULL, " +
+                        "`isEnabled` INTEGER NOT NULL, " +
+                        "`lastWallpaperId` INTEGER, " +
+                        "`createdAt` INTEGER NOT NULL)"
+                )
+                db.execSQL(
+                    "INSERT INTO `schedules_new` " +
+                        "(`id`, `hour`, `minute`, `daysOfWeek`, `wallpaperTarget`, `isEnabled`, `lastWallpaperId`, `createdAt`) " +
+                        "SELECT `id`, `hour`, `minute`, `daysOfWeek`, `wallpaperTarget`, `isEnabled`, `wallpaperId`, `createdAt` " +
+                        "FROM `schedules`"
+                )
+                db.execSQL("DROP TABLE `schedules`")
+                db.execSQL("ALTER TABLE `schedules_new` RENAME TO `schedules`")
+            }
+        }
 
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -36,6 +105,7 @@ abstract class AppDatabase : RoomDatabase() {
                     // Add .addMigrations(...) here whenever the schema version
                     // changes. Do not add fallbackToDestructiveMigration() — it
                     // would wipe user data on schema mismatch.
+                    .addMigrations(MIGRATION_1_2)
                     .build()
                 INSTANCE = instance
                 instance

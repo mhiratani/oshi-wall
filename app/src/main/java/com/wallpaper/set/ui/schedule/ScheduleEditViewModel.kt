@@ -23,7 +23,7 @@ data class ScheduleEditUiState(
     val hour: Int = 7,
     val minute: Int = 0,
     val selectedDays: Set<DayOfWeek> = emptySet(),
-    val wallpaperId: Long = 0,
+    val selectedWallpaperIds: Set<Long> = emptySet(),
     val wallpaperTarget: Int = 2, // 0=home, 1=lock, 2=both
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
@@ -48,12 +48,15 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
             try {
                 val schedule = scheduleRepository.getById(id)
                 if (schedule != null) {
+                    val assignedIds = scheduleRepository.getRefs(id)
+                        .map { it.wallpaperId }
+                        .toSet()
                     _uiState.value = ScheduleEditUiState(
                         id = schedule.id,
                         hour = schedule.hour,
                         minute = schedule.minute,
                         selectedDays = DayOfWeek.fromBitmask(schedule.daysOfWeek),
-                        wallpaperId = schedule.wallpaperId,
+                        selectedWallpaperIds = assignedIds,
                         wallpaperTarget = schedule.wallpaperTarget
                     )
                 }
@@ -88,8 +91,14 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         _uiState.value = _uiState.value.copy(selectedDays = currentDays)
     }
 
-    fun updateWallpaperId(id: Long) {
-        _uiState.value = _uiState.value.copy(wallpaperId = id)
+    fun toggleWallpaper(id: Long) {
+        val current = _uiState.value.selectedWallpaperIds.toMutableSet()
+        if (current.contains(id)) {
+            current.remove(id)
+        } else {
+            current.add(id)
+        }
+        _uiState.value = _uiState.value.copy(selectedWallpaperIds = current)
     }
 
     fun updateWallpaperTarget(target: Int) {
@@ -111,7 +120,7 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
 
     fun save() {
         val state = _uiState.value
-        if (state.wallpaperId == 0L) return
+        if (state.selectedWallpaperIds.isEmpty()) return
 
         if (!canScheduleExactAlarms()) {
             _uiState.value = _uiState.value.copy(needsExactAlarmPermission = true)
@@ -123,7 +132,6 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
             try {
                 val schedule = Schedule(
                     id = state.id,
-                    wallpaperId = state.wallpaperId,
                     hour = state.hour,
                     minute = state.minute,
                     daysOfWeek = DayOfWeek.toBitmask(state.selectedDays),
@@ -133,6 +141,7 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
 
                 if (state.id == 0L) {
                     val newId = scheduleRepository.insert(schedule)
+                    scheduleRepository.setWallpapersForSchedule(newId, state.selectedWallpaperIds)
                     WallpaperScheduler.scheduleAlarm(
                         getApplication(),
                         schedule.copy(id = newId)
@@ -143,7 +152,11 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                     if (oldSchedule != null) {
                         WallpaperScheduler.cancelAlarm(getApplication(), oldSchedule)
                     }
-                    scheduleRepository.update(schedule)
+                    // Preserve lastWallpaperId across edits.
+                    scheduleRepository.update(
+                        schedule.copy(lastWallpaperId = oldSchedule?.lastWallpaperId)
+                    )
+                    scheduleRepository.setWallpapersForSchedule(state.id, state.selectedWallpaperIds)
                     WallpaperScheduler.scheduleAlarm(getApplication(), schedule)
                 }
 

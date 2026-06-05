@@ -1,9 +1,12 @@
 package com.wallpaper.set.data.db
 
+import android.content.ContentValues
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,7 +30,7 @@ class AppDatabaseMigrationTest {
         private const val TEST_DB = "migration-test"
 
         // Keep in sync with the @Database(version = ...) of AppDatabase.
-        private const val CURRENT_VERSION = 1
+        private const val CURRENT_VERSION = 2
     }
 
     @get:Rule
@@ -43,5 +46,60 @@ class AppDatabaseMigrationTest {
         // Creates the database at the current version from the exported schema.
         // Fails if the exported schema is missing or inconsistent.
         helper.createDatabase(TEST_DB, CURRENT_VERSION).close()
+    }
+
+    @Test
+    fun migrate1To2_movesSingleWallpaperIntoJoinTable() {
+        // Create a v1 database with one wallpaper and one schedule referencing it.
+        helper.createDatabase(TEST_DB, 1).apply {
+            insert(
+                "wallpapers",
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("title", "test")
+                    put("imageUri", "wallpaper_1.jpg")
+                    put("createdAt", 1000L)
+                }
+            )
+            insert(
+                "schedules",
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("wallpaperId", 1L)
+                    put("hour", 7)
+                    put("minute", 0)
+                    put("daysOfWeek", 0)
+                    put("wallpaperTarget", 2)
+                    put("isEnabled", 1)
+                    put("createdAt", 1000L)
+                }
+            )
+            close()
+        }
+
+        // Run the migration and validate against the exported v2 schema.
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB,
+            2,
+            true,
+            AppDatabase.MIGRATION_1_2
+        )
+
+        // The schedule's single wallpaper was copied into the join table...
+        db.query("SELECT scheduleId, wallpaperId FROM schedule_wallpapers").use { cursor ->
+            assertTrue("expected a join row", cursor.moveToFirst())
+            assertEquals(1L, cursor.getLong(0))
+            assertEquals(1L, cursor.getLong(1))
+            assertEquals(1, cursor.count)
+        }
+
+        // ...and lastWallpaperId preserves the previously assigned wallpaper.
+        db.query("SELECT lastWallpaperId FROM schedules WHERE id = 1").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(1L, cursor.getLong(0))
+        }
+        db.close()
     }
 }

@@ -272,9 +272,9 @@ fun ScheduleEditScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Wallpaper selection
+            // Wallpaper selection (multi-select: 2+ wallpapers are shuffled)
             Text(
-                text = "壁紙を選択",
+                text = "壁紙を選択（複数選ぶとシャッフル）",
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -302,11 +302,11 @@ fun ScheduleEditScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(wallpapers, key = { it.id }) { wallpaper ->
-                        val isSelected = uiState.wallpaperId == wallpaper.id
+                        val isSelected = uiState.selectedWallpaperIds.contains(wallpaper.id)
                         Card(
                             modifier = Modifier
                                 .width(100.dp)
-                                .clickable { viewModel.updateWallpaperId(wallpaper.id) },
+                                .clickable { viewModel.toggleWallpaper(wallpaper.id) },
                             border = if (isSelected)
                                 BorderStroke(3.dp, MaterialTheme.colorScheme.primary)
                             else
@@ -316,15 +316,36 @@ fun ScheduleEditScreen(
                             )
                         ) {
                             Column {
-                                AsyncImage(
-                                    model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-                                    contentDescription = wallpaper.title,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(140.dp)
-                                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
-                                    contentScale = ContentScale.Crop
-                                )
+                                Box {
+                                    AsyncImage(
+                                        model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
+                                        contentDescription = wallpaper.title,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(140.dp)
+                                            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                    if (isSelected) {
+                                        Surface(
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(6.dp)
+                                                .size(24.dp)
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Icon(
+                                                    Icons.Default.Check,
+                                                    contentDescription = "選択済み",
+                                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                                    modifier = Modifier.size(16.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                                 Text(
                                     text = wallpaper.title,
                                     style = MaterialTheme.typography.labelSmall,
@@ -335,6 +356,20 @@ fun ScheduleEditScreen(
                         }
                     }
                 }
+
+                val selectedCount = uiState.selectedWallpaperIds.size
+                Text(
+                    text = when {
+                        selectedCount == 0 -> "壁紙を1枚以上選択してください"
+                        selectedCount == 1 -> "1枚選択中"
+                        else -> "$selectedCount 枚選択中 · 実行のたびにシャッフルされます"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp)
+                )
             }
 
             Spacer(modifier = Modifier.height(32.dp))
@@ -343,7 +378,7 @@ fun ScheduleEditScreen(
             Button(
                 onClick = { viewModel.save() },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = uiState.wallpaperId != 0L && !uiState.isLoading
+                enabled = uiState.selectedWallpaperIds.isNotEmpty() && !uiState.isLoading
             ) {
                 Text(if (isEditing) "更新" else "保存")
             }
