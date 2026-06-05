@@ -87,8 +87,15 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// Workaround for AGP 9.x: Android Studio tries to run :app:testClasses which no longer exists
-tasks.register("testClasses")
+// Workaround for AGP 9.x: Android Studio invokes compile-only meta tasks
+// (:app:testClasses / :app:unitTestClasses / :app:androidTestClasses) which no
+// longer exist in AGP 9.x. Register no-op placeholders so syncs/builds from the
+// IDE don't fail with "task 'xxx' not found in project ':app'".
+listOf("testClasses", "unitTestClasses", "androidTestClasses").forEach { name ->
+    if (tasks.findByName(name) == null) {
+        tasks.register(name)
+    }
+}
 
 dependencies {
     implementation(libs.androidx.core.ktx)
