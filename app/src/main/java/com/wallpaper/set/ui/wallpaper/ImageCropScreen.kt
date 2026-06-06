@@ -4,6 +4,7 @@ package com.wallpaper.set.ui.wallpaper
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -25,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -82,11 +85,36 @@ fun ImageCropScreen(
         return
     }
 
-    // Clean up bitmap when leaving the composable to prevent memory leak
+    // Clean up the source bitmap when leaving the composable to prevent memory leak
     DisposableEffect(bitmap) {
         onDispose {
             if (!bitmap.isRecycled) {
                 bitmap.recycle()
+            }
+        }
+    }
+
+    // Rotation in 90deg increments (0, 90, 180, 270)
+    var rotationDegrees by remember { mutableIntStateOf(0) }
+
+    // Display bitmap reflects current rotation. When rotation == 0 we reuse the
+    // source bitmap; otherwise we generate a rotated copy. The copy is recycled
+    // when rotationDegrees changes (or when leaving the screen).
+    val displayBitmap = remember(bitmap, rotationDegrees) {
+        if (rotationDegrees % 360 == 0) {
+            bitmap
+        } else {
+            val matrix = Matrix().apply { postRotate(rotationDegrees.toFloat()) }
+            Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+        }
+    }
+
+    // Recycle rotated copies when they are replaced. Don't recycle the source
+    // bitmap here since it's owned by the outer DisposableEffect above.
+    DisposableEffect(displayBitmap) {
+        onDispose {
+            if (displayBitmap !== bitmap && !displayBitmap.isRecycled) {
+                displayBitmap.recycle()
             }
         }
     }
@@ -119,14 +147,14 @@ fun ImageCropScreen(
         Rect(left, top, left + cropW, top + cropH)
     }
 
-    // Initialize scale and center image on crop rect
-    // Recalculate whenever containerSize or cropRect becomes valid
-    LaunchedEffect(cropRect) {
+    // Initialize scale and center image on crop rect.
+    // Recalculate whenever containerSize, cropRect, or displayBitmap (rotation) changes.
+    LaunchedEffect(cropRect, displayBitmap) {
         if (cropRect == Rect.Zero) return@LaunchedEffect
         if (containerSize.width == 0 || containerSize.height == 0) return@LaunchedEffect
 
-        val bmpW = bitmap.width.toFloat()
-        val bmpH = bitmap.height.toFloat()
+        val bmpW = displayBitmap.width.toFloat()
+        val bmpH = displayBitmap.height.toFloat()
         val cropW = cropRect.width
         val cropH = cropRect.height
 
@@ -160,15 +188,15 @@ fun ImageCropScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged { containerSize = it }
-                .pointerInput(minScale) {
+                .pointerInput(minScale, displayBitmap) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         val newScale = (scale * zoom).coerceIn(
                             minScale,
                             minScale * 5f
                         )
 
-                        val imgW = bitmap.width * newScale
-                        val imgH = bitmap.height * newScale
+                        val imgW = displayBitmap.width * newScale
+                        val imgH = displayBitmap.height * newScale
 
                         var newOffsetX = offset.x + pan.x
                         var newOffsetY = offset.y + pan.y
@@ -205,14 +233,14 @@ fun ImageCropScreen(
                 }
         ) {
             // Draw the image
-            val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
+            val imageBitmap = remember(displayBitmap) { displayBitmap.asImageBitmap() }
             Canvas(modifier = Modifier.fillMaxSize()) {
                 drawImage(
                     image = imageBitmap,
                     dstOffset = IntOffset(offset.x.roundToInt(), offset.y.roundToInt()),
                     dstSize = IntSize(
-                        (bitmap.width * scale).roundToInt(),
-                        (bitmap.height * scale).roundToInt()
+                        (displayBitmap.width * scale).roundToInt(),
+                        (displayBitmap.height * scale).roundToInt()
                     )
                 )
             }
@@ -282,7 +310,7 @@ fun ImageCropScreen(
 
             IconButton(
                 onClick = {
-                    val croppedUri = cropAndSave(context, bitmap, scale, offset, cropRect)
+                    val croppedUri = cropAndSave(context, displayBitmap, scale, offset, cropRect)
                     if (croppedUri != null) {
                         onCropComplete(croppedUri)
                     } else {
@@ -295,6 +323,28 @@ fun ImageCropScreen(
                 )
             ) {
                 Icon(Icons.Default.Check, contentDescription = "完了")
+            }
+        }
+
+        // Bottom bar: Rotate button
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .align(Alignment.BottomCenter)
+                .background(Color.Black.copy(alpha = 0.5f))
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            IconButton(
+                onClick = {
+                    rotationDegrees = (rotationDegrees + 90) % 360
+                },
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = Color.Black.copy(alpha = 0.5f),
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(Icons.Default.RotateRight, contentDescription = "90度回転")
             }
         }
     }
