@@ -9,10 +9,12 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -21,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.wallpaper.set.R
 import com.wallpaper.set.ui.schedule.ScheduleEditScreen
 import com.wallpaper.set.ui.schedule.ScheduleListScreen
 import com.wallpaper.set.ui.wallpaper.WallpaperEditScreen
@@ -38,14 +41,14 @@ sealed class Screen(val route: String) {
 }
 
 data class BottomNavItem(
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
     val route: String
 )
 
 val bottomNavItems = listOf(
-    BottomNavItem("壁紙", Icons.Default.Wallpaper, Screen.WallpaperList.route),
-    BottomNavItem("スケジュール", Icons.Default.Schedule, Screen.ScheduleList.route)
+    BottomNavItem(R.string.nav_wallpaper, Icons.Default.Wallpaper, Screen.WallpaperList.route),
+    BottomNavItem(R.string.nav_schedule, Icons.Default.Schedule, Screen.ScheduleList.route)
 )
 
 @Composable
@@ -63,12 +66,13 @@ fun SetWallpaperNavGraph() {
                 Screen.ScheduleList.route
             )
 
-            if (showBottomBar) {
+                if (showBottomBar) {
                 NavigationBar {
                     bottomNavItems.forEach { item ->
+                        val label = stringResource(item.labelRes)
                         NavigationBarItem(
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label) },
+                            icon = { Icon(item.icon, contentDescription = label) },
+                            label = { Text(label) },
                             selected = currentDestination?.hierarchy?.any { it.route == item.route } == true,
                             onClick = {
                                 navController.navigate(item.route) {

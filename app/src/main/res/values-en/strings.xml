@@ -1,0 +1,127 @@
+<resources>
+    <string name="app_name">SetAndSwitchWallpaper</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Cancel</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_save">Save</string>
+    <string name="common_update">Update</string>
+    <string name="common_close">Close</string>
+    <string name="common_back">Back</string>
+    <string name="common_processing">Processing…</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_wallpaper">Wallpapers</string>
+    <string name="nav_schedule">Schedules</string>
+
+    <!-- Wallpaper List Screen -->
+    <string name="wallpaper_list_title">Wallpapers</string>
+    <string name="wallpaper_list_switch_to_vertical">Switch to vertical layout</string>
+    <string name="wallpaper_list_switch_to_horizontal">Switch to grid layout</string>
+    <string name="wallpaper_list_backup_restore_action">Backup / Restore</string>
+    <string name="wallpaper_list_add_wallpaper">Add wallpaper</string>
+    <string name="wallpaper_list_empty">No wallpapers yet.</string>
+    <string name="wallpaper_list_setting_now">Setting wallpaper…</string>
+    <string name="wallpaper_list_set_now_button">Set now</string>
+    <string name="wallpaper_list_delete_title">Delete wallpaper</string>
+    <string name="wallpaper_list_delete_message">Delete \"%1$s\"?\nAny related schedules will also be removed.</string>
+
+    <!-- Wallpaper Target Dialog -->
+    <string name="wallpaper_target_dialog_title">Choose target</string>
+    <string name="wallpaper_target_dialog_set">Set</string>
+
+    <!-- Wallpaper Edit Screen -->
+    <string name="wallpaper_edit_title_edit">Edit wallpaper</string>
+    <string name="wallpaper_edit_title_add">Add wallpaper</string>
+    <string name="wallpaper_edit_preview_description">Wallpaper preview</string>
+    <string name="wallpaper_edit_pick_image">Tap to choose an image</string>
+    <string name="wallpaper_edit_label_title">Title</string>
+    <string name="wallpaper_edit_placeholder_title">Enter a title for this wallpaper</string>
+
+    <!-- Image Crop Screen -->
+    <string name="image_crop_cancel">Cancel</string>
+    <string name="image_crop_done">Done</string>
+    <string name="image_crop_rotate">Rotate 90°</string>
+
+    <!-- Schedule List Screen -->
+    <string name="schedule_list_title">Schedules</string>
+    <string name="schedule_list_add_schedule">Add schedule</string>
+    <string name="schedule_list_empty">No schedules yet.</string>
+    <string name="schedule_list_everyday">Every day</string>
+    <string name="schedule_list_shuffle">🔀 Shuffle · %1$d items</string>
+    <string name="schedule_list_no_wallpaper">No wallpaper selected</string>
+    <string name="schedule_list_delete_title">Delete schedule</string>
+    <string name="schedule_list_delete_message">Delete this schedule?</string>
+
+    <!-- Schedule Edit Screen -->
+    <string name="schedule_edit_title_edit">Edit schedule</string>
+    <string name="schedule_edit_title_add">Add schedule</string>
+    <string name="schedule_edit_repeat">Repeat</string>
+    <string name="schedule_edit_no_days_hint">If no day is selected, the schedule runs every day at the chosen time.</string>
+    <string name="schedule_edit_target_label">Apply to</string>
+    <string name="schedule_edit_select_wallpapers">Select wallpapers (pick multiple to shuffle)</string>
+    <string name="schedule_edit_no_wallpapers_registered">No wallpapers yet.\nAdd one from the Wallpapers tab first.</string>
+    <string name="schedule_edit_select_at_least_one">Please select at least one wallpaper.</string>
+    <string name="schedule_edit_one_selected">1 selected</string>
+    <string name="schedule_edit_many_selected">%1$d selected · shuffled on every run</string>
+    <string name="schedule_edit_selected_check">Selected</string>
+    <string name="schedule_edit_delete_this">Delete this schedule</string>
+    <string name="schedule_edit_permission_title">Permission required</string>
+    <string name="schedule_edit_permission_message">The \"Alarms &amp; reminders\" permission is required for scheduled wallpaper changes. Please grant it from Settings.</string>
+    <string name="schedule_edit_open_settings">Open Settings</string>
+
+    <!-- Wallpaper Targets (enum) -->
+    <string name="wallpaper_target_home">Home screen</string>
+    <string name="wallpaper_target_lock">Lock screen</string>
+    <string name="wallpaper_target_both">Both</string>
+
+    <!-- Days of Week (long) -->
+    <string name="day_monday">Monday</string>
+    <string name="day_tuesday">Tuesday</string>
+    <string name="day_wednesday">Wednesday</string>
+    <string name="day_thursday">Thursday</string>
+    <string name="day_friday">Friday</string>
+    <string name="day_saturday">Saturday</string>
+    <string name="day_sunday">Sunday</string>
+
+    <!-- Days of Week (short) -->
+    <string name="day_short_monday">Mon</string>
+    <string name="day_short_tuesday">Tue</string>
+    <string name="day_short_wednesday">Wed</string>
+    <string name="day_short_thursday">Thu</string>
+    <string name="day_short_friday">Fri</string>
+    <string name="day_short_saturday">Sat</string>
+    <string name="day_short_sunday">Sun</string>
+
+    <!-- Backup / Restore Dialog -->
+    <string name="backup_dialog_title">Backup / Restore</string>
+    <string name="backup_dialog_description">Save wallpapers and schedules to a single file. Pick Google Drive as the destination to back them up to the cloud.</string>
+    <string name="backup_dialog_create">Create backup</string>
+    <string name="backup_dialog_restore">Restore from backup (replace all)</string>
+    <string name="backup_restore_confirm_title">Confirm restore</string>
+    <string name="backup_restore_confirm_message">All current wallpapers and schedules will be deleted and replaced with the contents of the backup. Continue?</string>
+    <string name="backup_restore_execute">Replace all</string>
+
+    <!-- Snackbar / User-facing messages -->
+    <string name="message_delete_failed">Failed to delete</string>
+    <string name="message_wallpaper_set_success">Wallpaper applied</string>
+    <string name="message_image_load_failed">Failed to load image</string>
+    <string name="message_wallpaper_set_failed">Failed to set wallpaper: %1$s</string>
+    <string name="message_unknown_error">Unknown error</string>
+    <string name="message_schedule_load_failed">Failed to load schedule</string>
+    <string name="message_save_failed">Failed to save</string>
+    <string name="message_backup_success">Backup saved (%1$d wallpapers / %2$d schedules)</string>
+    <string name="message_backup_failed">Backup failed: %1$s</string>
+    <string name="message_restore_success">Restored (%1$d wallpapers / %2$d schedules)</string>
+    <string name="message_restore_failed">Restore failed: %1$s</string>
+
+    <!-- Backup / Restore error reasons -->
+    <string name="backup_error_cannot_write_file">Could not write the file.</string>
+    <string name="backup_error_default">Backup failed.</string>
+    <string name="backup_error_cannot_open_file">Could not open the file.</string>
+    <string name="backup_error_invalid_no_manifest">Invalid backup file (manifest.json missing).</string>
+    <string name="backup_error_invalid_no_data">Invalid backup file (data.json missing).</string>
+    <string name="backup_error_unknown_db_version">Unknown DB version in the backup.</string>
+    <string name="backup_error_newer_version">Backup is from a newer version (DB v%1$d). Please update the app.</string>
+    <string name="restore_error_default">Restore failed.</string>
+</resources>

@@ -26,8 +26,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wallpaper.set.R
 import com.wallpaper.set.data.backup.BackupManager
+import com.wallpaper.set.ui.common.UiMessage
 import kotlinx.coroutines.launch
 
 /**
@@ -36,12 +39,15 @@ import kotlinx.coroutines.launch
  * accumulate naturally) or restore (洗替) from a previously saved file.
  *
  * The destination / source are chosen with SAF so cloud locations such as
- * Google Drive are picked up automatically when "次から開く: ドライブ" is set.
+ * Google Drive are picked up automatically when the user navigates there.
+ *
+ * Messages are emitted as [UiMessage] (string-resource ID + args) so the
+ * caller can render them in the active locale.
  */
 @Composable
 fun BackupRestoreDialog(
     onDismiss: () -> Unit,
-    onMessage: (String) -> Unit
+    onMessage: (UiMessage) -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -60,9 +66,14 @@ fun BackupRestoreDialog(
             busy = false
             when (result) {
                 is BackupManager.BackupResult.Success ->
-                    onMessage("バックアップを保存しました（壁紙 ${result.wallpaperCount} 件 / スケジュール ${result.scheduleCount} 件）")
+                    onMessage(
+                        UiMessage(
+                            R.string.message_backup_success,
+                            listOf(result.wallpaperCount, result.scheduleCount)
+                        )
+                    )
                 is BackupManager.BackupResult.Failure ->
-                    onMessage("バックアップに失敗しました: ${result.message}")
+                    onMessage(result.reason)
             }
             onDismiss()
         }
@@ -80,12 +91,11 @@ fun BackupRestoreDialog(
 
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text("バックアップ / 復元") },
+        title = { Text(stringResource(R.string.backup_dialog_title)) },
         text = {
             Column {
                 Text(
-                    text = "壁紙画像とスケジュールをまとめて 1 ファイルに保存します。" +
-                        "保存先に Google ドライブを選べば、そのままクラウドへバックアップできます。",
+                    text = stringResource(R.string.backup_dialog_description),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(Modifier.height(16.dp))
@@ -96,7 +106,7 @@ fun BackupRestoreDialog(
                     },
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("バックアップを作成") }
+                ) { Text(stringResource(R.string.backup_dialog_create)) }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
                     onClick = {
@@ -107,7 +117,7 @@ fun BackupRestoreDialog(
                     },
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("バックアップから復元（洗替）") }
+                ) { Text(stringResource(R.string.backup_dialog_restore)) }
 
                 if (busy) {
                     Spacer(Modifier.height(16.dp))
@@ -118,7 +128,7 @@ fun BackupRestoreDialog(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp))
                         Text(
-                            text = "処理中…",
+                            text = stringResource(R.string.common_processing),
                             modifier = Modifier.padding(start = 12.dp),
                             style = MaterialTheme.typography.bodyMedium
                         )
@@ -127,7 +137,9 @@ fun BackupRestoreDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, enabled = !busy) { Text("閉じる") }
+            TextButton(onClick = onDismiss, enabled = !busy) {
+                Text(stringResource(R.string.common_close))
+            }
         }
     )
 
@@ -136,12 +148,9 @@ fun BackupRestoreDialog(
     pendingRestoreUri?.let { uri ->
         AlertDialog(
             onDismissRequest = { if (!busy) pendingRestoreUri = null },
-            title = { Text("復元の確認") },
+            title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
             text = {
-                Text(
-                    "現在の壁紙とスケジュールはすべて削除され、" +
-                        "バックアップファイルの内容で置き換えられます。実行しますか？"
-                )
+                Text(stringResource(R.string.backup_restore_confirm_message))
             },
             confirmButton = {
                 TextButton(
@@ -154,20 +163,25 @@ fun BackupRestoreDialog(
                             pendingRestoreUri = null
                             when (result) {
                                 is BackupManager.RestoreResult.Success ->
-                                    onMessage("復元しました（壁紙 ${result.wallpaperCount} 件 / スケジュール ${result.scheduleCount} 件）")
+                                    onMessage(
+                                        UiMessage(
+                                            R.string.message_restore_success,
+                                            listOf(result.wallpaperCount, result.scheduleCount)
+                                        )
+                                    )
                                 is BackupManager.RestoreResult.Failure ->
-                                    onMessage("復元に失敗しました: ${result.message}")
+                                    onMessage(result.reason)
                             }
                             onDismiss()
                         }
                     }
-                ) { Text("洗替を実行") }
+                ) { Text(stringResource(R.string.backup_restore_execute)) }
             },
             dismissButton = {
                 TextButton(
                     enabled = !busy,
                     onClick = { pendingRestoreUri = null }
-                ) { Text("キャンセル") }
+                ) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }

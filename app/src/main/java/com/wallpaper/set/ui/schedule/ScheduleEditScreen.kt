@@ -61,12 +61,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.WallpaperTarget
+import com.wallpaper.set.ui.common.resolve
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,12 +94,13 @@ fun ScheduleEditScreen(
 
     val isEditing = scheduleId > 0
 
-    // Surface save/delete/load failures to the user instead of crashing
+    // Surface save/delete/load failures to the user instead of crashing.
+    // Resolve the UiMessage to a localized string while still in composition.
     val snackbarHostState = remember { SnackbarHostState() }
+    val resolvedError = uiState.errorMessage?.resolve()
     LaunchedEffect(uiState.errorMessage) {
-        val message = uiState.errorMessage
-        if (message != null) {
-            snackbarHostState.showSnackbar(message)
+        if (resolvedError != null) {
+            snackbarHostState.showSnackbar(resolvedError)
             viewModel.dismissError()
         }
     }
@@ -105,9 +109,9 @@ fun ScheduleEditScreen(
     if (uiState.needsExactAlarmPermission) {
         AlertDialog(
             onDismissRequest = { viewModel.dismissPermissionDialog() },
-            title = { Text("権限が必要です") },
+            title = { Text(stringResource(R.string.schedule_edit_permission_title)) },
             text = {
-                Text("スケジュールによる壁紙の自動切り替えには「正確なアラーム」の権限が必要です。設定画面で許可してください。")
+                Text(stringResource(R.string.schedule_edit_permission_message))
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -121,12 +125,12 @@ fun ScheduleEditScreen(
                     }
                     viewModel.dismissPermissionDialog()
                 }) {
-                    Text("設定を開く")
+                    Text(stringResource(R.string.schedule_edit_open_settings))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.dismissPermissionDialog() }) {
-                    Text("キャンセル")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -136,10 +140,20 @@ fun ScheduleEditScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditing) "スケジュールを編集" else "スケジュールを追加") },
+                title = {
+                    Text(
+                        stringResource(
+                            if (isEditing) R.string.schedule_edit_title_edit
+                            else R.string.schedule_edit_title_add
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back)
+                        )
                     }
                 },
                 actions = {
@@ -147,7 +161,7 @@ fun ScheduleEditScreen(
                         IconButton(onClick = { viewModel.delete() }) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "削除",
+                                contentDescription = stringResource(R.string.common_delete),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -190,7 +204,7 @@ fun ScheduleEditScreen(
 
             // Day of week selection (alarm-style circular buttons)
             Text(
-                text = "繰り返し",
+                text = stringResource(R.string.schedule_edit_repeat),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -214,7 +228,7 @@ fun ScheduleEditScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
-                                text = day.shortLabel,
+                                text = stringResource(day.shortLabelRes),
                                 color = if (isSelected)
                                     MaterialTheme.colorScheme.onPrimary
                                 else
@@ -228,7 +242,7 @@ fun ScheduleEditScreen(
 
             if (uiState.selectedDays.isEmpty()) {
                 Text(
-                    text = "曜日を選択しない場合、毎日指定時刻に実行されます",
+                    text = stringResource(R.string.schedule_edit_no_days_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     modifier = Modifier.padding(top = 4.dp)
@@ -239,7 +253,7 @@ fun ScheduleEditScreen(
 
             // Wallpaper target selection
             Text(
-                text = "適用先",
+                text = stringResource(R.string.schedule_edit_target_label),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -265,7 +279,7 @@ fun ScheduleEditScreen(
                             }
                         }
                     ) {
-                        Text(target.label)
+                        Text(stringResource(target.labelRes))
                     }
                 }
             }
@@ -274,7 +288,7 @@ fun ScheduleEditScreen(
 
             // Wallpaper selection (multi-select: 2+ wallpapers are shuffled)
             Text(
-                text = "壁紙を選択（複数選ぶとシャッフル）",
+                text = stringResource(R.string.schedule_edit_select_wallpapers),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -291,7 +305,7 @@ fun ScheduleEditScreen(
                     )
                 ) {
                     Text(
-                        text = "壁紙がまだ登録されていません\n先に壁紙タブから壁紙を追加してください",
+                        text = stringResource(R.string.schedule_edit_no_wallpapers_registered),
                         modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -338,7 +352,7 @@ fun ScheduleEditScreen(
                                             Box(contentAlignment = Alignment.Center) {
                                                 Icon(
                                                     Icons.Default.Check,
-                                                    contentDescription = "選択済み",
+                                                    contentDescription = stringResource(R.string.schedule_edit_selected_check),
                                                     tint = MaterialTheme.colorScheme.onPrimary,
                                                     modifier = Modifier.size(16.dp)
                                                 )
@@ -360,9 +374,12 @@ fun ScheduleEditScreen(
                 val selectedCount = uiState.selectedWallpaperIds.size
                 Text(
                     text = when {
-                        selectedCount == 0 -> "壁紙を1枚以上選択してください"
-                        selectedCount == 1 -> "1枚選択中"
-                        else -> "$selectedCount 枚選択中 · 実行のたびにシャッフルされます"
+                        selectedCount == 0 ->
+                            stringResource(R.string.schedule_edit_select_at_least_one)
+                        selectedCount == 1 ->
+                            stringResource(R.string.schedule_edit_one_selected)
+                        else ->
+                            stringResource(R.string.schedule_edit_many_selected, selectedCount)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -380,7 +397,12 @@ fun ScheduleEditScreen(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = uiState.selectedWallpaperIds.isNotEmpty() && !uiState.isLoading
             ) {
-                Text(if (isEditing) "更新" else "保存")
+                Text(
+                    stringResource(
+                        if (isEditing) R.string.common_update
+                        else R.string.common_save
+                    )
+                )
             }
 
             if (isEditing) {
@@ -392,7 +414,7 @@ fun ScheduleEditScreen(
                         contentColor = MaterialTheme.colorScheme.error
                     )
                 ) {
-                    Text("このスケジュールを削除")
+                    Text(stringResource(R.string.schedule_edit_delete_this))
                 }
             }
         }

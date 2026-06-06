@@ -44,9 +44,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 import java.io.File
 import java.io.FileOutputStream
@@ -305,7 +307,10 @@ fun ImageCropScreen(
                     contentColor = Color.White
                 )
             ) {
-                Icon(Icons.Default.Close, contentDescription = "キャンセル")
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = stringResource(R.string.image_crop_cancel)
+                )
             }
 
             IconButton(
@@ -322,7 +327,10 @@ fun ImageCropScreen(
                     contentColor = Color.White
                 )
             ) {
-                Icon(Icons.Default.Check, contentDescription = "完了")
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = stringResource(R.string.image_crop_done)
+                )
             }
         }
 
@@ -344,7 +352,10 @@ fun ImageCropScreen(
                     contentColor = Color.White
                 )
             ) {
-                Icon(Icons.Default.RotateRight, contentDescription = "90度回転")
+                Icon(
+                    Icons.Default.RotateRight,
+                    contentDescription = stringResource(R.string.image_crop_rotate)
+                )
             }
         }
     }

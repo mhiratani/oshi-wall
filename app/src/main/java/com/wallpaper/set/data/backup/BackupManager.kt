@@ -4,12 +4,14 @@ import android.content.Context
 import android.net.Uri
 import android.util.Log
 import com.wallpaper.set.BuildConfig
+import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.db.AppDatabase
 import com.wallpaper.set.data.model.Schedule
 import com.wallpaper.set.data.model.ScheduleWallpaper
 import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.service.WallpaperScheduler
+import com.wallpaper.set.ui.common.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -64,12 +66,16 @@ object BackupManager {
 
     sealed class BackupResult {
         data class Success(val wallpaperCount: Int, val scheduleCount: Int) : BackupResult()
-        data class Failure(val message: String) : BackupResult()
+        /**
+         * Failure carries a [UiMessage] (string-res based) so the caller can
+         * resolve the message in the user's current locale at display time.
+         */
+        data class Failure(val reason: UiMessage) : BackupResult()
     }
 
     sealed class RestoreResult {
         data class Success(val wallpaperCount: Int, val scheduleCount: Int) : RestoreResult()
-        data class Failure(val message: String) : RestoreResult()
+        data class Failure(val reason: UiMessage) : RestoreResult()
     }
 
     /**
@@ -87,7 +93,9 @@ object BackupManager {
 
                 val resolver = context.contentResolver
                 val out = resolver.openOutputStream(destination, "w")
-                    ?: return@withContext BackupResult.Failure("ファイルを書き込めませんでした")
+                    ?: return@withContext BackupResult.Failure(
+                        UiMessage(R.string.backup_error_cannot_write_file)
+                    )
 
                 ZipOutputStream(BufferedOutputStream(out)).use { zip ->
                     // manifest.json
@@ -135,7 +143,11 @@ object BackupManager {
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "createBackup failed", e)
-                BackupResult.Failure(e.localizedMessage ?: "バックアップに失敗しました")
+                val localized = e.localizedMessage
+                BackupResult.Failure(
+                    if (localized.isNullOrBlank()) UiMessage(R.string.backup_error_default)
+                    else UiMessage(R.string.message_backup_failed, listOf(localized))
+                )
             }
         }
 
@@ -185,22 +197,26 @@ object BackupManager {
                             entry = zip.nextEntry
                         }
                     }
-                } ?: return@withContext RestoreResult.Failure("ファイルを開けませんでした")
+                } ?: return@withContext RestoreResult.Failure(
+                    UiMessage(R.string.backup_error_cannot_open_file)
+                )
 
                 val mf = manifest ?: return@withContext RestoreResult.Failure(
-                    "バックアップファイルが不正です（manifest.json なし）"
+                    UiMessage(R.string.backup_error_invalid_no_manifest)
                 )
                 val data = dataJson ?: return@withContext RestoreResult.Failure(
-                    "バックアップファイルが不正です（data.json なし）"
+                    UiMessage(R.string.backup_error_invalid_no_data)
                 )
 
                 val backupDbVersion = mf.optInt("dbVersion", -1)
                 if (backupDbVersion <= 0) {
-                    return@withContext RestoreResult.Failure("バックアップのDBバージョンが不明です")
+                    return@withContext RestoreResult.Failure(
+                        UiMessage(R.string.backup_error_unknown_db_version)
+                    )
                 }
                 if (backupDbVersion > AppDatabase.DB_VERSION) {
                     return@withContext RestoreResult.Failure(
-                        "新しいバージョンのバックアップです（DB v$backupDbVersion）。アプリを更新してください。"
+                        UiMessage(R.string.backup_error_newer_version, listOf(backupDbVersion))
                     )
                 }
 
@@ -261,7 +277,11 @@ object BackupManager {
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "restoreBackup failed", e)
-                RestoreResult.Failure(e.localizedMessage ?: "復元に失敗しました")
+                val localized = e.localizedMessage
+                RestoreResult.Failure(
+                    if (localized.isNullOrBlank()) UiMessage(R.string.restore_error_default)
+                    else UiMessage(R.string.message_restore_failed, listOf(localized))
+                )
             }
         }
 

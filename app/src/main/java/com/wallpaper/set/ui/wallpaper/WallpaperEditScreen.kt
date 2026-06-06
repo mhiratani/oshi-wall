@@ -37,9 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,10 +102,20 @@ fun WallpaperEditScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (isEditing) "壁紙を編集" else "壁紙を追加") },
+                title = {
+                    Text(
+                        stringResource(
+                            if (isEditing) R.string.wallpaper_edit_title_edit
+                            else R.string.wallpaper_edit_title_add
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "戻る")
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.common_back)
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -130,7 +142,7 @@ fun WallpaperEditScreen(
                 if (uiState.imageUri.isNotBlank()) {
                     AsyncImage(
                         model = WallpaperStorage.resolveUri(context, uiState.imageUri),
-                        contentDescription = "壁紙プレビュー",
+                        contentDescription = stringResource(R.string.wallpaper_edit_preview_description),
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(MaterialTheme.shapes.medium),
@@ -149,7 +161,7 @@ fun WallpaperEditScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                "タップして画像を選択",
+                                stringResource(R.string.wallpaper_edit_pick_image),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -163,8 +175,8 @@ fun WallpaperEditScreen(
             OutlinedTextField(
                 value = uiState.title,
                 onValueChange = { viewModel.updateTitle(it) },
-                label = { Text("タイトル") },
-                placeholder = { Text("壁紙のタイトルを入力") },
+                label = { Text(stringResource(R.string.wallpaper_edit_label_title)) },
+                placeholder = { Text(stringResource(R.string.wallpaper_edit_placeholder_title)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -177,7 +189,12 @@ fun WallpaperEditScreen(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = uiState.title.isNotBlank() && uiState.imageUri.isNotBlank() && !uiState.isLoading
             ) {
-                Text(if (isEditing) "更新" else "保存")
+                Text(
+                    stringResource(
+                        if (isEditing) R.string.common_update
+                        else R.string.common_save
+                    )
+                )
             }
         }
     }

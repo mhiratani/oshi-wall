@@ -1,15 +1,21 @@
 package com.wallpaper.set.data.model
 
+import androidx.annotation.StringRes
+import com.wallpaper.set.R
 import java.util.Calendar
 
-enum class DayOfWeek(val bit: Int, val label: String, val shortLabel: String) {
-    MONDAY(1, "月曜日", "月"),
-    TUESDAY(2, "火曜日", "火"),
-    WEDNESDAY(4, "水曜日", "水"),
-    THURSDAY(8, "木曜日", "木"),
-    FRIDAY(16, "金曜日", "金"),
-    SATURDAY(32, "土曜日", "土"),
-    SUNDAY(64, "日曜日", "日");
+enum class DayOfWeek(
+    val bit: Int,
+    @StringRes val labelRes: Int,
+    @StringRes val shortLabelRes: Int
+) {
+    MONDAY(1, R.string.day_monday, R.string.day_short_monday),
+    TUESDAY(2, R.string.day_tuesday, R.string.day_short_tuesday),
+    WEDNESDAY(4, R.string.day_wednesday, R.string.day_short_wednesday),
+    THURSDAY(8, R.string.day_thursday, R.string.day_short_thursday),
+    FRIDAY(16, R.string.day_friday, R.string.day_short_friday),
+    SATURDAY(32, R.string.day_saturday, R.string.day_short_saturday),
+    SUNDAY(64, R.string.day_sunday, R.string.day_short_sunday);
 
     companion object {
         fun fromBitmask(bitmask: Int): Set<DayOfWeek> =

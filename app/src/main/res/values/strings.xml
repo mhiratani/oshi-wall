@@ -1,3 +1,127 @@
 <resources>
     <string name="app_name">SetAndSwitchWallpaper</string>
+
+    <!-- Common -->
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_delete">削除</string>
+    <string name="common_save">保存</string>
+    <string name="common_update">更新</string>
+    <string name="common_close">閉じる</string>
+    <string name="common_back">戻る</string>
+    <string name="common_processing">処理中…</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_wallpaper">壁紙</string>
+    <string name="nav_schedule">スケジュール</string>
+
+    <!-- Wallpaper List Screen -->
+    <string name="wallpaper_list_title">壁紙</string>
+    <string name="wallpaper_list_switch_to_vertical">縦並びに切替</string>
+    <string name="wallpaper_list_switch_to_horizontal">横並びに切替</string>
+    <string name="wallpaper_list_backup_restore_action">バックアップ / 復元</string>
+    <string name="wallpaper_list_add_wallpaper">壁紙を追加</string>
+    <string name="wallpaper_list_empty">壁紙がまだ登録されていません</string>
+    <string name="wallpaper_list_setting_now">壁紙を設定中…</string>
+    <string name="wallpaper_list_set_now_button">今すぐ設定</string>
+    <string name="wallpaper_list_delete_title">壁紙を削除</string>
+    <string name="wallpaper_list_delete_message">「%1$s」を削除しますか？\n関連するスケジュールも削除されます。</string>
+
+    <!-- Wallpaper Target Dialog -->
+    <string name="wallpaper_target_dialog_title">適用先を選択</string>
+    <string name="wallpaper_target_dialog_set">設定</string>
+
+    <!-- Wallpaper Edit Screen -->
+    <string name="wallpaper_edit_title_edit">壁紙を編集</string>
+    <string name="wallpaper_edit_title_add">壁紙を追加</string>
+    <string name="wallpaper_edit_preview_description">壁紙プレビュー</string>
+    <string name="wallpaper_edit_pick_image">タップして画像を選択</string>
+    <string name="wallpaper_edit_label_title">タイトル</string>
+    <string name="wallpaper_edit_placeholder_title">壁紙のタイトルを入力</string>
+
+    <!-- Image Crop Screen -->
+    <string name="image_crop_cancel">キャンセル</string>
+    <string name="image_crop_done">完了</string>
+    <string name="image_crop_rotate">90度回転</string>
+
+    <!-- Schedule List Screen -->
+    <string name="schedule_list_title">スケジュール</string>
+    <string name="schedule_list_add_schedule">スケジュールを追加</string>
+    <string name="schedule_list_empty">スケジュールがまだありません</string>
+    <string name="schedule_list_everyday">毎日</string>
+    <string name="schedule_list_shuffle">🔀 シャッフル · %1$d枚</string>
+    <string name="schedule_list_no_wallpaper">壁紙が未設定</string>
+    <string name="schedule_list_delete_title">スケジュールを削除</string>
+    <string name="schedule_list_delete_message">このスケジュールを削除しますか？</string>
+
+    <!-- Schedule Edit Screen -->
+    <string name="schedule_edit_title_edit">スケジュールを編集</string>
+    <string name="schedule_edit_title_add">スケジュールを追加</string>
+    <string name="schedule_edit_repeat">繰り返し</string>
+    <string name="schedule_edit_no_days_hint">曜日を選択しない場合、毎日指定時刻に実行されます</string>
+    <string name="schedule_edit_target_label">適用先</string>
+    <string name="schedule_edit_select_wallpapers">壁紙を選択（複数選ぶとシャッフル）</string>
+    <string name="schedule_edit_no_wallpapers_registered">壁紙がまだ登録されていません\n先に壁紙タブから壁紙を追加してください</string>
+    <string name="schedule_edit_select_at_least_one">壁紙を1枚以上選択してください</string>
+    <string name="schedule_edit_one_selected">1枚選択中</string>
+    <string name="schedule_edit_many_selected">%1$d 枚選択中 · 実行のたびにシャッフルされます</string>
+    <string name="schedule_edit_selected_check">選択済み</string>
+    <string name="schedule_edit_delete_this">このスケジュールを削除</string>
+    <string name="schedule_edit_permission_title">権限が必要です</string>
+    <string name="schedule_edit_permission_message">スケジュールによる壁紙の自動切り替えには「正確なアラーム」の権限が必要です。設定画面で許可してください。</string>
+    <string name="schedule_edit_open_settings">設定を開く</string>
+
+    <!-- Wallpaper Targets (enum) -->
+    <string name="wallpaper_target_home">ホーム画面</string>
+    <string name="wallpaper_target_lock">ロック画面</string>
+    <string name="wallpaper_target_both">両方</string>
+
+    <!-- Days of Week (long) -->
+    <string name="day_monday">月曜日</string>
+    <string name="day_tuesday">火曜日</string>
+    <string name="day_wednesday">水曜日</string>
+    <string name="day_thursday">木曜日</string>
+    <string name="day_friday">金曜日</string>
+    <string name="day_saturday">土曜日</string>
+    <string name="day_sunday">日曜日</string>
+
+    <!-- Days of Week (short) -->
+    <string name="day_short_monday">月</string>
+    <string name="day_short_tuesday">火</string>
+    <string name="day_short_wednesday">水</string>
+    <string name="day_short_thursday">木</string>
+    <string name="day_short_friday">金</string>
+    <string name="day_short_saturday">土</string>
+    <string name="day_short_sunday">日</string>
+
+    <!-- Backup / Restore Dialog -->
+    <string name="backup_dialog_title">バックアップ / 復元</string>
+    <string name="backup_dialog_description">壁紙画像とスケジュールをまとめて 1 ファイルに保存します。保存先に Google ドライブを選べば、そのままクラウドへバックアップできます。</string>
+    <string name="backup_dialog_create">バックアップを作成</string>
+    <string name="backup_dialog_restore">バックアップから復元（洗替）</string>
+    <string name="backup_restore_confirm_title">復元の確認</string>
+    <string name="backup_restore_confirm_message">現在の壁紙とスケジュールはすべて削除され、バックアップファイルの内容で置き換えられます。実行しますか？</string>
+    <string name="backup_restore_execute">洗替を実行</string>
+
+    <!-- Snackbar / User-facing messages -->
+    <string name="message_delete_failed">削除に失敗しました</string>
+    <string name="message_wallpaper_set_success">壁紙を設定しました</string>
+    <string name="message_image_load_failed">画像の読み込みに失敗しました</string>
+    <string name="message_wallpaper_set_failed">壁紙の設定に失敗しました: %1$s</string>
+    <string name="message_unknown_error">不明なエラー</string>
+    <string name="message_schedule_load_failed">スケジュールの読み込みに失敗しました</string>
+    <string name="message_save_failed">保存に失敗しました</string>
+    <string name="message_backup_success">バックアップを保存しました（壁紙 %1$d 件 / スケジュール %2$d 件）</string>
+    <string name="message_backup_failed">バックアップに失敗しました: %1$s</string>
+    <string name="message_restore_success">復元しました（壁紙 %1$d 件 / スケジュール %2$d 件）</string>
+    <string name="message_restore_failed">復元に失敗しました: %1$s</string>
+
+    <!-- Backup / Restore error reasons -->
+    <string name="backup_error_cannot_write_file">ファイルを書き込めませんでした</string>
+    <string name="backup_error_default">バックアップに失敗しました</string>
+    <string name="backup_error_cannot_open_file">ファイルを開けませんでした</string>
+    <string name="backup_error_invalid_no_manifest">バックアップファイルが不正です（manifest.json なし）</string>
+    <string name="backup_error_invalid_no_data">バックアップファイルが不正です（data.json なし）</string>
+    <string name="backup_error_unknown_db_version">バックアップのDBバージョンが不明です</string>
+    <string name="backup_error_newer_version">新しいバージョンのバックアップです（DB v%1$d）。アプリを更新してください。</string>
+    <string name="restore_error_default">復元に失敗しました</string>
 </resources>

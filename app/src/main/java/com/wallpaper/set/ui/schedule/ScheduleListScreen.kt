@@ -43,11 +43,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.Schedule
@@ -66,7 +68,7 @@ fun ScheduleListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("スケジュール") },
+                title = { Text(stringResource(R.string.schedule_list_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -76,7 +78,10 @@ fun ScheduleListScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddSchedule) {
-                Icon(Icons.Default.Add, contentDescription = "スケジュールを追加")
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = stringResource(R.string.schedule_list_add_schedule)
+                )
             }
         }
     ) { paddingValues ->
@@ -107,18 +112,20 @@ fun ScheduleListScreen(
     showDeleteDialog?.let { schedule ->
         AlertDialog(
             onDismissRequest = { showDeleteDialog = null },
-            title = { Text("スケジュールを削除") },
-            text = { Text("このスケジュールを削除しますか？") },
+            title = { Text(stringResource(R.string.schedule_list_delete_title)) },
+            text = { Text(stringResource(R.string.schedule_list_delete_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         viewModel.deleteSchedule(schedule)
                         showDeleteDialog = null
                     }
-                ) { Text("削除") }
+                ) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = null }) { Text("キャンセル") }
+                TextButton(onClick = { showDeleteDialog = null }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
             }
         )
     }
@@ -138,7 +145,7 @@ private fun EmptyScheduleContent(modifier: Modifier = Modifier) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )
             Text(
-                text = "スケジュールがまだありません",
+                text = stringResource(R.string.schedule_list_empty),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
@@ -207,9 +214,15 @@ private fun ScheduleItem(
 
                 // Days
                 if (days.isNotEmpty()) {
+                    // Resolve each short label with stringResource() outside of
+                    // the joinToString lambda, since stringResource() is a
+                    // @Composable function and cannot be invoked inside a
+                    // non-composable lambda.
+                    val sortedShortDays = days.sortedBy { it.ordinal }
+                        .map { stringResource(it.shortLabelRes) }
+                        .joinToString(" ")
                     Text(
-                        text = days.sortedBy { it.ordinal }
-                            .joinToString(" ") { it.shortLabel },
+                        text = sortedShortDays,
                         style = MaterialTheme.typography.bodySmall,
                         color = if (schedule.isEnabled)
                             MaterialTheme.colorScheme.primary
@@ -218,7 +231,7 @@ private fun ScheduleItem(
                     )
                 } else {
                     Text(
-                        text = "毎日",
+                        text = stringResource(R.string.schedule_list_everyday),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
@@ -228,15 +241,16 @@ private fun ScheduleItem(
                 Row {
                     Text(
                         text = when {
-                            wallpaperCount > 1 -> "🔀 シャッフル · ${wallpaperCount}枚"
+                            wallpaperCount > 1 ->
+                                stringResource(R.string.schedule_list_shuffle, wallpaperCount)
                             wallpaper != null -> wallpaper.title
-                            else -> "壁紙が未設定"
+                            else -> stringResource(R.string.schedule_list_no_wallpaper)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                     Text(
-                        text = " · ${target.label}",
+                        text = " · ${stringResource(target.labelRes)}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     )
@@ -247,7 +261,7 @@ private fun ScheduleItem(
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Default.Delete,
-                    contentDescription = "削除",
+                    contentDescription = stringResource(R.string.common_delete),
                     tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                 )
             }

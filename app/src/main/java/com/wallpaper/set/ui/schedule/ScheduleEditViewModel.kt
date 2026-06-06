@@ -6,11 +6,13 @@ import android.content.Context
 import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.wallpaper.set.R
 import com.wallpaper.set.SetWallpaperApp
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.Schedule
 import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.service.WallpaperScheduler
+import com.wallpaper.set.ui.common.UiMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +30,11 @@ data class ScheduleEditUiState(
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
     val needsExactAlarmPermission: Boolean = false,
-    val errorMessage: String? = null
+    /**
+     * Error message to surface to the user. Stored as [UiMessage] so the
+     * Composable layer can resolve the string in the active locale.
+     */
+    val errorMessage: UiMessage? = null
 )
 
 class ScheduleEditViewModel(application: Application) : AndroidViewModel(application) {
@@ -63,7 +69,7 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
             } catch (e: Exception) {
                 e.printStackTrace()
                 _uiState.value = _uiState.value.copy(
-                    errorMessage = "スケジュールの読み込みに失敗しました"
+                    errorMessage = UiMessage(R.string.message_schedule_load_failed)
                 )
             }
         }
@@ -167,7 +173,7 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                 e.printStackTrace()
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    errorMessage = "保存に失敗しました"
+                    errorMessage = UiMessage(R.string.message_save_failed)
                 )
             }
         }
@@ -188,7 +194,7 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
             } catch (e: Exception) {
                 e.printStackTrace()
                 _uiState.value = _uiState.value.copy(
-                    errorMessage = "削除に失敗しました"
+                    errorMessage = UiMessage(R.string.message_delete_failed)
                 )
             }
         }

@@ -58,15 +58,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.data.model.WallpaperTarget
 import com.wallpaper.set.ui.backup.BackupRestoreDialog
+import com.wallpaper.set.ui.common.resolve
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,10 +87,12 @@ fun WallpaperListScreen(
     var showBackupDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // Show snackbar when there's a user message
+    // Show snackbar when there's a user message. The message is a UiMessage
+    // (string-res based) so resolution happens in the user's current locale.
+    val resolvedUserMessage = userMessage?.resolve()
     LaunchedEffect(userMessage) {
-        userMessage?.let {
-            snackbarHostState.showSnackbar(it)
+        if (resolvedUserMessage != null) {
+            snackbarHostState.showSnackbar(resolvedUserMessage)
             viewModel.clearMessage()
         }
     }
@@ -96,7 +101,7 @@ fun WallpaperListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text("壁紙") },
+                title = { Text(stringResource(R.string.wallpaper_list_title)) },
                 actions = {
                     // 表示モード切替ボタン: 歯車の左に配置。
                     // 横並び中は「縦リスト」アイコン、縦並び中は「グリッド」アイコンを出して、
@@ -105,11 +110,11 @@ fun WallpaperListScreen(
                         when (layoutMode) {
                             WallpaperLayoutMode.GRID_HORIZONTAL -> Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ViewList,
-                                contentDescription = "縦並びに切替"
+                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_vertical)
                             )
                             WallpaperLayoutMode.LIST_VERTICAL -> Icon(
                                 imageVector = Icons.Filled.ViewModule,
-                                contentDescription = "横並びに切替"
+                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_horizontal)
                             )
                         }
                     }
@@ -119,7 +124,7 @@ fun WallpaperListScreen(
                     IconButton(onClick = { showBackupDialog = true }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
-                            contentDescription = "バックアップ / 復元"
+                            contentDescription = stringResource(R.string.wallpaper_list_backup_restore_action)
                         )
                     }
                 },
@@ -133,7 +138,10 @@ fun WallpaperListScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddWallpaper) {
-                Icon(Icons.Default.Add, contentDescription = "壁紙を追加")
+                Icon(
+                    Icons.Default.Add,
+                    contentDescription = stringResource(R.string.wallpaper_list_add_wallpaper)
+                )
             }
         }
     ) { paddingValues ->
@@ -168,18 +176,24 @@ fun WallpaperListScreen(
     showDeleteDialog?.let { wallpaper ->
         AlertDialog(
             onDismissRequest = { showDeleteDialog = null },
-            title = { Text("壁紙を削除") },
-            text = { Text("「${wallpaper.title}」を削除しますか？\n関連するスケジュールも削除されます。") },
+            title = { Text(stringResource(R.string.wallpaper_list_delete_title)) },
+            text = {
+                Text(
+                    stringResource(R.string.wallpaper_list_delete_message, wallpaper.title)
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
                         viewModel.deleteWallpaper(wallpaper)
                         showDeleteDialog = null
                     }
-                ) { Text("削除") }
+                ) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = null }) { Text("キャンセル") }
+                TextButton(onClick = { showDeleteDialog = null }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
             }
         )
     }
@@ -216,7 +230,7 @@ fun WallpaperListScreen(
                     color = MaterialTheme.colorScheme.onPrimary
                 )
                 Text(
-                    text = "壁紙を設定中…",
+                    text = stringResource(R.string.wallpaper_list_setting_now),
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 16.dp)
@@ -235,7 +249,7 @@ fun WallpaperTargetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("適用先を選択") },
+        title = { Text(stringResource(R.string.wallpaper_target_dialog_title)) },
         text = {
             Column {
                 WallpaperTarget.entries.forEach { target ->
@@ -251,7 +265,7 @@ fun WallpaperTargetDialog(
                             onClick = { selectedTarget = target.value }
                         )
                         Text(
-                            text = target.label,
+                            text = stringResource(target.labelRes),
                             modifier = Modifier.padding(start = 8.dp)
                         )
                     }
@@ -261,10 +275,12 @@ fun WallpaperTargetDialog(
         confirmButton = {
             TextButton(
                 onClick = { onConfirm(WallpaperTarget.fromValue(selectedTarget)) }
-            ) { Text("設定") }
+            ) { Text(stringResource(R.string.wallpaper_target_dialog_set)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("キャンセル") }
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_cancel))
+            }
         }
     )
 }
@@ -283,7 +299,7 @@ private fun EmptyWallpaperContent(modifier: Modifier = Modifier) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )
             Text(
-                text = "壁紙がまだ登録されていません",
+                text = stringResource(R.string.wallpaper_list_empty),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
@@ -366,7 +382,10 @@ private fun WallpaperGridItem(
                     onClick = onSetNow,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("今すぐ設定", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        stringResource(R.string.wallpaper_list_set_now_button),
+                        style = MaterialTheme.typography.labelLarge
+                    )
                 }
             }
         }

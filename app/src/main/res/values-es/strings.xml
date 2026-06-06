@@ -1,0 +1,127 @@
+<resources>
+    <string name="app_name">SetAndSwitchWallpaper</string>
+
+    <!-- Common -->
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_delete">Eliminar</string>
+    <string name="common_save">Guardar</string>
+    <string name="common_update">Actualizar</string>
+    <string name="common_close">Cerrar</string>
+    <string name="common_back">Atrás</string>
+    <string name="common_processing">Procesando…</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_wallpaper">Fondos</string>
+    <string name="nav_schedule">Programaciones</string>
+
+    <!-- Wallpaper List Screen -->
+    <string name="wallpaper_list_title">Fondos</string>
+    <string name="wallpaper_list_switch_to_vertical">Cambiar a vista vertical</string>
+    <string name="wallpaper_list_switch_to_horizontal">Cambiar a vista de cuadrícula</string>
+    <string name="wallpaper_list_backup_restore_action">Copia de seguridad / Restaurar</string>
+    <string name="wallpaper_list_add_wallpaper">Añadir fondo</string>
+    <string name="wallpaper_list_empty">Aún no hay fondos.</string>
+    <string name="wallpaper_list_setting_now">Aplicando fondo…</string>
+    <string name="wallpaper_list_set_now_button">Aplicar ahora</string>
+    <string name="wallpaper_list_delete_title">Eliminar fondo</string>
+    <string name="wallpaper_list_delete_message">¿Eliminar \"%1$s\"?\nLas programaciones relacionadas también se eliminarán.</string>
+
+    <!-- Wallpaper Target Dialog -->
+    <string name="wallpaper_target_dialog_title">Seleccionar destino</string>
+    <string name="wallpaper_target_dialog_set">Aplicar</string>
+
+    <!-- Wallpaper Edit Screen -->
+    <string name="wallpaper_edit_title_edit">Editar fondo</string>
+    <string name="wallpaper_edit_title_add">Añadir fondo</string>
+    <string name="wallpaper_edit_preview_description">Vista previa del fondo</string>
+    <string name="wallpaper_edit_pick_image">Toca para elegir una imagen</string>
+    <string name="wallpaper_edit_label_title">Título</string>
+    <string name="wallpaper_edit_placeholder_title">Introduce un título para este fondo</string>
+
+    <!-- Image Crop Screen -->
+    <string name="image_crop_cancel">Cancelar</string>
+    <string name="image_crop_done">Listo</string>
+    <string name="image_crop_rotate">Girar 90°</string>
+
+    <!-- Schedule List Screen -->
+    <string name="schedule_list_title">Programaciones</string>
+    <string name="schedule_list_add_schedule">Añadir programación</string>
+    <string name="schedule_list_empty">Aún no hay programaciones.</string>
+    <string name="schedule_list_everyday">Todos los días</string>
+    <string name="schedule_list_shuffle">🔀 Aleatorio · %1$d elementos</string>
+    <string name="schedule_list_no_wallpaper">Sin fondo seleccionado</string>
+    <string name="schedule_list_delete_title">Eliminar programación</string>
+    <string name="schedule_list_delete_message">¿Eliminar esta programación?</string>
+
+    <!-- Schedule Edit Screen -->
+    <string name="schedule_edit_title_edit">Editar programación</string>
+    <string name="schedule_edit_title_add">Añadir programación</string>
+    <string name="schedule_edit_repeat">Repetir</string>
+    <string name="schedule_edit_no_days_hint">Si no se selecciona ningún día, la programación se ejecuta todos los días a la hora indicada.</string>
+    <string name="schedule_edit_target_label">Aplicar a</string>
+    <string name="schedule_edit_select_wallpapers">Selecciona fondos (varios para alternar)</string>
+    <string name="schedule_edit_no_wallpapers_registered">Aún no hay fondos.\nAñade uno desde la pestaña Fondos primero.</string>
+    <string name="schedule_edit_select_at_least_one">Selecciona al menos un fondo.</string>
+    <string name="schedule_edit_one_selected">1 seleccionado</string>
+    <string name="schedule_edit_many_selected">%1$d seleccionados · se mezclan en cada ejecución</string>
+    <string name="schedule_edit_selected_check">Seleccionado</string>
+    <string name="schedule_edit_delete_this">Eliminar esta programación</string>
+    <string name="schedule_edit_permission_title">Permiso requerido</string>
+    <string name="schedule_edit_permission_message">Para cambiar el fondo automáticamente con programaciones se necesita el permiso de \"Alarmas y recordatorios\". Concédelo en Ajustes.</string>
+    <string name="schedule_edit_open_settings">Abrir Ajustes</string>
+
+    <!-- Wallpaper Targets (enum) -->
+    <string name="wallpaper_target_home">Pantalla de inicio</string>
+    <string name="wallpaper_target_lock">Pantalla de bloqueo</string>
+    <string name="wallpaper_target_both">Ambas</string>
+
+    <!-- Days of Week (long) -->
+    <string name="day_monday">Lunes</string>
+    <string name="day_tuesday">Martes</string>
+    <string name="day_wednesday">Miércoles</string>
+    <string name="day_thursday">Jueves</string>
+    <string name="day_friday">Viernes</string>
+    <string name="day_saturday">Sábado</string>
+    <string name="day_sunday">Domingo</string>
+
+    <!-- Days of Week (short) -->
+    <string name="day_short_monday">Lun</string>
+    <string name="day_short_tuesday">Mar</string>
+    <string name="day_short_wednesday">Mié</string>
+    <string name="day_short_thursday">Jue</string>
+    <string name="day_short_friday">Vie</string>
+    <string name="day_short_saturday">Sáb</string>
+    <string name="day_short_sunday">Dom</string>
+
+    <!-- Backup / Restore Dialog -->
+    <string name="backup_dialog_title">Copia de seguridad / Restaurar</string>
+    <string name="backup_dialog_description">Guarda los fondos y las programaciones en un solo archivo. Selecciona Google Drive como destino para hacer una copia en la nube.</string>
+    <string name="backup_dialog_create">Crear copia de seguridad</string>
+    <string name="backup_dialog_restore">Restaurar desde copia (reemplazar todo)</string>
+    <string name="backup_restore_confirm_title">Confirmar restauración</string>
+    <string name="backup_restore_confirm_message">Todos los fondos y programaciones actuales se eliminarán y se reemplazarán con el contenido de la copia. ¿Continuar?</string>
+    <string name="backup_restore_execute">Reemplazar todo</string>
+
+    <!-- Snackbar / User-facing messages -->
+    <string name="message_delete_failed">Error al eliminar</string>
+    <string name="message_wallpaper_set_success">Fondo aplicado</string>
+    <string name="message_image_load_failed">Error al cargar la imagen</string>
+    <string name="message_wallpaper_set_failed">Error al aplicar el fondo: %1$s</string>
+    <string name="message_unknown_error">Error desconocido</string>
+    <string name="message_schedule_load_failed">Error al cargar la programación</string>
+    <string name="message_save_failed">Error al guardar</string>
+    <string name="message_backup_success">Copia guardada (%1$d fondos / %2$d programaciones)</string>
+    <string name="message_backup_failed">Error en la copia: %1$s</string>
+    <string name="message_restore_success">Restaurado (%1$d fondos / %2$d programaciones)</string>
+    <string name="message_restore_failed">Error en la restauración: %1$s</string>
+
+    <!-- Backup / Restore error reasons -->
+    <string name="backup_error_cannot_write_file">No se pudo escribir el archivo.</string>
+    <string name="backup_error_default">Error en la copia de seguridad.</string>
+    <string name="backup_error_cannot_open_file">No se pudo abrir el archivo.</string>
+    <string name="backup_error_invalid_no_manifest">Archivo de copia no válido (falta manifest.json).</string>
+    <string name="backup_error_invalid_no_data">Archivo de copia no válido (falta data.json).</string>
+    <string name="backup_error_unknown_db_version">Versión de base de datos desconocida en la copia.</string>
+    <string name="backup_error_newer_version">La copia es de una versión más reciente (DB v%1$d). Actualiza la aplicación.</string>
+    <string name="restore_error_default">Error en la restauración.</string>
+</resources>

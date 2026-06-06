@@ -1,0 +1,127 @@
+<resources>
+    <string name="app_name">SetAndSwitchWallpaper</string>
+
+    <!-- Common -->
+    <string name="common_cancel">ยกเลิก</string>
+    <string name="common_delete">ลบ</string>
+    <string name="common_save">บันทึก</string>
+    <string name="common_update">อัปเดต</string>
+    <string name="common_close">ปิด</string>
+    <string name="common_back">ย้อนกลับ</string>
+    <string name="common_processing">กำลังดำเนินการ…</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_wallpaper">วอลเปเปอร์</string>
+    <string name="nav_schedule">ตั้งเวลา</string>
+
+    <!-- Wallpaper List Screen -->
+    <string name="wallpaper_list_title">วอลเปเปอร์</string>
+    <string name="wallpaper_list_switch_to_vertical">สลับเป็นมุมมองแนวตั้ง</string>
+    <string name="wallpaper_list_switch_to_horizontal">สลับเป็นมุมมองตาราง</string>
+    <string name="wallpaper_list_backup_restore_action">สำรอง / กู้คืน</string>
+    <string name="wallpaper_list_add_wallpaper">เพิ่มวอลเปเปอร์</string>
+    <string name="wallpaper_list_empty">ยังไม่มีวอลเปเปอร์</string>
+    <string name="wallpaper_list_setting_now">กำลังตั้งวอลเปเปอร์…</string>
+    <string name="wallpaper_list_set_now_button">ตั้งทันที</string>
+    <string name="wallpaper_list_delete_title">ลบวอลเปเปอร์</string>
+    <string name="wallpaper_list_delete_message">ต้องการลบ \"%1$s\" หรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
+
+    <!-- Wallpaper Target Dialog -->
+    <string name="wallpaper_target_dialog_title">เลือกที่ใช้งาน</string>
+    <string name="wallpaper_target_dialog_set">ตั้งค่า</string>
+
+    <!-- Wallpaper Edit Screen -->
+    <string name="wallpaper_edit_title_edit">แก้ไขวอลเปเปอร์</string>
+    <string name="wallpaper_edit_title_add">เพิ่มวอลเปเปอร์</string>
+    <string name="wallpaper_edit_preview_description">ตัวอย่างวอลเปเปอร์</string>
+    <string name="wallpaper_edit_pick_image">แตะเพื่อเลือกรูปภาพ</string>
+    <string name="wallpaper_edit_label_title">ชื่อ</string>
+    <string name="wallpaper_edit_placeholder_title">ป้อนชื่อสำหรับวอลเปเปอร์นี้</string>
+
+    <!-- Image Crop Screen -->
+    <string name="image_crop_cancel">ยกเลิก</string>
+    <string name="image_crop_done">เสร็จ</string>
+    <string name="image_crop_rotate">หมุน 90°</string>
+
+    <!-- Schedule List Screen -->
+    <string name="schedule_list_title">ตั้งเวลา</string>
+    <string name="schedule_list_add_schedule">เพิ่มตั้งเวลา</string>
+    <string name="schedule_list_empty">ยังไม่มีรายการตั้งเวลา</string>
+    <string name="schedule_list_everyday">ทุกวัน</string>
+    <string name="schedule_list_shuffle">🔀 สุ่ม · %1$d ภาพ</string>
+    <string name="schedule_list_no_wallpaper">ยังไม่ได้เลือกวอลเปเปอร์</string>
+    <string name="schedule_list_delete_title">ลบตั้งเวลา</string>
+    <string name="schedule_list_delete_message">ต้องการลบรายการตั้งเวลานี้หรือไม่?</string>
+
+    <!-- Schedule Edit Screen -->
+    <string name="schedule_edit_title_edit">แก้ไขตั้งเวลา</string>
+    <string name="schedule_edit_title_add">เพิ่มตั้งเวลา</string>
+    <string name="schedule_edit_repeat">ทำซ้ำ</string>
+    <string name="schedule_edit_no_days_hint">หากไม่เลือกวันใดเลย จะทำงานทุกวันตามเวลาที่กำหนด</string>
+    <string name="schedule_edit_target_label">ใช้กับ</string>
+    <string name="schedule_edit_select_wallpapers">เลือกวอลเปเปอร์ (เลือกหลายภาพเพื่อสลับสุ่ม)</string>
+    <string name="schedule_edit_no_wallpapers_registered">ยังไม่มีวอลเปเปอร์\nกรุณาเพิ่มจากแท็บวอลเปเปอร์ก่อน</string>
+    <string name="schedule_edit_select_at_least_one">กรุณาเลือกวอลเปเปอร์อย่างน้อย 1 ภาพ</string>
+    <string name="schedule_edit_one_selected">เลือก 1 ภาพ</string>
+    <string name="schedule_edit_many_selected">เลือก %1$d ภาพ · สุ่มสลับทุกครั้งที่ทำงาน</string>
+    <string name="schedule_edit_selected_check">เลือกแล้ว</string>
+    <string name="schedule_edit_delete_this">ลบตั้งเวลานี้</string>
+    <string name="schedule_edit_permission_title">ต้องการสิทธิ์การใช้งาน</string>
+    <string name="schedule_edit_permission_message">การเปลี่ยนวอลเปเปอร์อัตโนมัติตามตารางจำเป็นต้องใช้สิทธิ์ \"การปลุกและการแจ้งเตือน\" กรุณาอนุญาตจากการตั้งค่า</string>
+    <string name="schedule_edit_open_settings">เปิดการตั้งค่า</string>
+
+    <!-- Wallpaper Targets (enum) -->
+    <string name="wallpaper_target_home">หน้าจอหลัก</string>
+    <string name="wallpaper_target_lock">หน้าจอล็อก</string>
+    <string name="wallpaper_target_both">ทั้งสอง</string>
+
+    <!-- Days of Week (long) -->
+    <string name="day_monday">วันจันทร์</string>
+    <string name="day_tuesday">วันอังคาร</string>
+    <string name="day_wednesday">วันพุธ</string>
+    <string name="day_thursday">วันพฤหัสบดี</string>
+    <string name="day_friday">วันศุกร์</string>
+    <string name="day_saturday">วันเสาร์</string>
+    <string name="day_sunday">วันอาทิตย์</string>
+
+    <!-- Days of Week (short) -->
+    <string name="day_short_monday">จ.</string>
+    <string name="day_short_tuesday">อ.</string>
+    <string name="day_short_wednesday">พ.</string>
+    <string name="day_short_thursday">พฤ.</string>
+    <string name="day_short_friday">ศ.</string>
+    <string name="day_short_saturday">ส.</string>
+    <string name="day_short_sunday">อา.</string>
+
+    <!-- Backup / Restore Dialog -->
+    <string name="backup_dialog_title">สำรอง / กู้คืน</string>
+    <string name="backup_dialog_description">บันทึกวอลเปเปอร์และตั้งเวลาทั้งหมดในไฟล์เดียว เลือก Google Drive เป็นปลายทางเพื่อสำรองไปยังคลาวด์ได้ทันที</string>
+    <string name="backup_dialog_create">สร้างไฟล์สำรอง</string>
+    <string name="backup_dialog_restore">กู้คืนจากไฟล์สำรอง (แทนที่ทั้งหมด)</string>
+    <string name="backup_restore_confirm_title">ยืนยันการกู้คืน</string>
+    <string name="backup_restore_confirm_message">วอลเปเปอร์และตั้งเวลาปัจจุบันทั้งหมดจะถูกลบและแทนที่ด้วยข้อมูลในไฟล์สำรอง ดำเนินการต่อหรือไม่?</string>
+    <string name="backup_restore_execute">แทนที่ทั้งหมด</string>
+
+    <!-- Snackbar / User-facing messages -->
+    <string name="message_delete_failed">ลบไม่สำเร็จ</string>
+    <string name="message_wallpaper_set_success">ตั้งวอลเปเปอร์เรียบร้อยแล้ว</string>
+    <string name="message_image_load_failed">โหลดรูปภาพไม่สำเร็จ</string>
+    <string name="message_wallpaper_set_failed">ตั้งวอลเปเปอร์ไม่สำเร็จ: %1$s</string>
+    <string name="message_unknown_error">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <string name="message_schedule_load_failed">โหลดตั้งเวลาไม่สำเร็จ</string>
+    <string name="message_save_failed">บันทึกไม่สำเร็จ</string>
+    <string name="message_backup_success">บันทึกไฟล์สำรองแล้ว (วอลเปเปอร์ %1$d / ตั้งเวลา %2$d)</string>
+    <string name="message_backup_failed">สำรองไม่สำเร็จ: %1$s</string>
+    <string name="message_restore_success">กู้คืนแล้ว (วอลเปเปอร์ %1$d / ตั้งเวลา %2$d)</string>
+    <string name="message_restore_failed">กู้คืนไม่สำเร็จ: %1$s</string>
+
+    <!-- Backup / Restore error reasons -->
+    <string name="backup_error_cannot_write_file">ไม่สามารถเขียนไฟล์ได้</string>
+    <string name="backup_error_default">สำรองข้อมูลไม่สำเร็จ</string>
+    <string name="backup_error_cannot_open_file">ไม่สามารถเปิดไฟล์ได้</string>
+    <string name="backup_error_invalid_no_manifest">ไฟล์สำรองไม่ถูกต้อง (ไม่พบ manifest.json)</string>
+    <string name="backup_error_invalid_no_data">ไฟล์สำรองไม่ถูกต้อง (ไม่พบ data.json)</string>
+    <string name="backup_error_unknown_db_version">ไม่ทราบเวอร์ชันฐานข้อมูลของไฟล์สำรอง</string>
+    <string name="backup_error_newer_version">ไฟล์สำรองมาจากเวอร์ชันที่ใหม่กว่า (DB v%1$d) กรุณาอัปเดตแอป</string>
+    <string name="restore_error_default">กู้คืนไม่สำเร็จ</string>
+</resources>

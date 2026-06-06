@@ -1,11 +1,17 @@
 package com.wallpaper.set.data.model
 
 import android.app.WallpaperManager
+import androidx.annotation.StringRes
+import com.wallpaper.set.R
 
-enum class WallpaperTarget(val value: Int, val label: String, val flag: Int) {
-    HOME(0, "ホーム画面", WallpaperManager.FLAG_SYSTEM),
-    LOCK(1, "ロック画面", WallpaperManager.FLAG_LOCK),
-    BOTH(2, "両方", WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK);
+enum class WallpaperTarget(
+    val value: Int,
+    @StringRes val labelRes: Int,
+    val flag: Int
+) {
+    HOME(0, R.string.wallpaper_target_home, WallpaperManager.FLAG_SYSTEM),
+    LOCK(1, R.string.wallpaper_target_lock, WallpaperManager.FLAG_LOCK),
+    BOTH(2, R.string.wallpaper_target_both, WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK);
 
     companion object {
         /**
