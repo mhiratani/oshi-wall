@@ -8,17 +8,24 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -71,6 +78,7 @@ fun WallpaperListScreen(
     val wallpapers by viewModel.wallpapers.collectAsState()
     val userMessage by viewModel.userMessage.collectAsState()
     val isSettingWallpaper by viewModel.isSettingWallpaper.collectAsState()
+    val layoutMode by viewModel.layoutMode.collectAsState()
     var showDeleteDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
@@ -90,6 +98,21 @@ fun WallpaperListScreen(
             TopAppBar(
                 title = { Text("壁紙") },
                 actions = {
+                    // 表示モード切替ボタン: 歯車の左に配置。
+                    // 横並び中は「縦リスト」アイコン、縦並び中は「グリッド」アイコンを出して、
+                    // 押下後に切り替わる先のレイアウトを示す（永続化は ViewModel が担当）。
+                    IconButton(onClick = { viewModel.toggleLayoutMode() }) {
+                        when (layoutMode) {
+                            WallpaperLayoutMode.GRID_HORIZONTAL -> Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ViewList,
+                                contentDescription = "縦並びに切替"
+                            )
+                            WallpaperLayoutMode.LIST_VERTICAL -> Icon(
+                                imageVector = Icons.Filled.ViewModule,
+                                contentDescription = "横並びに切替"
+                            )
+                        }
+                    }
                     // Gear icon: opens the backup / restore dialog. Placed in
                     // the wallpaper list header because the user accesses
                     // backups by analogy with image import flows.
@@ -117,13 +140,27 @@ fun WallpaperListScreen(
         if (wallpapers.isEmpty()) {
             EmptyWallpaperContent(modifier = Modifier.padding(paddingValues))
         } else {
-            WallpaperRow(
-                wallpapers = wallpapers,
-                onTap = { onEditWallpaper(it.id) },
-                onLongPress = { showDeleteDialog = it },
-                onSetNow = { showTargetDialog = it },
-                modifier = Modifier.padding(paddingValues)
-            )
+            when (layoutMode) {
+                WallpaperLayoutMode.GRID_HORIZONTAL -> {
+                    WallpaperRow(
+                        wallpapers = wallpapers,
+                        onTap = { onEditWallpaper(it.id) },
+                        onLongPress = { showDeleteDialog = it },
+                        onSetNow = { showTargetDialog = it },
+                        modifier = Modifier.padding(paddingValues)
+                    )
+                }
+                WallpaperLayoutMode.LIST_VERTICAL -> {
+                    // 縦並び: 行タップ = 今すぐ設定（ターゲット選択ダイアログ）、
+                    //        ロングプレス = 削除確認。編集画面への導線は横並び側に集約する。
+                    WallpaperVerticalList(
+                        wallpapers = wallpapers,
+                        onTap = { showTargetDialog = it },
+                        onLongPress = { showDeleteDialog = it },
+                        modifier = Modifier.padding(paddingValues)
+                    )
+                }
+            }
         }
     }
 
@@ -332,6 +369,92 @@ private fun WallpaperGridItem(
                     Text("今すぐ設定", style = MaterialTheme.typography.labelLarge)
                 }
             }
+        }
+    }
+}
+
+/**
+ * 縦並び表示。各行は左に正方形サムネ、右に名前。
+ * - タップ → ターゲット選択ダイアログ（＝今すぐ設定）
+ * - ロングプレス → 削除確認
+ *
+ * 横並び（[WallpaperRow]）と異なり、編集画面への導線は意図的に持たない。
+ * 編集が必要な場合は表示モードを横並びに切り替えて行うことを想定している。
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WallpaperVerticalList(
+    wallpapers: List<Wallpaper>,
+    onTap: (Wallpaper) -> Unit,
+    onLongPress: (Wallpaper) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(wallpapers.size) {
+        if (wallpapers.isNotEmpty()) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxSize()
+    ) {
+        items(wallpapers, key = { it.id }) { wallpaper ->
+            WallpaperListItem(
+                wallpaper = wallpaper,
+                onTap = { onTap(wallpaper) },
+                onLongPress = { onLongPress(wallpaper) }
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WallpaperListItem(
+    wallpaper: Wallpaper,
+    onTap: () -> Unit,
+    onLongPress: () -> Unit
+) {
+    val context = LocalContext.current
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .combinedClickable(
+                onClick = onTap,
+                onLongClick = onLongPress
+            ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // 正方形サムネ
+            AsyncImage(
+                model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
+                contentDescription = wallpaper.title,
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(RoundedCornerShape(8.dp)),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            // 名前
+            Text(
+                text = wallpaper.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
