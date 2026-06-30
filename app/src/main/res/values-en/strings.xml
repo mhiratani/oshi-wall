@@ -22,9 +22,12 @@
     <string name="wallpaper_list_add_wallpaper">Add wallpaper</string>
     <string name="wallpaper_list_empty">No wallpapers yet.</string>
     <string name="wallpaper_list_setting_now">Setting wallpaper…</string>
-    <string name="wallpaper_list_set_now_button">Set now</string>
     <string name="wallpaper_list_delete_title">Delete wallpaper</string>
     <string name="wallpaper_list_delete_message">Delete \"%1$s\"?\nAny related schedules will also be removed.</string>
+
+    <!-- Wallpaper Action Dialog (tap a wallpaper) -->
+    <string name="wallpaper_action_dialog_edit">Edit</string>
+    <string name="wallpaper_action_dialog_set">Set as wallpaper</string>
 
     <!-- Wallpaper Target Dialog -->
     <string name="wallpaper_target_dialog_title">Choose target</string>

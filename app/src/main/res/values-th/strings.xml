@@ -22,9 +22,12 @@
     <string name="wallpaper_list_add_wallpaper">เพิ่มวอลเปเปอร์</string>
     <string name="wallpaper_list_empty">ยังไม่มีวอลเปเปอร์</string>
     <string name="wallpaper_list_setting_now">กำลังตั้งวอลเปเปอร์…</string>
-    <string name="wallpaper_list_set_now_button">ตั้งทันที</string>
     <string name="wallpaper_list_delete_title">ลบวอลเปเปอร์</string>
     <string name="wallpaper_list_delete_message">ต้องการลบ \"%1$s\" หรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
+
+    <!-- Wallpaper Action Dialog (tap a wallpaper) -->
+    <string name="wallpaper_action_dialog_edit">แก้ไข</string>
+    <string name="wallpaper_action_dialog_set">ตั้งเป็นวอลเปเปอร์</string>
 
     <!-- Wallpaper Target Dialog -->
     <string name="wallpaper_target_dialog_title">เลือกที่ใช้งาน</string>

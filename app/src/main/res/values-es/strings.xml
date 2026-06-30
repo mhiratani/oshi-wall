@@ -22,9 +22,12 @@
     <string name="wallpaper_list_add_wallpaper">Añadir fondo</string>
     <string name="wallpaper_list_empty">Aún no hay fondos.</string>
     <string name="wallpaper_list_setting_now">Aplicando fondo…</string>
-    <string name="wallpaper_list_set_now_button">Aplicar ahora</string>
     <string name="wallpaper_list_delete_title">Eliminar fondo</string>
     <string name="wallpaper_list_delete_message">¿Eliminar \"%1$s\"?\nLas programaciones relacionadas también se eliminarán.</string>
+
+    <!-- Wallpaper Action Dialog (tap a wallpaper) -->
+    <string name="wallpaper_action_dialog_edit">Editar</string>
+    <string name="wallpaper_action_dialog_set">Establecer como fondo</string>
 
     <!-- Wallpaper Target Dialog -->
     <string name="wallpaper_target_dialog_title">Seleccionar destino</string>

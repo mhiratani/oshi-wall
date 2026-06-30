@@ -32,7 +32,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,6 +82,7 @@ fun WallpaperListScreen(
     val isSettingWallpaper by viewModel.isSettingWallpaper.collectAsState()
     val layoutMode by viewModel.layoutMode.collectAsState()
     var showDeleteDialog by remember { mutableStateOf<Wallpaper?>(null) }
+    var showActionDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -152,18 +152,17 @@ fun WallpaperListScreen(
                 WallpaperLayoutMode.GRID_HORIZONTAL -> {
                     WallpaperRow(
                         wallpapers = wallpapers,
-                        onTap = { onEditWallpaper(it.id) },
+                        onTap = { showActionDialog = it },
                         onLongPress = { showDeleteDialog = it },
-                        onSetNow = { showTargetDialog = it },
                         modifier = Modifier.padding(paddingValues)
                     )
                 }
                 WallpaperLayoutMode.LIST_VERTICAL -> {
-                    // 縦並び: 行タップ = 今すぐ設定（ターゲット選択ダイアログ）、
-                    //        ロングプレス = 削除確認。編集画面への導線は横並び側に集約する。
+                    // 縦並び/横並びともに、タップでアクション選択ダイアログ
+                    //（編集 / 壁紙に設定する）を表示し、ロングプレスで削除確認を出す。
                     WallpaperVerticalList(
                         wallpapers = wallpapers,
-                        onTap = { showTargetDialog = it },
+                        onTap = { showActionDialog = it },
                         onLongPress = { showDeleteDialog = it },
                         modifier = Modifier.padding(paddingValues)
                     )
@@ -194,6 +193,22 @@ fun WallpaperListScreen(
                 TextButton(onClick = { showDeleteDialog = null }) {
                     Text(stringResource(R.string.common_cancel))
                 }
+            }
+        )
+    }
+
+    // Wallpaper action selection dialog (tap a wallpaper)
+    showActionDialog?.let { wallpaper ->
+        WallpaperActionDialog(
+            title = wallpaper.title,
+            onDismiss = { showActionDialog = null },
+            onEdit = {
+                showActionDialog = null
+                onEditWallpaper(wallpaper.id)
+            },
+            onSetWallpaper = {
+                showActionDialog = null
+                showTargetDialog = wallpaper
             }
         )
     }
@@ -238,6 +253,55 @@ fun WallpaperListScreen(
             }
         }
     }
+}
+
+/**
+ * 壁紙タップ時に表示するアクション選択ダイアログ。
+ * 「編集」「壁紙に設定する」のメニューを縦に並べる。
+ */
+@Composable
+fun WallpaperActionDialog(
+    title: String,
+    onDismiss: () -> Unit,
+    onEdit: () -> Unit,
+    onSetWallpaper: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        text = {
+            Column {
+                Text(
+                    text = stringResource(R.string.wallpaper_action_dialog_edit),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onEdit)
+                        .padding(vertical = 16.dp)
+                )
+                Text(
+                    text = stringResource(R.string.wallpaper_action_dialog_set),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onSetWallpaper)
+                        .padding(vertical = 16.dp)
+                )
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        }
+    )
 }
 
 @Composable
@@ -313,7 +377,6 @@ private fun WallpaperRow(
     wallpapers: List<Wallpaper>,
     onTap: (Wallpaper) -> Unit,
     onLongPress: (Wallpaper) -> Unit,
-    onSetNow: (Wallpaper) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -334,8 +397,7 @@ private fun WallpaperRow(
             WallpaperGridItem(
                 wallpaper = wallpaper,
                 onTap = { onTap(wallpaper) },
-                onLongPress = { onLongPress(wallpaper) },
-                onSetNow = { onSetNow(wallpaper) }
+                onLongPress = { onLongPress(wallpaper) }
             )
         }
     }
@@ -346,8 +408,7 @@ private fun WallpaperRow(
 private fun WallpaperGridItem(
     wallpaper: Wallpaper,
     onTap: () -> Unit,
-    onLongPress: () -> Unit,
-    onSetNow: () -> Unit
+    onLongPress: () -> Unit
 ) {
     val context = LocalContext.current
     val deviceAspectRatio = remember { getDeviceAspectRatio(context) }
@@ -378,15 +439,6 @@ private fun WallpaperGridItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                FilledTonalButton(
-                    onClick = onSetNow,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        stringResource(R.string.wallpaper_list_set_now_button),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
             }
         }
     }
@@ -394,11 +446,8 @@ private fun WallpaperGridItem(
 
 /**
  * 縦並び表示。各行は左に正方形サムネ、右に名前。
- * - タップ → ターゲット選択ダイアログ（＝今すぐ設定）
+ * - タップ → アクション選択ダイアログ（編集 / 壁紙に設定する）
  * - ロングプレス → 削除確認
- *
- * 横並び（[WallpaperRow]）と異なり、編集画面への導線は意図的に持たない。
- * 編集が必要な場合は表示モードを横並びに切り替えて行うことを想定している。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
