@@ -1,4 +1,4 @@
-package com.wallpaper.set.data
+package com.hilamalu.oshiwall.data
 
 import android.app.WallpaperManager
 import android.content.Context
@@ -8,7 +8,7 @@ import android.net.Uri
 /**
  * Shared logic for decoding an image (with downsampling to avoid OOM on large
  * files) and applying it as the system wallpaper. Used by both the scheduled
- * [com.wallpaper.set.receiver.AlarmReceiver] and the "set now" action in the UI.
+ * [com.hilamalu.oshiwall.receiver.AlarmReceiver] and the "set now" action in the UI.
  */
 object WallpaperApplier {
 

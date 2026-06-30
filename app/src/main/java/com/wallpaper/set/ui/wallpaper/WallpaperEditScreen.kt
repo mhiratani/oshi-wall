@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.wallpaper
+package com.hilamalu.oshiwall.ui.wallpaper
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -41,8 +41,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.wallpaper.set.R
-import com.wallpaper.set.data.WallpaperStorage
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.data.WallpaperStorage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

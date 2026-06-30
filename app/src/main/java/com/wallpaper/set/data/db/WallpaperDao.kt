@@ -1,11 +1,11 @@
-package com.wallpaper.set.data.db
+package com.hilamalu.oshiwall.data.db
 
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.wallpaper.set.data.model.Wallpaper
+import com.hilamalu.oshiwall.data.model.Wallpaper
 import kotlinx.coroutines.flow.Flow
 
 @Dao

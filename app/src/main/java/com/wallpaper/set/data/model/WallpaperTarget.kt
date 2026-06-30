@@ -1,8 +1,8 @@
-package com.wallpaper.set.data.model
+package com.hilamalu.oshiwall.data.model
 
 import android.app.WallpaperManager
 import androidx.annotation.StringRes
-import com.wallpaper.set.R
+import com.hilamalu.oshiwall.R
 
 enum class WallpaperTarget(
     val value: Int,

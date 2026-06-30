@@ -1,13 +1,13 @@
-package com.wallpaper.set.ui.schedule
+package com.hilamalu.oshiwall.ui.schedule
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.wallpaper.set.SetWallpaperApp
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.Wallpaper
-import com.wallpaper.set.service.ScreenWallpaperServiceController
-import com.wallpaper.set.service.WallpaperScheduler
+import com.hilamalu.oshiwall.SetWallpaperApp
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.Wallpaper
+import com.hilamalu.oshiwall.service.ScreenWallpaperServiceController
+import com.hilamalu.oshiwall.service.WallpaperScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

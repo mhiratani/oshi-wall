@@ -1,9 +1,9 @@
-package com.wallpaper.set.data.repository
+package com.hilamalu.oshiwall.data.repository
 
-import com.wallpaper.set.data.db.ScheduleDao
-import com.wallpaper.set.data.db.ScheduleWallpaperDao
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.ScheduleWallpaper
+import com.hilamalu.oshiwall.data.db.ScheduleDao
+import com.hilamalu.oshiwall.data.db.ScheduleWallpaperDao
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.ScheduleWallpaper
 import kotlinx.coroutines.flow.Flow
 
 class ScheduleRepository(

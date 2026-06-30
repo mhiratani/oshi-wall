@@ -1,12 +1,12 @@
-package com.wallpaper.set.service
+package com.hilamalu.oshiwall.service
 
 import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.content.ContextCompat
-import com.wallpaper.set.SetWallpaperApp
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.TriggerType
+import com.hilamalu.oshiwall.SetWallpaperApp
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.TriggerType
 
 /**
  * Starts/stops [ScreenWallpaperService] so it runs exactly when at least one

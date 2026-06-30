@@ -1,7 +1,7 @@
-package com.wallpaper.set.data.repository
+package com.hilamalu.oshiwall.data.repository
 
-import com.wallpaper.set.data.db.WallpaperDao
-import com.wallpaper.set.data.model.Wallpaper
+import com.hilamalu.oshiwall.data.db.WallpaperDao
+import com.hilamalu.oshiwall.data.model.Wallpaper
 import kotlinx.coroutines.flow.Flow
 
 class WallpaperRepository(private val wallpaperDao: WallpaperDao) {

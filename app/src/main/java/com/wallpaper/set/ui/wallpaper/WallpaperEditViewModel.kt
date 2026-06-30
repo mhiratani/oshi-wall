@@ -1,11 +1,11 @@
-package com.wallpaper.set.ui.wallpaper
+package com.hilamalu.oshiwall.ui.wallpaper
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.wallpaper.set.SetWallpaperApp
-import com.wallpaper.set.data.WallpaperStorage
-import com.wallpaper.set.data.model.Wallpaper
+import com.hilamalu.oshiwall.SetWallpaperApp
+import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.data.model.Wallpaper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

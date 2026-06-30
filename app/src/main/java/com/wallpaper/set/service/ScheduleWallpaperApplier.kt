@@ -1,18 +1,18 @@
-package com.wallpaper.set.service
+package com.hilamalu.oshiwall.service
 
 import android.content.Context
 import android.util.Log
-import com.wallpaper.set.SetWallpaperApp
-import com.wallpaper.set.data.WallpaperApplier
-import com.wallpaper.set.data.WallpaperStorage
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.WallpaperTarget
+import com.hilamalu.oshiwall.SetWallpaperApp
+import com.hilamalu.oshiwall.data.WallpaperApplier
+import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.WallpaperTarget
 
 /**
  * Picks the next wallpaper from a schedule's pool (shuffled when more than one is
  * assigned), applies it, and persists the shuffle state.
  *
- * Shared by the time-based [com.wallpaper.set.receiver.AlarmReceiver] and the
+ * Shared by the time-based [com.hilamalu.oshiwall.receiver.AlarmReceiver] and the
  * screen-off [ScreenWallpaperService] so both paths behave identically. The
  * caller is responsible for running this off the main thread (it performs DB and
  * bitmap I/O) and for catching exceptions.

@@ -1,6 +1,6 @@
-package com.wallpaper.set.service
+package com.hilamalu.oshiwall.service
 
-import com.wallpaper.set.data.model.ScheduleWallpaper
+import com.hilamalu.oshiwall.data.model.ScheduleWallpaper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

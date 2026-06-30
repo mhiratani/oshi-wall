@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.schedule
+package com.hilamalu.oshiwall.ui.schedule
 
 import android.Manifest
 import android.content.Intent
@@ -70,12 +70,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.wallpaper.set.R
-import com.wallpaper.set.data.WallpaperStorage
-import com.wallpaper.set.data.model.DayOfWeek
-import com.wallpaper.set.data.model.TriggerType
-import com.wallpaper.set.data.model.WallpaperTarget
-import com.wallpaper.set.ui.common.resolve
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.data.model.DayOfWeek
+import com.hilamalu.oshiwall.data.model.TriggerType
+import com.hilamalu.oshiwall.data.model.WallpaperTarget
+import com.hilamalu.oshiwall.ui.common.resolve
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

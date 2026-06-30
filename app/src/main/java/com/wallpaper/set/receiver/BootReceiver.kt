@@ -1,12 +1,12 @@
-package com.wallpaper.set.receiver
+package com.hilamalu.oshiwall.receiver
 
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.wallpaper.set.SetWallpaperApp
-import com.wallpaper.set.service.ScreenWallpaperServiceController
-import com.wallpaper.set.service.WallpaperScheduler
+import com.hilamalu.oshiwall.SetWallpaperApp
+import com.hilamalu.oshiwall.service.ScreenWallpaperServiceController
+import com.hilamalu.oshiwall.service.WallpaperScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

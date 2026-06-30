@@ -1,4 +1,4 @@
-package com.wallpaper.set.data.model
+package com.hilamalu.oshiwall.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

@@ -1,4 +1,4 @@
-package com.wallpaper.set
+package com.hilamalu.oshiwall
 
 import org.junit.Test
 import org.junit.Assert.*

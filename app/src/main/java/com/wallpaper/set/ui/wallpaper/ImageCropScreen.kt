@@ -1,5 +1,5 @@
 
-package com.wallpaper.set.ui.wallpaper
+package com.hilamalu.oshiwall.ui.wallpaper
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -48,8 +48,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.wallpaper.set.R
-import com.wallpaper.set.data.WallpaperStorage
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.data.WallpaperStorage
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.max

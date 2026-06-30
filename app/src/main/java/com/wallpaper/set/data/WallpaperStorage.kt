@@ -1,4 +1,4 @@
-package com.wallpaper.set.data
+package com.hilamalu.oshiwall.data
 
 import android.content.Context
 import android.net.Uri

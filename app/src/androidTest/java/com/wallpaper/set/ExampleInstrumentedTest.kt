@@ -1,4 +1,4 @@
-package com.wallpaper.set
+package com.hilamalu.oshiwall
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -11,6 +11,6 @@ class ExampleInstrumentedTest {
     @Test
     fun useAppContext() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.wallpaper.set", appContext.packageName)
+        assertEquals("com.hilamalu.oshiwall", appContext.packageName)
     }
 }

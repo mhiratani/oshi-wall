@@ -1,6 +1,6 @@
-package com.wallpaper.set.service
+package com.hilamalu.oshiwall.service
 
-import com.wallpaper.set.data.model.ScheduleWallpaper
+import com.hilamalu.oshiwall.data.model.ScheduleWallpaper
 
 /**
  * The result of picking the next wallpaper for a schedule.

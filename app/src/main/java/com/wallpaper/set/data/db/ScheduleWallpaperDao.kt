@@ -1,10 +1,10 @@
-package com.wallpaper.set.data.db
+package com.hilamalu.oshiwall.data.db
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.wallpaper.set.data.model.ScheduleWallpaper
+import com.hilamalu.oshiwall.data.model.ScheduleWallpaper
 import kotlinx.coroutines.flow.Flow
 
 @Dao

@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.schedule
+package com.hilamalu.oshiwall.ui.schedule
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,12 +51,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.wallpaper.set.R
-import com.wallpaper.set.data.WallpaperStorage
-import com.wallpaper.set.data.model.DayOfWeek
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.TriggerType
-import com.wallpaper.set.data.model.WallpaperTarget
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.data.model.DayOfWeek
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.TriggerType
+import com.hilamalu.oshiwall.data.model.WallpaperTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

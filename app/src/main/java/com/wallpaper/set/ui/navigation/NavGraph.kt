@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.navigation
+package com.hilamalu.oshiwall.ui.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -23,11 +23,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.wallpaper.set.R
-import com.wallpaper.set.ui.schedule.ScheduleEditScreen
-import com.wallpaper.set.ui.schedule.ScheduleListScreen
-import com.wallpaper.set.ui.wallpaper.WallpaperEditScreen
-import com.wallpaper.set.ui.wallpaper.WallpaperListScreen
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.ui.schedule.ScheduleEditScreen
+import com.hilamalu.oshiwall.ui.schedule.ScheduleListScreen
+import com.hilamalu.oshiwall.ui.wallpaper.WallpaperEditScreen
+import com.hilamalu.oshiwall.ui.wallpaper.WallpaperListScreen
 
 sealed class Screen(val route: String) {
     data object WallpaperList : Screen("wallpaper_list")

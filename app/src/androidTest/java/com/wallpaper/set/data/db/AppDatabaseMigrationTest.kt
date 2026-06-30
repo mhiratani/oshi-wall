@@ -1,4 +1,4 @@
-package com.wallpaper.set.data.db
+package com.hilamalu.oshiwall.data.db
 
 import android.content.ContentValues
 import androidx.room.testing.MigrationTestHelper

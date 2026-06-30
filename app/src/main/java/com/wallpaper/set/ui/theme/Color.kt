@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.theme
+package com.hilamalu.oshiwall.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

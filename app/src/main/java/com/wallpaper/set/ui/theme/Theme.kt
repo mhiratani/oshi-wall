@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.theme
+package com.hilamalu.oshiwall.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

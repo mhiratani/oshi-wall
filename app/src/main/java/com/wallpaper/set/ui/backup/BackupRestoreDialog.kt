@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.backup
+package com.hilamalu.oshiwall.ui.backup
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,9 +28,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.wallpaper.set.R
-import com.wallpaper.set.data.backup.BackupManager
-import com.wallpaper.set.ui.common.UiMessage
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.data.backup.BackupManager
+import com.hilamalu.oshiwall.ui.common.UiMessage
 import kotlinx.coroutines.launch
 
 /**

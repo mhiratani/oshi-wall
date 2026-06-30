@@ -1,4 +1,4 @@
-package com.wallpaper.set.data.db
+package com.hilamalu.oshiwall.data.db
 
 import android.content.Context
 import androidx.room.Database
@@ -6,9 +6,9 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.ScheduleWallpaper
-import com.wallpaper.set.data.model.Wallpaper
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.ScheduleWallpaper
+import com.hilamalu.oshiwall.data.model.Wallpaper
 
 // exportSchema = true: schema JSON is written to app/schemas (see build.gradle.kts)
 // and tracked in Git. This intentionally does NOT use

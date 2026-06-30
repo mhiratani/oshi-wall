@@ -1,4 +1,4 @@
-package com.wallpaper.set.service
+package com.hilamalu.oshiwall.service
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -6,10 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
-import com.wallpaper.set.data.model.DayOfWeek
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.TriggerType
-import com.wallpaper.set.receiver.AlarmReceiver
+import com.hilamalu.oshiwall.data.model.DayOfWeek
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.TriggerType
+import com.hilamalu.oshiwall.receiver.AlarmReceiver
 import java.util.Calendar
 
 object WallpaperScheduler {

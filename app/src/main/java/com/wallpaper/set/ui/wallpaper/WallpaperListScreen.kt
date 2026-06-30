@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.wallpaper
+package com.hilamalu.oshiwall.ui.wallpaper
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -65,13 +65,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
-import com.wallpaper.set.R
-import com.wallpaper.set.data.WallpaperStorage
-import com.wallpaper.set.data.model.Wallpaper
-import com.wallpaper.set.data.model.WallpaperTarget
-import com.wallpaper.set.ui.backup.BackupRestoreDialog
-import com.wallpaper.set.ui.common.resolve
-import com.wallpaper.set.ui.theme.KiwiMaru
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.data.model.Wallpaper
+import com.hilamalu.oshiwall.data.model.WallpaperTarget
+import com.hilamalu.oshiwall.ui.backup.BackupRestoreDialog
+import com.hilamalu.oshiwall.ui.common.resolve
+import com.hilamalu.oshiwall.ui.theme.KiwiMaru
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

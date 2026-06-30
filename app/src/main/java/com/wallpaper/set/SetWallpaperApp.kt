@@ -1,9 +1,9 @@
-package com.wallpaper.set
+package com.hilamalu.oshiwall
 
 import android.app.Application
-import com.wallpaper.set.data.db.AppDatabase
-import com.wallpaper.set.data.repository.ScheduleRepository
-import com.wallpaper.set.data.repository.WallpaperRepository
+import com.hilamalu.oshiwall.data.db.AppDatabase
+import com.hilamalu.oshiwall.data.repository.ScheduleRepository
+import com.hilamalu.oshiwall.data.repository.WallpaperRepository
 import io.sentry.SentryLevel
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid

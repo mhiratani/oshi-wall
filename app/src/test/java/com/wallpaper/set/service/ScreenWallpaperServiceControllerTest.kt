@@ -1,7 +1,7 @@
-package com.wallpaper.set.service
+package com.hilamalu.oshiwall.service
 
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.TriggerType
+import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.TriggerType
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

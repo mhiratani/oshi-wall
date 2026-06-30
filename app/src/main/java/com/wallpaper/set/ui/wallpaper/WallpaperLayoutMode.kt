@@ -1,4 +1,4 @@
-package com.wallpaper.set.ui.wallpaper
+package com.hilamalu.oshiwall.ui.wallpaper
 
 /**
  * 壁紙一覧のレイアウト表示モード。

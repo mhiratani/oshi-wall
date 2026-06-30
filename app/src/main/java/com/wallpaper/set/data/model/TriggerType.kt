@@ -1,7 +1,7 @@
-package com.wallpaper.set.data.model
+package com.hilamalu.oshiwall.data.model
 
 import androidx.annotation.StringRes
-import com.wallpaper.set.R
+import com.hilamalu.oshiwall.R
 
 /**
  * How a [Schedule] is triggered.

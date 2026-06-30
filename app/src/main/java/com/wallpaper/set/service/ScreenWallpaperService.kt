@@ -1,4 +1,4 @@
-package com.wallpaper.set.service
+package com.hilamalu.oshiwall.service
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -13,9 +13,9 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.wallpaper.set.R
-import com.wallpaper.set.SetWallpaperApp
-import com.wallpaper.set.data.model.TriggerType
+import com.hilamalu.oshiwall.R
+import com.hilamalu.oshiwall.SetWallpaperApp
+import com.hilamalu.oshiwall.data.model.TriggerType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

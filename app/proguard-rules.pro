@@ -35,7 +35,7 @@
 # ──────────────────────────────────────────────────────────────────────────────
 # Room: エンティティ・DAO・データベースクラスを保持
 # ──────────────────────────────────────────────────────────────────────────────
--keep class com.wallpaper.set.data.** { *; }
+-keep class com.hilamalu.oshiwall.data.** { *; }
 -keepclassmembers class * extends androidx.room.RoomDatabase { *; }
 -keep @androidx.room.Entity class * { *; }
 -keep @androidx.room.Dao interface * { *; }
