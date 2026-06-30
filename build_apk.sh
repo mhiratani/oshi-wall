@@ -7,10 +7,10 @@
 #   ./build_apk.sh --both    # APKとAABの両方をビルド
 #
 # 出力先:
-#   dist/ssw-release-YYYYMMDD.apk  （日付付きAPKファイル）
-#   dist/ssw-release-latest.apk    （最新APKの上書きコピー）
-#   dist/ssw-release-YYYYMMDD.aab  （日付付きAABファイル）
-#   dist/ssw-release-latest.aab    （最新AABの上書きコピー）
+#   dist/oshi-wall-release-YYYYMMDD.apk  （日付付きAPKファイル）
+#   dist/oshi-wall-release-latest.apk    （最新APKの上書きコピー）
+#   dist/oshi-wall-release-YYYYMMDD.aab  （日付付きAABファイル）
+#   dist/oshi-wall-release-latest.aab    （最新AABの上書きコピー）
 #
 # Play アプリ署名（Play App Signing）用:
 #   dist/upload-key-certificate.pem  （Play Consoleへアップロード用の公開鍵証明書）
@@ -51,25 +51,25 @@ DATE_TAG="$(date +%Y%m%d)"
 
 # APK ビルド成果物
 APK_SRC="$PROJECT_DIR/app/build/outputs/apk/release/app-release-unsigned.apk"
-APK_ALIGNED="$DIST_DIR/ssw-release-aligned.apk"
-APK_DATED="$DIST_DIR/ssw-release-${DATE_TAG}.apk"
-APK_LATEST="$DIST_DIR/ssw-release-latest.apk"
+APK_ALIGNED="$DIST_DIR/oshi-wall-release-aligned.apk"
+APK_DATED="$DIST_DIR/oshi-wall-release-${DATE_TAG}.apk"
+APK_LATEST="$DIST_DIR/oshi-wall-release-latest.apk"
 
 # AAB ビルド成果物
 AAB_SRC="$PROJECT_DIR/app/build/outputs/bundle/release/app-release.aab"
-AAB_DATED="$DIST_DIR/ssw-release-${DATE_TAG}.aab"
-AAB_LATEST="$DIST_DIR/ssw-release-latest.aab"
+AAB_DATED="$DIST_DIR/oshi-wall-release-${DATE_TAG}.aab"
+AAB_LATEST="$DIST_DIR/oshi-wall-release-latest.aab"
 
 # keystore設定
-KEYSTORE_PATH="$DIST_DIR/ssw-release.keystore"
+KEYSTORE_PATH="$DIST_DIR/oshi-wall-release.keystore"
 KEYSTORE_PASS_FILE="$DIST_DIR/keystore.pass"
-KEY_ALIAS="ssw-key"
+KEY_ALIAS="oshi-wall-key"
 
 # keystore 識別情報（DN: Distinguished Name）
 # CN: 名前 / OU: 部署名 / O: 組織名 / L: 市区町村 / S: 都道府県 / C: 国コード（2文字）
 KEY_CN="MasayukiHiratani"
-KEY_OU="HolidayKaihatsuBU"
-KEY_O="Stella-Kanon"
+KEY_OU="Kaihatsu-BU"
+KEY_O="hilamalu.com"
 KEY_L="Matsudo"
 KEY_S="Chiba"
 KEY_C="JP"
@@ -87,10 +87,10 @@ UPLOAD_KEY_CERT="$DIST_DIR/upload-key-certificate.pem"
 #   3. 独自の署名鍵を使用する場合:
 #      「アプリ署名鍵を変更」> 「秘密鍵と公開鍵証明書のアップロード」を選択し
 #      upload-key-certificate.pem をアップロードする
-#   4. 以降は dist/ssw-release.keystore（アップロード鍵）でビルドするだけでOK
+#   4. 以降は dist/oshi-wall-release.keystore（アップロード鍵）でビルドするだけでOK
 #
 # 【鍵の役割】
-#   アップロード鍵（Upload Key）  : 開発者が保持 → dist/ssw-release.keystore
+#   アップロード鍵（Upload Key）  : 開発者が保持 → dist/oshi-wall-release.keystore
 #   アプリ署名鍵（App Signing Key）: Google が管理・保護
 #
 # ────────────────────────────────────────────────
@@ -98,7 +98,7 @@ UPLOAD_KEY_CERT="$DIST_DIR/upload-key-certificate.pem"
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 
 echo "================================================"
-echo " ssw APKビルドスクリプト（署名付きリリース）"
+echo " oshi-wall APKビルドスクリプト（署名付きリリース）"
 if $BUILD_AAB; then
     echo " モード: $( $BUILD_APK && echo 'APK + AAB' || echo 'AABのみ' )"
 else

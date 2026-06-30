@@ -1,4 +1,5 @@
 import java.util.Properties
+import java.io.FileInputStream
 
 plugins {
     alias(libs.plugins.android.application)
@@ -7,16 +8,38 @@ plugins {
     alias(libs.plugins.sentry.android)
 }
 
+// ──────────────────────────────────────────────────────────────
+// 署名設定を app/local.properties から読み込む（git 管理外）
+//   KEYSTORE_PATH      : keystoreファイルのパス（app/ からの相対パス or 絶対パス）
+//   KEY_ALIAS          : キーのエイリアス
+//   KEYSTORE_PASSWORD  : keystoreのパスワード
+//   KEY_PASSWORD       : キーのパスワード
+// ──────────────────────────────────────────────────────────────
+val appLocalProps = Properties().also { props ->
+    val f = file("local.properties")
+    if (f.exists()) f.inputStream().use { props.load(it) }
+}
+
 android {
-    namespace = "com.wallpaper.set"
+    namespace = "com.hilamalu.oshiwall"
     compileSdk = 36
 
+    signingConfigs {
+        create("release") {
+            val ksPath = appLocalProps.getProperty("KEYSTORE_PATH", "")
+            storeFile = if (ksPath.isNotEmpty()) file(ksPath) else null
+            keyAlias = appLocalProps.getProperty("KEY_ALIAS", "")
+            storePassword = appLocalProps.getProperty("KEYSTORE_PASSWORD", "")
+            keyPassword = appLocalProps.getProperty("KEY_PASSWORD", "")
+        }
+    }
+
     defaultConfig {
-        applicationId = "com.wallpaper.set"
+        applicationId = "com.hilamalu.oshiwall"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.1"
+        versionCode = 2
+        versionName = "0.0.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -55,6 +78,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
         }
         debug {
             isDebuggable = true
