@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oshi Wall — Privacy Policy</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+      color: #333;
+      line-height: 1.7;
+    }
+    h1 { font-size: 2em; margin-bottom: 0.2em; }
+    h2 { font-size: 1.3em; margin-top: 2em; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    p, li { font-size: 1em; }
+    ul { padding-left: 1.5em; }
+    a { color: #1a73e8; }
+    .lang-switch { margin-bottom: 2em; }
+    .lang-switch a { margin-right: 12px; text-decoration: none; font-weight: bold; }
+    .section-ja { display: none; }
+    footer { margin-top: 3em; font-size: 0.85em; color: #888; }
+  </style>
+</head>
+<body>
+
+  <div class="lang-switch">
+    <a href="#" onclick="showLang('en'); return false;">English</a>
+    <a href="#" onclick="showLang('ja'); return false;">日本語</a>
+  </div>
+
+  <!-- ===================== ENGLISH ===================== -->
+  <div class="section-en">
+    <h1>Privacy Policy</h1>
+    <p><strong>App name:</strong> Oshi Wall<br>
+       <strong>Developer:</strong> Masayuki Hiratani<br>
+       <strong>Effective date:</strong> July 1, 2026</p>
+
+    <h2>1. Overview</h2>
+    <p>Oshi Wall is a wallpaper scheduling app. This policy explains what data the app accesses and how it is handled.</p>
+
+    <h2>2. Data We Access</h2>
+    <h3>Device Images (<code>READ_MEDIA_IMAGES</code> / <code>READ_EXTERNAL_STORAGE</code>)</h3>
+    <ul>
+      <li>Accessed <strong>only</strong> when you explicitly pick a photo to add as a wallpaper.</li>
+      <li>The selected image is immediately cropped and saved to the app's <strong>private internal storage</strong>.</li>
+      <li>After saving, the app uses only its own internal files. Your photo library is never scanned or read again.</li>
+      <li>Images are <strong>never uploaded</strong> to any server.</li>
+    </ul>
+
+    <h2>3. Data We Do NOT Collect</h2>
+    <ul>
+      <li>Personal information (name, email, account, etc.)</li>
+      <li>Location data</li>
+      <li>Contacts or calendar data</li>
+      <li>Any data that identifies you personally</li>
+    </ul>
+
+    <h2>4. Crash Reporting (Sentry)</h2>
+    <p>Oshi Wall uses <a href="https://sentry.io" target="_blank">Sentry</a> for anonymous crash and error reporting to help improve app stability.</p>
+    <ul>
+      <li>Reports contain <strong>no personally identifiable information (PII)</strong>. IP addresses and device names are not sent.</li>
+      <li>Each installation is identified by a randomly generated anonymous ID (reset on reinstall).</li>
+      <li>Sentry is only active when a DSN is configured. Builds without a DSN do not send any reports.</li>
+      <li>Sentry's privacy policy: <a href="https://sentry.io/privacy/" target="_blank">https://sentry.io/privacy/</a></li>
+    </ul>
+
+    <h2>5. Backup &amp; Restore</h2>
+    <p>The backup feature writes a ZIP file containing your wallpaper images and schedule data to a location <strong>you choose</strong> (e.g., Google Drive, local storage) via the system file picker. The app does not send this data anywhere on its own.</p>
+
+    <h2>6. Foreground Service</h2>
+    <p>When you enable a "screen-off" schedule, a foreground service runs in the background to detect when the screen turns off and apply the next wallpaper. This service does not collect or transmit any data.</p>
+
+    <h2>7. Third-Party Services</h2>
+    <ul>
+      <li><strong>Sentry</strong> — crash reporting (see Section 4)</li>
+    </ul>
+    <p>The app does not use advertising SDKs or analytics SDKs beyond Sentry.</p>
+
+    <h2>8. Children's Privacy</h2>
+    <p>Oshi Wall does not knowingly collect any information from children under the age of 13.</p>
+
+    <h2>9. Changes to This Policy</h2>
+    <p>If this policy is updated, the new version will be posted at this URL. Continued use of the app after changes constitutes acceptance of the updated policy.</p>
+
+    <h2>10. Contact</h2>
+    <p>If you have any questions about this policy, please open an issue on our GitHub repository:<br>
+    <a href="https://github.com/mhiratani/SetWallpaper/issues" target="_blank">https://github.com/mhiratani/SetWallpaper/issues</a></p>
+  </div>
+
+  <!-- ===================== JAPANESE ===================== -->
+  <div class="section-ja">
+    <h1>プライバシーポリシー</h1>
+    <p><strong>アプリ名：</strong>Oshi Wall<br>
+       <strong>開発者：</strong>平谷 将之（Masayuki Hiratani）<br>
+       <strong>施行日：</strong>2026年7月1日</p>
+
+    <h2>1. 概要</h2>
+    <p>Oshi Wall は壁紙スケジュール管理アプリです。本ポリシーでは、アプリがアクセスするデータとその取り扱いについて説明します。</p>
+
+    <h2>2. アクセスするデータ</h2>
+    <h3>端末内の画像（<code>READ_MEDIA_IMAGES</code> / <code>READ_EXTERNAL_STORAGE</code>）</h3>
+    <ul>
+      <li>壁紙として登録する写真をユーザーが<strong>明示的に選択したときのみ</strong>アクセスします。</li>
+      <li>選択した画像は直ちにクロップされ、アプリの<strong>プライベートな内部ストレージ</strong>に保存されます。</li>
+      <li>保存後はアプリ独自の内部ファイルのみを使用します。フォトライブラリが自動スキャンされることはありません。</li>
+      <li>画像は<strong>いかなるサーバーにもアップロードされません。</strong></li>
+    </ul>
+
+    <h2>3. 収集しないデータ</h2>
+    <ul>
+      <li>個人情報（氏名・メールアドレス・アカウント情報など）</li>
+      <li>位置情報</li>
+      <li>連絡先・カレンダーデータ</li>
+      <li>個人を特定できる情報</li>
+    </ul>
+
+    <h2>4. クラッシュレポート（Sentry）</h2>
+    <p>アプリの安定性向上のため、<a href="https://sentry.io" target="_blank">Sentry</a> による匿名クラッシュ・エラー報告機能を使用しています。</p>
+    <ul>
+      <li>レポートには<strong>個人を特定できる情報（PII）は含まれません</strong>。IPアドレスや端末名は送信されません。</li>
+      <li>各インストールはランダム生成された匿名IDで識別されます（再インストール時にリセット）。</li>
+      <li>SentryはDSNが設定されている場合のみ有効です。DSNのないビルドは一切送信しません。</li>
+      <li>Sentryのプライバシーポリシー：<a href="https://sentry.io/privacy/" target="_blank">https://sentry.io/privacy/</a></li>
+    </ul>
+
+    <h2>5. バックアップ＆リストア</h2>
+    <p>バックアップ機能は、壁紙画像とスケジュールデータを含むZIPファイルを、システムのファイルピッカーを通じて<strong>ユーザーが選んだ場所</strong>（Google Driveやローカルストレージなど）に書き込みます。アプリが独自にデータを外部送信することはありません。</p>
+
+    <h2>6. フォアグラウンドサービス</h2>
+    <p>「画面オフ」スケジュールを有効にすると、画面がオフになったタイミングを検知して次の壁紙を適用するためのフォアグラウンドサービスがバックグラウンドで動作します。このサービスはデータの収集・送信を行いません。</p>
+
+    <h2>7. 第三者サービス</h2>
+    <ul>
+      <li><strong>Sentry</strong>（クラッシュレポート）— 第4条参照</li>
+    </ul>
+    <p>広告SDKや、Sentry以外のアナリティクスSDKは使用していません。</p>
+
+    <h2>8. 子どものプライバシー</h2>
+    <p>Oshi Wall は13歳未満の子どもから情報を意図的に収集することはありません。</p>
+
+    <h2>9. ポリシーの変更</h2>
+    <p>ポリシーを更新した場合、新しいバージョンをこのURLに掲載します。変更後もアプリを継続して使用することで、更新されたポリシーに同意したものとみなされます。</p>
+
+    <h2>10. お問い合わせ</h2>
+    <p>本ポリシーに関するご質問は、GitHubリポジトリのIssueよりご連絡ください：<br>
+    <a href="https://github.com/mhiratani/SetWallpaper/issues" target="_blank">https://github.com/mhiratani/SetWallpaper/issues</a></p>
+  </div>
+
+  <footer>
+    <p>Oshi Wall Privacy Policy — <a href="https://github.com/mhiratani/SetWallpaper" target="_blank">GitHub</a></p>
+  </footer>
+
+  <script>
+    function showLang(lang) {
+      document.querySelector('.section-en').style.display = lang === 'en' ? 'block' : 'none';
+      document.querySelector('.section-ja').style.display = lang === 'ja' ? 'block' : 'none';
+    }
+    // Default: English
+    showLang('en');
+  </script>
+</body>
+</html>
