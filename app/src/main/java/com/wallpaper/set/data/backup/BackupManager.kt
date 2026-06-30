@@ -29,7 +29,7 @@ import java.util.zip.ZipOutputStream
 /**
  * Backup / restore (洗替) of all app data into a single self-contained file.
  *
- * File layout (zip, extension `.sswbk`):
+ * File layout (zip, extension `.owbk`):
  * ```
  *   manifest.json         { schemaVersion, dbVersion, appVersionCode, createdAt }
  *   data.json             { wallpapers:[], schedules:[], scheduleWallpapers:[] }
@@ -54,7 +54,7 @@ object BackupManager {
     private const val WALLPAPERS_DIR_PREFIX = "wallpapers/"
 
     const val FILE_MIME_TYPE = "application/zip"
-    const val FILE_EXTENSION = "sswbk"
+    const val FILE_EXTENSION = "owbk"
 
     /**
      * @return a default file name for a new backup, including a timestamp so
@@ -62,7 +62,7 @@ object BackupManager {
      */
     fun defaultFileName(now: Long = System.currentTimeMillis()): String {
         val ts = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date(now))
-        return "setwallpaper_backup_$ts.$FILE_EXTENSION"
+        return "oshiwall_backup_$ts.$FILE_EXTENSION"
     }
 
     sealed class BackupResult {
