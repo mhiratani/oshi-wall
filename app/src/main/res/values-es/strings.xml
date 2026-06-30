@@ -51,7 +51,7 @@
     <string name="schedule_list_add_schedule">Añadir programación</string>
     <string name="schedule_list_empty">Aún no hay programaciones.</string>
     <string name="schedule_list_everyday">Todos los días</string>
-    <string name="schedule_list_shuffle">🔀 Aleatorio · %1$d elementos</string>
+    <string name="schedule_list_shuffle">Aleatorio · %1$d elementos</string>
     <string name="schedule_list_no_wallpaper">Sin fondo seleccionado</string>
     <string name="schedule_list_delete_title">Eliminar programación</string>
     <string name="schedule_list_delete_message">¿Eliminar esta programación?</string>

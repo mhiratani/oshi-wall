@@ -51,7 +51,7 @@
     <string name="schedule_list_add_schedule">切替タイミングを追加</string>
     <string name="schedule_list_empty">切替タイミングがまだありません</string>
     <string name="schedule_list_everyday">毎日</string>
-    <string name="schedule_list_shuffle">🔀 シャッフル · %1$d枚</string>
+    <string name="schedule_list_shuffle">シャッフル · %1$d枚</string>
     <string name="schedule_list_no_wallpaper">壁紙が未設定</string>
     <string name="schedule_list_delete_title">切替タイミングを削除</string>
     <string name="schedule_list_delete_message">この切替タイミングを削除しますか？</string>

@@ -51,7 +51,7 @@
     <string name="schedule_list_add_schedule">Add schedule</string>
     <string name="schedule_list_empty">No schedules yet.</string>
     <string name="schedule_list_everyday">Every day</string>
-    <string name="schedule_list_shuffle">🔀 Shuffle · %1$d items</string>
+    <string name="schedule_list_shuffle">Shuffle · %1$d items</string>
     <string name="schedule_list_no_wallpaper">No wallpaper selected</string>
     <string name="schedule_list_delete_title">Delete schedule</string>
     <string name="schedule_list_delete_message">Delete this schedule?</string>
