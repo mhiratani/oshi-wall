@@ -13,6 +13,9 @@
 /.idea/appInsightsSettings.xml
 /.idea/runConfigurations.xml
 .DS_Store
+# Nested IDE / SDK artifacts generated under the module dir by Gradle / Android Studio
+/app/.idea/
+/app/local.properties
 /build
 /captures
 .externalNativeBuild

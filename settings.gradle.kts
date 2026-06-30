@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "SetAndSwitchWallpaper"
+rootProject.name = "OshiWall"
 include(":app")
  
