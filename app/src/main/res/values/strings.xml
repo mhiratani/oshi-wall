@@ -15,7 +15,6 @@
     <string name="nav_schedule">切替タイミング</string>
 
     <!-- Wallpaper List Screen -->
-    <string name="wallpaper_list_title">壁紙</string>
     <string name="wallpaper_list_switch_to_vertical">縦並びに切替</string>
     <string name="wallpaper_list_switch_to_horizontal">横並びに切替</string>
     <string name="wallpaper_list_backup_restore_action">バックアップ / 復元</string>

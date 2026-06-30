@@ -2,9 +2,19 @@ package com.wallpaper.set.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.wallpaper.set.R
+
+/**
+ * ブランドワードマーク（"Oshi Wall"）用の丸ゴシックフォント。
+ * Kiwi Maru (SIL OFL 1.1) を Basic Latin のみにサブセットして同梱。
+ */
+val KiwiMaru = FontFamily(
+    Font(R.font.kiwi_maru_medium, FontWeight.Medium)
+)
 
 val Typography = Typography(
     bodyLarge = TextStyle(

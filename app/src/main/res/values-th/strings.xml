@@ -15,7 +15,6 @@
     <string name="nav_schedule">จังหวะการสลับ</string>
 
     <!-- Wallpaper List Screen -->
-    <string name="wallpaper_list_title">วอลเปเปอร์</string>
     <string name="wallpaper_list_switch_to_vertical">สลับเป็นมุมมองแนวตั้ง</string>
     <string name="wallpaper_list_switch_to_horizontal">สลับเป็นมุมมองตาราง</string>
     <string name="wallpaper_list_backup_restore_action">สำรอง / กู้คืน</string>

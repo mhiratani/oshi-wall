@@ -58,9 +58,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.wallpaper.set.R
@@ -69,6 +71,7 @@ import com.wallpaper.set.data.model.Wallpaper
 import com.wallpaper.set.data.model.WallpaperTarget
 import com.wallpaper.set.ui.backup.BackupRestoreDialog
 import com.wallpaper.set.ui.common.resolve
+import com.wallpaper.set.ui.theme.KiwiMaru
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -101,7 +104,15 @@ fun WallpaperListScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.wallpaper_list_title)) },
+                title = {
+                    // ブランドワードマーク: 丸ゴシック(Kiwi Maru)で "Oshi Wall" を表示
+                    Text(
+                        text = "Oshi Wall",
+                        fontFamily = KiwiMaru,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 24.sp
+                    )
+                },
                 actions = {
                     // 表示モード切替ボタン: 歯車の左に配置。
                     // 横並び中は「縦リスト」アイコン、縦並び中は「グリッド」アイコンを出して、

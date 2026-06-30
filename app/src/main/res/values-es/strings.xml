@@ -15,7 +15,6 @@
     <string name="nav_schedule">Momento de cambio</string>
 
     <!-- Wallpaper List Screen -->
-    <string name="wallpaper_list_title">Fondos</string>
     <string name="wallpaper_list_switch_to_vertical">Cambiar a vista vertical</string>
     <string name="wallpaper_list_switch_to_horizontal">Cambiar a vista de cuadrícula</string>
     <string name="wallpaper_list_backup_restore_action">Copia de seguridad / Restaurar</string>
