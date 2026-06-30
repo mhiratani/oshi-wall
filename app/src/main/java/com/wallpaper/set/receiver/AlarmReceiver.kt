@@ -5,12 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.wallpaper.set.SetWallpaperApp
-import com.wallpaper.set.data.WallpaperApplier
-import com.wallpaper.set.data.WallpaperStorage
-import com.wallpaper.set.data.model.Schedule
-import com.wallpaper.set.data.model.WallpaperTarget
+import com.wallpaper.set.service.ScheduleWallpaperApplier
 import com.wallpaper.set.service.WallpaperScheduler
-import com.wallpaper.set.service.WallpaperShuffler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,7 +33,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 if (!schedule.isEnabled) return@launch
 
                 try {
-                    applyNextWallpaper(context, app, schedule)
+                    ScheduleWallpaperApplier.applyNext(context, app, schedule)
                 } catch (e: Exception) {
                     Log.e(TAG, "Failed to set wallpaper for schedule $scheduleId", e)
                 }
@@ -52,46 +48,6 @@ class AlarmReceiver : BroadcastReceiver() {
             } finally {
                 pendingResult.finish()
             }
-        }
-    }
-
-    /**
-     * Pick the next wallpaper from the schedule's pool (shuffled when more than
-     * one is assigned), apply it, and persist the shuffle state.
-     */
-    private suspend fun applyNextWallpaper(
-        context: Context,
-        app: SetWallpaperApp,
-        schedule: Schedule
-    ) {
-        val scheduleId = schedule.id
-        val refs = app.scheduleRepository.getRefs(scheduleId)
-        val pick = WallpaperShuffler.pickNext(refs, schedule.lastWallpaperId)
-        if (pick == null) {
-            Log.w(TAG, "No wallpapers assigned to schedule $scheduleId; skipping")
-            return
-        }
-
-        if (pick.cycleReset) {
-            app.scheduleRepository.resetCycle(scheduleId)
-        }
-
-        val wallpaper = app.wallpaperRepository.getById(pick.wallpaperId)
-        if (wallpaper == null) {
-            // Pool references a wallpaper that no longer exists; clean it up so it
-            // is not picked again.
-            Log.w(TAG, "Wallpaper ${pick.wallpaperId} missing for schedule $scheduleId; removing ref")
-            app.scheduleRepository.deleteRef(scheduleId, pick.wallpaperId)
-            return
-        }
-
-        val uri = WallpaperStorage.resolveUri(context, wallpaper.imageUri)
-        val target = WallpaperTarget.fromValue(schedule.wallpaperTarget)
-        val applied = WallpaperApplier.apply(context, uri, target.flag)
-
-        if (applied) {
-            app.scheduleRepository.markShown(scheduleId, pick.wallpaperId)
-            app.scheduleRepository.update(schedule.copy(lastWallpaperId = pick.wallpaperId))
         }
     }
 }

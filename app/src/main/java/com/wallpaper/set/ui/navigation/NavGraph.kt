@@ -35,8 +35,11 @@ sealed class Screen(val route: String) {
         fun createRoute(wallpaperId: Long = 0) = "wallpaper_edit/$wallpaperId"
     }
     data object ScheduleList : Screen("schedule_list")
-    data object ScheduleEdit : Screen("schedule_edit/{scheduleId}") {
-        fun createRoute(scheduleId: Long = 0) = "schedule_edit/$scheduleId"
+    data object ScheduleEdit : Screen("schedule_edit/{scheduleId}/{triggerType}") {
+        // triggerType is only used when adding (scheduleId == 0); editing loads
+        // the persisted type from the DB.
+        fun createRoute(scheduleId: Long = 0, triggerType: Int = 0) =
+            "schedule_edit/$scheduleId/$triggerType"
     }
 }
 
@@ -121,8 +124,10 @@ fun SetWallpaperNavGraph() {
 
             composable(Screen.ScheduleList.route) {
                 ScheduleListScreen(
-                    onAddSchedule = {
-                        navController.navigate(Screen.ScheduleEdit.createRoute())
+                    onAddSchedule = { triggerType ->
+                        navController.navigate(
+                            Screen.ScheduleEdit.createRoute(triggerType = triggerType)
+                        )
                     },
                     onEditSchedule = { id ->
                         navController.navigate(Screen.ScheduleEdit.createRoute(id))
@@ -132,14 +137,22 @@ fun SetWallpaperNavGraph() {
 
             composable(
                 route = Screen.ScheduleEdit.route,
-                arguments = listOf(navArgument("scheduleId") {
-                    type = NavType.LongType
-                    defaultValue = 0L
-                })
+                arguments = listOf(
+                    navArgument("scheduleId") {
+                        type = NavType.LongType
+                        defaultValue = 0L
+                    },
+                    navArgument("triggerType") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    }
+                )
             ) { backStackEntry ->
                 val scheduleId = backStackEntry.arguments?.getLong("scheduleId") ?: 0L
+                val triggerType = backStackEntry.arguments?.getInt("triggerType") ?: 0
                 ScheduleEditScreen(
                     scheduleId = scheduleId,
+                    initialTriggerType = triggerType,
                     onNavigateBack = { navController.popBackStack() }
                 )
             }

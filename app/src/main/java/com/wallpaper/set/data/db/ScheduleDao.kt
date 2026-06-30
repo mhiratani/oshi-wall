@@ -22,6 +22,9 @@ interface ScheduleDao {
     @Query("SELECT * FROM schedules WHERE isEnabled = 1")
     suspend fun getEnabledSchedules(): List<Schedule>
 
+    @Query("SELECT * FROM schedules WHERE isEnabled = 1 AND triggerType = :triggerType")
+    suspend fun getEnabledByTriggerType(triggerType: Int): List<Schedule>
+
     @Insert
     suspend fun insert(schedule: Schedule): Long
 

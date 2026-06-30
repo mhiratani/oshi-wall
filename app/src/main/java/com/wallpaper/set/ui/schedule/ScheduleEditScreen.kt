@@ -1,9 +1,13 @@
 package com.wallpaper.set.ui.schedule
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,11 +67,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.DayOfWeek
+import com.wallpaper.set.data.model.TriggerType
 import com.wallpaper.set.data.model.WallpaperTarget
 import com.wallpaper.set.ui.common.resolve
 
@@ -75,6 +81,7 @@ import com.wallpaper.set.ui.common.resolve
 @Composable
 fun ScheduleEditScreen(
     scheduleId: Long = 0,
+    initialTriggerType: Int = 0,
     onNavigateBack: () -> Unit,
     viewModel: ScheduleEditViewModel = viewModel()
 ) {
@@ -84,6 +91,29 @@ fun ScheduleEditScreen(
 
     LaunchedEffect(scheduleId) {
         viewModel.loadSchedule(scheduleId)
+        // For a new schedule, apply the trigger type chosen in the add dialog.
+        viewModel.initTriggerType(initialTriggerType)
+    }
+
+    val isScreenOff = uiState.triggerType == TriggerType.SCREEN_OFF.value
+
+    // Best-effort POST_NOTIFICATIONS request (API 33+) so the foreground-service
+    // notification can be shown. The service still runs without it.
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { viewModel.save() }
+
+    val onSaveClick: () -> Unit = {
+        if (isScreenOff &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                context, Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            viewModel.save()
+        }
     }
 
     LaunchedEffect(uiState.isSaved) {
@@ -183,73 +213,93 @@ fun ScheduleEditScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Time Picker - use key(uiState.id) to re-create TimePicker when schedule data is loaded
-            key(uiState.id) {
-                val timePickerState = rememberTimePickerState(
-                    initialHour = uiState.hour,
-                    initialMinute = uiState.minute,
-                    is24Hour = true
-                )
-
-                // Sync time picker state changes back to ViewModel
-                LaunchedEffect(timePickerState.hour, timePickerState.minute) {
-                    viewModel.updateHour(timePickerState.hour)
-                    viewModel.updateMinute(timePickerState.minute)
+            if (isScreenOff) {
+                // Screen-off schedules have no time/day; explain the behaviour and
+                // the persistent notification this entails.
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.schedule_edit_screen_off_description),
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
 
-                TimePicker(state = timePickerState)
-            }
+                Spacer(modifier = Modifier.height(24.dp))
+            } else {
+                // Time Picker - use key(uiState.id) to re-create TimePicker when schedule data is loaded
+                key(uiState.id) {
+                    val timePickerState = rememberTimePickerState(
+                        initialHour = uiState.hour,
+                        initialMinute = uiState.minute,
+                        is24Hour = true
+                    )
 
-            Spacer(modifier = Modifier.height(24.dp))
+                    // Sync time picker state changes back to ViewModel
+                    LaunchedEffect(timePickerState.hour, timePickerState.minute) {
+                        viewModel.updateHour(timePickerState.hour)
+                        viewModel.updateMinute(timePickerState.minute)
+                    }
 
-            // Day of week selection (alarm-style circular buttons)
-            Text(
-                text = stringResource(R.string.schedule_edit_repeat),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 8.dp)
-            )
+                    TimePicker(state = timePickerState)
+                }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                DayOfWeek.entries.forEach { day ->
-                    val isSelected = uiState.selectedDays.contains(day)
-                    Surface(
-                        modifier = Modifier.size(40.dp),
-                        shape = CircleShape,
-                        color = if (isSelected)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.surfaceVariant,
-                        onClick = { viewModel.toggleDay(day) }
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = stringResource(day.shortLabelRes),
-                                color = if (isSelected)
-                                    MaterialTheme.colorScheme.onPrimary
-                                else
-                                    MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.labelMedium
-                            )
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Day of week selection (alarm-style circular buttons)
+                Text(
+                    text = stringResource(R.string.schedule_edit_repeat),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp)
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    DayOfWeek.entries.forEach { day ->
+                        val isSelected = uiState.selectedDays.contains(day)
+                        Surface(
+                            modifier = Modifier.size(40.dp),
+                            shape = CircleShape,
+                            color = if (isSelected)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.surfaceVariant,
+                            onClick = { viewModel.toggleDay(day) }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = stringResource(day.shortLabelRes),
+                                    color = if (isSelected)
+                                        MaterialTheme.colorScheme.onPrimary
+                                    else
+                                        MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
                         }
                     }
                 }
-            }
 
-            if (uiState.selectedDays.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.schedule_edit_no_days_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-            }
+                if (uiState.selectedDays.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.schedule_edit_no_days_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
 
-            Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(24.dp))
+            }
 
             // Wallpaper target selection
             Text(
@@ -393,7 +443,7 @@ fun ScheduleEditScreen(
 
             // Save button
             Button(
-                onClick = { viewModel.save() },
+                onClick = onSaveClick,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = uiState.selectedWallpaperIds.isNotEmpty() && !uiState.isLoading
             ) {

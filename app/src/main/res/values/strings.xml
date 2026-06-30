@@ -12,7 +12,7 @@
 
     <!-- Bottom Navigation -->
     <string name="nav_wallpaper">壁紙</string>
-    <string name="nav_schedule">スケジュール</string>
+    <string name="nav_schedule">切替タイミング</string>
 
     <!-- Wallpaper List Screen -->
     <string name="wallpaper_list_title">壁紙</string>
@@ -24,7 +24,7 @@
     <string name="wallpaper_list_setting_now">壁紙を設定中…</string>
     <string name="wallpaper_list_set_now_button">今すぐ設定</string>
     <string name="wallpaper_list_delete_title">壁紙を削除</string>
-    <string name="wallpaper_list_delete_message">「%1$s」を削除しますか？\n関連するスケジュールも削除されます。</string>
+    <string name="wallpaper_list_delete_message">「%1$s」を削除しますか？\n関連する切替タイミングも削除されます。</string>
 
     <!-- Wallpaper Target Dialog -->
     <string name="wallpaper_target_dialog_title">適用先を選択</string>
@@ -44,18 +44,24 @@
     <string name="image_crop_rotate">90度回転</string>
 
     <!-- Schedule List Screen -->
-    <string name="schedule_list_title">スケジュール</string>
-    <string name="schedule_list_add_schedule">スケジュールを追加</string>
-    <string name="schedule_list_empty">スケジュールがまだありません</string>
+    <string name="schedule_list_title">切替タイミング</string>
+    <string name="schedule_list_add_schedule">切替タイミングを追加</string>
+    <string name="schedule_list_empty">切替タイミングがまだありません</string>
     <string name="schedule_list_everyday">毎日</string>
     <string name="schedule_list_shuffle">🔀 シャッフル · %1$d枚</string>
     <string name="schedule_list_no_wallpaper">壁紙が未設定</string>
-    <string name="schedule_list_delete_title">スケジュールを削除</string>
-    <string name="schedule_list_delete_message">このスケジュールを削除しますか？</string>
+    <string name="schedule_list_delete_title">切替タイミングを削除</string>
+    <string name="schedule_list_delete_message">この切替タイミングを削除しますか？</string>
+    <string name="schedule_list_screen_off">画面OFF時</string>
+
+    <!-- Add trigger-type chooser dialog -->
+    <string name="schedule_add_dialog_title">切替タイミングを選択</string>
+    <string name="trigger_type_time">スケジュール</string>
+    <string name="trigger_type_screen_off">画面OFF時</string>
 
     <!-- Schedule Edit Screen -->
-    <string name="schedule_edit_title_edit">スケジュールを編集</string>
-    <string name="schedule_edit_title_add">スケジュールを追加</string>
+    <string name="schedule_edit_title_edit">切替タイミングを編集</string>
+    <string name="schedule_edit_title_add">切替タイミングを追加</string>
     <string name="schedule_edit_repeat">繰り返し</string>
     <string name="schedule_edit_no_days_hint">曜日を選択しない場合、毎日指定時刻に実行されます</string>
     <string name="schedule_edit_target_label">適用先</string>
@@ -65,10 +71,16 @@
     <string name="schedule_edit_one_selected">1枚選択中</string>
     <string name="schedule_edit_many_selected">%1$d 枚選択中 · 実行のたびにシャッフルされます</string>
     <string name="schedule_edit_selected_check">選択済み</string>
-    <string name="schedule_edit_delete_this">このスケジュールを削除</string>
+    <string name="schedule_edit_delete_this">この切替タイミングを削除</string>
     <string name="schedule_edit_permission_title">権限が必要です</string>
-    <string name="schedule_edit_permission_message">スケジュールによる壁紙の自動切り替えには「正確なアラーム」の権限が必要です。設定画面で許可してください。</string>
+    <string name="schedule_edit_permission_message">切替タイミングによる壁紙の自動切り替えには「正確なアラーム」の権限が必要です。設定画面で許可してください。</string>
     <string name="schedule_edit_open_settings">設定を開く</string>
+    <string name="schedule_edit_screen_off_description">画面がOFFになるたびに壁紙を切り替えます。この機能は常駐通知を表示したまま動作します。端末によっては電池最適化の解除が必要な場合があります。</string>
+
+    <!-- Screen-off foreground service notification -->
+    <string name="notification_channel_screen_off">画面OFF時の壁紙切替</string>
+    <string name="notification_screen_off_title">壁紙の自動切替が有効です</string>
+    <string name="notification_screen_off_text">画面がOFFになるたびに壁紙を切り替えます</string>
 
     <!-- Wallpaper Targets (enum) -->
     <string name="wallpaper_target_home">ホーム画面</string>
@@ -95,11 +107,11 @@
 
     <!-- Backup / Restore Dialog -->
     <string name="backup_dialog_title">バックアップ / 復元</string>
-    <string name="backup_dialog_description">壁紙画像とスケジュールをまとめて 1 ファイルに保存します。保存先に Google ドライブを選べば、そのままクラウドへバックアップできます。</string>
+    <string name="backup_dialog_description">壁紙画像と切替タイミングをまとめて 1 ファイルに保存します。保存先に Google ドライブを選べば、そのままクラウドへバックアップできます。</string>
     <string name="backup_dialog_create">バックアップを作成</string>
     <string name="backup_dialog_restore">バックアップから復元（洗替）</string>
     <string name="backup_restore_confirm_title">復元の確認</string>
-    <string name="backup_restore_confirm_message">現在の壁紙とスケジュールはすべて削除され、バックアップファイルの内容で置き換えられます。実行しますか？</string>
+    <string name="backup_restore_confirm_message">現在の壁紙と切替タイミングはすべて削除され、バックアップファイルの内容で置き換えられます。実行しますか？</string>
     <string name="backup_restore_execute">洗替を実行</string>
 
     <!-- Snackbar / User-facing messages -->
@@ -108,11 +120,11 @@
     <string name="message_image_load_failed">画像の読み込みに失敗しました</string>
     <string name="message_wallpaper_set_failed">壁紙の設定に失敗しました: %1$s</string>
     <string name="message_unknown_error">不明なエラー</string>
-    <string name="message_schedule_load_failed">スケジュールの読み込みに失敗しました</string>
+    <string name="message_schedule_load_failed">切替タイミングの読み込みに失敗しました</string>
     <string name="message_save_failed">保存に失敗しました</string>
-    <string name="message_backup_success">バックアップを保存しました（壁紙 %1$d 件 / スケジュール %2$d 件）</string>
+    <string name="message_backup_success">バックアップを保存しました（壁紙 %1$d 件 / 切替タイミング %2$d 件）</string>
     <string name="message_backup_failed">バックアップに失敗しました: %1$s</string>
-    <string name="message_restore_success">復元しました（壁紙 %1$d 件 / スケジュール %2$d 件）</string>
+    <string name="message_restore_success">復元しました（壁紙 %1$d 件 / 切替タイミング %2$d 件）</string>
     <string name="message_restore_failed">復元に失敗しました: %1$s</string>
 
     <!-- Backup / Restore error reasons -->

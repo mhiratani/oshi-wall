@@ -10,6 +10,7 @@ import com.wallpaper.set.data.db.AppDatabase
 import com.wallpaper.set.data.model.Schedule
 import com.wallpaper.set.data.model.ScheduleWallpaper
 import com.wallpaper.set.data.model.Wallpaper
+import com.wallpaper.set.service.ScreenWallpaperServiceController
 import com.wallpaper.set.service.WallpaperScheduler
 import com.wallpaper.set.ui.common.UiMessage
 import kotlinx.coroutines.Dispatchers
@@ -266,10 +267,12 @@ object BackupManager {
                 schedules.forEach { db.scheduleDao().insertWithId(it) }
                 if (refs.isNotEmpty()) db.scheduleWallpaperDao().upsertAll(refs)
 
-                // 6. Reschedule alarms for any restored enabled schedules
+                // 6. Reschedule alarms for any restored enabled schedules and
+                //    restart the screen-off service if a screen-off schedule was restored.
                 runCatching {
                     WallpaperScheduler.rescheduleAll(context, db.scheduleDao().getEnabledSchedules())
-                }.onFailure { Log.w(TAG, "rescheduleAll failed", it) }
+                    ScreenWallpaperServiceController.sync(context)
+                }.onFailure { Log.w(TAG, "rescheduleAll / service sync failed", it) }
 
                 RestoreResult.Success(
                     wallpaperCount = wallpapers.size,
@@ -315,6 +318,7 @@ object BackupManager {
         put("minute", minute)
         put("daysOfWeek", daysOfWeek)
         put("wallpaperTarget", wallpaperTarget)
+        put("triggerType", triggerType)
         put("isEnabled", isEnabled)
         put("lastWallpaperId", lastWallpaperId ?: JSONObject.NULL)
         put("createdAt", createdAt)
@@ -326,6 +330,7 @@ object BackupManager {
         minute = o.getInt("minute"),
         daysOfWeek = o.getInt("daysOfWeek"),
         wallpaperTarget = o.optInt("wallpaperTarget", 2),
+        triggerType = o.optInt("triggerType", 0),
         isEnabled = o.optBoolean("isEnabled", true),
         lastWallpaperId = if (o.isNull("lastWallpaperId")) null else o.getLong("lastWallpaperId"),
         createdAt = o.optLong("createdAt", System.currentTimeMillis())

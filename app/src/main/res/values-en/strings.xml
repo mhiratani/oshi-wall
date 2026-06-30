@@ -12,7 +12,7 @@
 
     <!-- Bottom Navigation -->
     <string name="nav_wallpaper">Wallpapers</string>
-    <string name="nav_schedule">Schedules</string>
+    <string name="nav_schedule">Switch timing</string>
 
     <!-- Wallpaper List Screen -->
     <string name="wallpaper_list_title">Wallpapers</string>
@@ -44,7 +44,7 @@
     <string name="image_crop_rotate">Rotate 90°</string>
 
     <!-- Schedule List Screen -->
-    <string name="schedule_list_title">Schedules</string>
+    <string name="schedule_list_title">Switch timing</string>
     <string name="schedule_list_add_schedule">Add schedule</string>
     <string name="schedule_list_empty">No schedules yet.</string>
     <string name="schedule_list_everyday">Every day</string>
@@ -52,6 +52,12 @@
     <string name="schedule_list_no_wallpaper">No wallpaper selected</string>
     <string name="schedule_list_delete_title">Delete schedule</string>
     <string name="schedule_list_delete_message">Delete this schedule?</string>
+    <string name="schedule_list_screen_off">When screen off</string>
+
+    <!-- Add trigger-type chooser dialog -->
+    <string name="schedule_add_dialog_title">Choose timing</string>
+    <string name="trigger_type_time">Schedule</string>
+    <string name="trigger_type_screen_off">When screen off</string>
 
     <!-- Schedule Edit Screen -->
     <string name="schedule_edit_title_edit">Edit schedule</string>
@@ -69,6 +75,12 @@
     <string name="schedule_edit_permission_title">Permission required</string>
     <string name="schedule_edit_permission_message">The \"Alarms &amp; reminders\" permission is required for scheduled wallpaper changes. Please grant it from Settings.</string>
     <string name="schedule_edit_open_settings">Open Settings</string>
+    <string name="schedule_edit_screen_off_description">Changes the wallpaper every time the screen turns off. This feature runs with a persistent notification shown. On some devices you may need to disable battery optimization.</string>
+
+    <!-- Screen-off foreground service notification -->
+    <string name="notification_channel_screen_off">Screen-off wallpaper switch</string>
+    <string name="notification_screen_off_title">Automatic wallpaper switching is on</string>
+    <string name="notification_screen_off_text">Changes the wallpaper every time the screen turns off</string>
 
     <!-- Wallpaper Targets (enum) -->
     <string name="wallpaper_target_home">Home screen</string>

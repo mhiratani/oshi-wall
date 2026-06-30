@@ -9,6 +9,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".SetWallpaperApp"
@@ -44,6 +47,15 @@
         <receiver
             android:name=".receiver.AlarmReceiver"
             android:exported="false" />
+
+        <service
+            android:name=".service.ScreenWallpaperService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Listens for ACTION_SCREEN_OFF to rotate the user-selected wallpaper pool. A persistent process is required because this broadcast cannot be received via a manifest-declared receiver on API 26+. Runs only while the user has enabled a screen-off wallpaper schedule." />
+        </service>
 
         <receiver
             android:name=".receiver.BootReceiver"

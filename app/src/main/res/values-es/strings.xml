@@ -12,7 +12,7 @@
 
     <!-- Bottom Navigation -->
     <string name="nav_wallpaper">Fondos</string>
-    <string name="nav_schedule">Programaciones</string>
+    <string name="nav_schedule">Momento de cambio</string>
 
     <!-- Wallpaper List Screen -->
     <string name="wallpaper_list_title">Fondos</string>
@@ -44,7 +44,7 @@
     <string name="image_crop_rotate">Girar 90°</string>
 
     <!-- Schedule List Screen -->
-    <string name="schedule_list_title">Programaciones</string>
+    <string name="schedule_list_title">Momento de cambio</string>
     <string name="schedule_list_add_schedule">Añadir programación</string>
     <string name="schedule_list_empty">Aún no hay programaciones.</string>
     <string name="schedule_list_everyday">Todos los días</string>
@@ -52,6 +52,12 @@
     <string name="schedule_list_no_wallpaper">Sin fondo seleccionado</string>
     <string name="schedule_list_delete_title">Eliminar programación</string>
     <string name="schedule_list_delete_message">¿Eliminar esta programación?</string>
+    <string name="schedule_list_screen_off">Al apagar pantalla</string>
+
+    <!-- Add trigger-type chooser dialog -->
+    <string name="schedule_add_dialog_title">Elegir momento</string>
+    <string name="trigger_type_time">Programación</string>
+    <string name="trigger_type_screen_off">Al apagar pantalla</string>
 
     <!-- Schedule Edit Screen -->
     <string name="schedule_edit_title_edit">Editar programación</string>
@@ -69,6 +75,12 @@
     <string name="schedule_edit_permission_title">Permiso requerido</string>
     <string name="schedule_edit_permission_message">Para cambiar el fondo automáticamente con programaciones se necesita el permiso de \"Alarmas y recordatorios\". Concédelo en Ajustes.</string>
     <string name="schedule_edit_open_settings">Abrir Ajustes</string>
+    <string name="schedule_edit_screen_off_description">Cambia el fondo cada vez que se apaga la pantalla. Esta función se ejecuta mostrando una notificación persistente. En algunos dispositivos puede que debas desactivar la optimización de batería.</string>
+
+    <!-- Screen-off foreground service notification -->
+    <string name="notification_channel_screen_off">Cambio de fondo al apagar pantalla</string>
+    <string name="notification_screen_off_title">El cambio automático de fondo está activo</string>
+    <string name="notification_screen_off_text">Cambia el fondo cada vez que se apaga la pantalla</string>
 
     <!-- Wallpaper Targets (enum) -->
     <string name="wallpaper_target_home">Pantalla de inicio</string>

@@ -8,6 +8,7 @@ import android.os.Build
 import android.util.Log
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.Schedule
+import com.wallpaper.set.data.model.TriggerType
 import com.wallpaper.set.receiver.AlarmReceiver
 import java.util.Calendar
 
@@ -19,6 +20,8 @@ object WallpaperScheduler {
 
     fun scheduleAlarm(context: Context, schedule: Schedule) {
         if (!schedule.isEnabled) return
+        // Screen-off schedules are driven by ScreenWallpaperService, not alarms.
+        if (schedule.triggerType != TriggerType.TIME.value) return
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
@@ -69,6 +72,8 @@ object WallpaperScheduler {
     }
 
     fun cancelAlarm(context: Context, schedule: Schedule) {
+        // Screen-off schedules never registered an alarm; nothing to cancel.
+        if (schedule.triggerType != TriggerType.TIME.value) return
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val days = DayOfWeek.fromBitmask(schedule.daysOfWeek)
 

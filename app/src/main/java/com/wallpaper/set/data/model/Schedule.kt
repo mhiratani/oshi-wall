@@ -22,6 +22,12 @@ data class Schedule(
      */
     val daysOfWeek: Int,
     val wallpaperTarget: Int = 2, // 0=home, 1=lock, 2=both (see WallpaperTarget enum)
+    /**
+     * How this schedule fires. 0=TIME (AlarmManager), 1=SCREEN_OFF (handled by
+     * the resident foreground service). See [TriggerType]. For SCREEN_OFF,
+     * [hour]/[minute]/[daysOfWeek] are unused.
+     */
+    val triggerType: Int = 0,
     val isEnabled: Boolean = true,
     /**
      * Id of the wallpaper most recently applied by this schedule. Used to show a

@@ -12,7 +12,7 @@
 
     <!-- Bottom Navigation -->
     <string name="nav_wallpaper">วอลเปเปอร์</string>
-    <string name="nav_schedule">ตั้งเวลา</string>
+    <string name="nav_schedule">จังหวะการสลับ</string>
 
     <!-- Wallpaper List Screen -->
     <string name="wallpaper_list_title">วอลเปเปอร์</string>
@@ -44,7 +44,7 @@
     <string name="image_crop_rotate">หมุน 90°</string>
 
     <!-- Schedule List Screen -->
-    <string name="schedule_list_title">ตั้งเวลา</string>
+    <string name="schedule_list_title">จังหวะการสลับ</string>
     <string name="schedule_list_add_schedule">เพิ่มตั้งเวลา</string>
     <string name="schedule_list_empty">ยังไม่มีรายการตั้งเวลา</string>
     <string name="schedule_list_everyday">ทุกวัน</string>
@@ -52,6 +52,12 @@
     <string name="schedule_list_no_wallpaper">ยังไม่ได้เลือกวอลเปเปอร์</string>
     <string name="schedule_list_delete_title">ลบตั้งเวลา</string>
     <string name="schedule_list_delete_message">ต้องการลบรายการตั้งเวลานี้หรือไม่?</string>
+    <string name="schedule_list_screen_off">เมื่อปิดหน้าจอ</string>
+
+    <!-- Add trigger-type chooser dialog -->
+    <string name="schedule_add_dialog_title">เลือกจังหวะ</string>
+    <string name="trigger_type_time">ตั้งเวลา</string>
+    <string name="trigger_type_screen_off">เมื่อปิดหน้าจอ</string>
 
     <!-- Schedule Edit Screen -->
     <string name="schedule_edit_title_edit">แก้ไขตั้งเวลา</string>
@@ -69,6 +75,12 @@
     <string name="schedule_edit_permission_title">ต้องการสิทธิ์การใช้งาน</string>
     <string name="schedule_edit_permission_message">การเปลี่ยนวอลเปเปอร์อัตโนมัติตามตารางจำเป็นต้องใช้สิทธิ์ \"การปลุกและการแจ้งเตือน\" กรุณาอนุญาตจากการตั้งค่า</string>
     <string name="schedule_edit_open_settings">เปิดการตั้งค่า</string>
+    <string name="schedule_edit_screen_off_description">เปลี่ยนวอลเปเปอร์ทุกครั้งที่ปิดหน้าจอ ฟังก์ชันนี้ทำงานโดยแสดงการแจ้งเตือนค้างไว้ บางอุปกรณ์อาจต้องปิดการเพิ่มประสิทธิภาพแบตเตอรี่</string>
+
+    <!-- Screen-off foreground service notification -->
+    <string name="notification_channel_screen_off">การสลับวอลเปเปอร์เมื่อปิดหน้าจอ</string>
+    <string name="notification_screen_off_title">การสลับวอลเปเปอร์อัตโนมัติเปิดอยู่</string>
+    <string name="notification_screen_off_text">เปลี่ยนวอลเปเปอร์ทุกครั้งที่ปิดหน้าจอ</string>
 
     <!-- Wallpaper Targets (enum) -->
     <string name="wallpaper_target_home">หน้าจอหลัก</string>

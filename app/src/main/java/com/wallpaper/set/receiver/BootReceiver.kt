@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.wallpaper.set.SetWallpaperApp
+import com.wallpaper.set.service.ScreenWallpaperServiceController
 import com.wallpaper.set.service.WallpaperScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,6 +27,9 @@ class BootReceiver : BroadcastReceiver() {
                 try {
                     val enabledSchedules = app.scheduleRepository.getEnabledSchedules()
                     WallpaperScheduler.rescheduleAll(context, enabledSchedules)
+                    // Restart the screen-off foreground service if needed.
+                    // specialUse FGS may be started from a BOOT_COMPLETED receiver.
+                    ScreenWallpaperServiceController.sync(context)
                 } catch (e: Throwable) {
                     // An uncaught exception (DB error, etc.) would crash the
                     // app process during boot; log and finish gracefully.

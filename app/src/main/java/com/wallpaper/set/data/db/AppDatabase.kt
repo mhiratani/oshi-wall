@@ -36,7 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
          * backup manifest writer) can record it without duplicating the value.
          * Bump this together with adding a [Migration] in [getDatabase].
          */
-        const val DB_VERSION = 2
+        const val DB_VERSION = 3
 
         @Volatile
         private var INSTANCE: AppDatabase? = null
@@ -102,6 +102,19 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v2 → v3: add the `triggerType` column to `schedules` (0=TIME via
+         * AlarmManager, 1=SCREEN_OFF via the resident foreground service).
+         * Existing rows default to 0 (TIME), preserving current behaviour.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "ALTER TABLE `schedules` ADD COLUMN `triggerType` INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -112,7 +125,7 @@ abstract class AppDatabase : RoomDatabase() {
                     // Add .addMigrations(...) here whenever the schema version
                     // changes. Do not add fallbackToDestructiveMigration() — it
                     // would wipe user data on schema mismatch.
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                 INSTANCE = instance
                 instance

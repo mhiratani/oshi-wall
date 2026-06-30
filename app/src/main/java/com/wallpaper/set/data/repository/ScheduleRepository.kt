@@ -18,6 +18,9 @@ class ScheduleRepository(
 
     suspend fun getEnabledSchedules(): List<Schedule> = scheduleDao.getEnabledSchedules()
 
+    suspend fun getEnabledByTriggerType(triggerType: Int): List<Schedule> =
+        scheduleDao.getEnabledByTriggerType(triggerType)
+
     suspend fun insert(schedule: Schedule): Long = scheduleDao.insert(schedule)
 
     suspend fun update(schedule: Schedule) = scheduleDao.update(schedule)

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.LockClock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -26,6 +27,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -53,17 +55,19 @@ import com.wallpaper.set.R
 import com.wallpaper.set.data.WallpaperStorage
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.Schedule
+import com.wallpaper.set.data.model.TriggerType
 import com.wallpaper.set.data.model.WallpaperTarget
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleListScreen(
-    onAddSchedule: () -> Unit,
+    onAddSchedule: (Int) -> Unit,
     onEditSchedule: (Long) -> Unit,
     viewModel: ScheduleListViewModel = viewModel()
 ) {
     val schedulesWithWallpaper by viewModel.schedulesWithWallpaper.collectAsState()
     var showDeleteDialog by remember { mutableStateOf<Schedule?>(null) }
+    var showAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -77,7 +81,7 @@ fun ScheduleListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddSchedule) {
+            FloatingActionButton(onClick = { showAddDialog = true }) {
                 Icon(
                     Icons.Default.Add,
                     contentDescription = stringResource(R.string.schedule_list_add_schedule)
@@ -107,6 +111,41 @@ fun ScheduleListScreen(
                 item { Spacer(modifier = Modifier.height(8.dp)) }
             }
         }
+    }
+
+    if (showAddDialog) {
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text(stringResource(R.string.schedule_add_dialog_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TriggerType.entries.forEach { type ->
+                        OutlinedButton(
+                            onClick = {
+                                showAddDialog = false
+                                onAddSchedule(type.value)
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(
+                                imageVector = if (type == TriggerType.SCREEN_OFF)
+                                    Icons.Default.LockClock else Icons.Default.Alarm,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(type.labelRes))
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) {
+                    Text(stringResource(R.string.common_cancel))
+                }
+            }
+        )
     }
 
     showDeleteDialog?.let { schedule ->
@@ -167,6 +206,7 @@ private fun ScheduleItem(
     val wallpaperCount = scheduleWithWallpaper.wallpaperCount
     val days = DayOfWeek.fromBitmask(schedule.daysOfWeek)
     val target = WallpaperTarget.fromValue(schedule.wallpaperTarget)
+    val isScreenOff = schedule.triggerType == TriggerType.SCREEN_OFF.value
 
     Card(
         onClick = onTap,
@@ -200,41 +240,65 @@ private fun ScheduleItem(
 
             // Time and info
             Column(modifier = Modifier.weight(1f)) {
-                // Time display
-                Text(
-                    text = String.format("%02d:%02d", schedule.hour, schedule.minute),
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 32.sp
-                    ),
-                    color = if (schedule.isEnabled)
-                        MaterialTheme.colorScheme.onSurface
-                    else
-                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-                )
-
-                // Days
-                if (days.isNotEmpty()) {
-                    // Resolve each short label with stringResource() outside of
-                    // the joinToString lambda, since stringResource() is a
-                    // @Composable function and cannot be invoked inside a
-                    // non-composable lambda.
-                    val sortedShortDays = days.sortedBy { it.ordinal }
-                        .map { stringResource(it.shortLabelRes) }
-                        .joinToString(" ")
+                if (isScreenOff) {
+                    // Screen-off schedules have no time/day; show a trigger label.
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.LockClock,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                            tint = if (schedule.isEnabled)
+                                MaterialTheme.colorScheme.onSurface
+                            else
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.schedule_list_screen_off),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = if (schedule.isEnabled)
+                                MaterialTheme.colorScheme.onSurface
+                            else
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                    }
+                } else {
+                    // Time display
                     Text(
-                        text = sortedShortDays,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = String.format("%02d:%02d", schedule.hour, schedule.minute),
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 32.sp
+                        ),
                         color = if (schedule.isEnabled)
-                            MaterialTheme.colorScheme.primary
+                            MaterialTheme.colorScheme.onSurface
                         else
                             MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     )
-                } else {
-                    Text(
-                        text = stringResource(R.string.schedule_list_everyday),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
+
+                    // Days
+                    if (days.isNotEmpty()) {
+                        // Resolve each short label with stringResource() outside of
+                        // the joinToString lambda, since stringResource() is a
+                        // @Composable function and cannot be invoked inside a
+                        // non-composable lambda.
+                        val sortedShortDays = days.sortedBy { it.ordinal }
+                            .map { stringResource(it.shortLabelRes) }
+                            .joinToString(" ")
+                        Text(
+                            text = sortedShortDays,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (schedule.isEnabled)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.schedule_list_everyday),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
                 }
 
                 // Wallpaper name (or shuffle indicator) + target

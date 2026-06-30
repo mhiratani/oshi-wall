@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.wallpaper.set.SetWallpaperApp
 import com.wallpaper.set.data.model.Schedule
 import com.wallpaper.set.data.model.Wallpaper
+import com.wallpaper.set.service.ScreenWallpaperServiceController
 import com.wallpaper.set.service.WallpaperScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -59,6 +60,8 @@ class ScheduleListViewModel(application: Application) : AndroidViewModel(applica
             } else {
                 WallpaperScheduler.cancelAlarm(getApplication(), updatedSchedule)
             }
+            // Start/stop the screen-off service if a screen-off schedule was toggled.
+            ScreenWallpaperServiceController.sync(getApplication())
         }
     }
 
@@ -66,6 +69,7 @@ class ScheduleListViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch {
             WallpaperScheduler.cancelAlarm(getApplication(), schedule)
             scheduleRepository.delete(schedule)
+            ScreenWallpaperServiceController.sync(getApplication())
         }
     }
 }

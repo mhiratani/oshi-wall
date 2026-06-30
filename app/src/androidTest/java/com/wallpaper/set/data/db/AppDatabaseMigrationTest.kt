@@ -30,7 +30,7 @@ class AppDatabaseMigrationTest {
         private const val TEST_DB = "migration-test"
 
         // Keep in sync with the @Database(version = ...) of AppDatabase.
-        private const val CURRENT_VERSION = 2
+        private const val CURRENT_VERSION = 3
     }
 
     @get:Rule
@@ -99,6 +99,43 @@ class AppDatabaseMigrationTest {
         db.query("SELECT lastWallpaperId FROM schedules WHERE id = 1").use { cursor ->
             assertTrue(cursor.moveToFirst())
             assertEquals(1L, cursor.getLong(0))
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate2To3_addsTriggerTypeColumnDefaultingToTime() {
+        // Create a v2 database with one schedule (no triggerType column yet).
+        helper.createDatabase(TEST_DB, 2).apply {
+            insert(
+                "schedules",
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("hour", 7)
+                    put("minute", 0)
+                    put("daysOfWeek", 0)
+                    put("wallpaperTarget", 2)
+                    put("isEnabled", 1)
+                    put("lastWallpaperId", null as Long?)
+                    put("createdAt", 1000L)
+                }
+            )
+            close()
+        }
+
+        // Run the migration and validate against the exported v3 schema.
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB,
+            3,
+            true,
+            AppDatabase.MIGRATION_2_3
+        )
+
+        // Existing row gains triggerType defaulting to 0 (TIME).
+        db.query("SELECT triggerType FROM schedules WHERE id = 1").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(0, cursor.getInt(0))
         }
         db.close()
     }

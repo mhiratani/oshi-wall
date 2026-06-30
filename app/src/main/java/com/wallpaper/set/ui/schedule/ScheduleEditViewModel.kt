@@ -10,7 +10,9 @@ import com.wallpaper.set.R
 import com.wallpaper.set.SetWallpaperApp
 import com.wallpaper.set.data.model.DayOfWeek
 import com.wallpaper.set.data.model.Schedule
+import com.wallpaper.set.data.model.TriggerType
 import com.wallpaper.set.data.model.Wallpaper
+import com.wallpaper.set.service.ScreenWallpaperServiceController
 import com.wallpaper.set.service.WallpaperScheduler
 import com.wallpaper.set.ui.common.UiMessage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +29,7 @@ data class ScheduleEditUiState(
     val selectedDays: Set<DayOfWeek> = emptySet(),
     val selectedWallpaperIds: Set<Long> = emptySet(),
     val wallpaperTarget: Int = 2, // 0=home, 1=lock, 2=both
+    val triggerType: Int = 0, // 0=TIME, 1=SCREEN_OFF (see TriggerType)
     val isLoading: Boolean = false,
     val isSaved: Boolean = false,
     val needsExactAlarmPermission: Boolean = false,
@@ -63,7 +66,8 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                         minute = schedule.minute,
                         selectedDays = DayOfWeek.fromBitmask(schedule.daysOfWeek),
                         selectedWallpaperIds = assignedIds,
-                        wallpaperTarget = schedule.wallpaperTarget
+                        wallpaperTarget = schedule.wallpaperTarget,
+                        triggerType = schedule.triggerType
                     )
                 }
             } catch (e: Exception) {
@@ -111,6 +115,17 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         _uiState.value = _uiState.value.copy(wallpaperTarget = target)
     }
 
+    /**
+     * Set the trigger type for a NEW schedule (chosen in the add dialog and
+     * passed via navigation). Ignored once a schedule has been loaded for editing
+     * so we never override the persisted type.
+     */
+    fun initTriggerType(triggerType: Int) {
+        if (_uiState.value.id == 0L) {
+            _uiState.value = _uiState.value.copy(triggerType = triggerType)
+        }
+    }
+
     fun canScheduleExactAlarms(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val alarmManager = getApplication<Application>()
@@ -128,7 +143,10 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         val state = _uiState.value
         if (state.selectedWallpaperIds.isEmpty()) return
 
-        if (!canScheduleExactAlarms()) {
+        // Time-based schedules require exact-alarm permission; screen-off
+        // schedules are driven by the resident service and do not.
+        val isTimeTrigger = state.triggerType == TriggerType.TIME.value
+        if (isTimeTrigger && !canScheduleExactAlarms()) {
             _uiState.value = _uiState.value.copy(needsExactAlarmPermission = true)
             return
         }
@@ -142,18 +160,20 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                     minute = state.minute,
                     daysOfWeek = DayOfWeek.toBitmask(state.selectedDays),
                     wallpaperTarget = state.wallpaperTarget,
+                    triggerType = state.triggerType,
                     isEnabled = true
                 )
 
                 if (state.id == 0L) {
                     val newId = scheduleRepository.insert(schedule)
                     scheduleRepository.setWallpapersForSchedule(newId, state.selectedWallpaperIds)
+                    // No-op for screen-off schedules (guarded inside scheduleAlarm).
                     WallpaperScheduler.scheduleAlarm(
                         getApplication(),
                         schedule.copy(id = newId)
                     )
                 } else {
-                    // Cancel old alarm before update
+                    // Cancel old alarm before update (the old type may differ).
                     val oldSchedule = scheduleRepository.getById(state.id)
                     if (oldSchedule != null) {
                         WallpaperScheduler.cancelAlarm(getApplication(), oldSchedule)
@@ -165,6 +185,10 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                     scheduleRepository.setWallpapersForSchedule(state.id, state.selectedWallpaperIds)
                     WallpaperScheduler.scheduleAlarm(getApplication(), schedule)
                 }
+
+                // Reconcile the screen-off foreground service (starts it when a
+                // screen-off schedule now exists, stops it when none remain).
+                ScreenWallpaperServiceController.sync(getApplication())
 
                 _uiState.value = _uiState.value.copy(isLoading = false, isSaved = true)
             } catch (e: Exception) {
@@ -190,6 +214,8 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                     WallpaperScheduler.cancelAlarm(getApplication(), schedule)
                     scheduleRepository.delete(schedule)
                 }
+                // Stop the service if that was the last screen-off schedule.
+                ScreenWallpaperServiceController.sync(getApplication())
                 _uiState.value = _uiState.value.copy(isSaved = true)
             } catch (e: Exception) {
                 e.printStackTrace()
