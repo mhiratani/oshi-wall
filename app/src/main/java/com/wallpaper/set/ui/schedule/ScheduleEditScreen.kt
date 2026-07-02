@@ -77,6 +77,7 @@ import com.hilamalu.oshiwall.data.model.DayOfWeek
 import com.hilamalu.oshiwall.data.model.TriggerType
 import com.hilamalu.oshiwall.data.model.WallpaperTarget
 import com.hilamalu.oshiwall.ui.common.resolve
+import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -440,7 +441,8 @@ fun ScheduleEditScreen(
                                             .fillMaxWidth()
                                             .height(140.dp)
                                             .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
-                                        contentScale = ContentScale.Crop
+                                        contentScale = ContentScale.Crop,
+                                        alignment = wallpaper.thumbnailAlignment()
                                     )
                                     if (isSelected) {
                                         Surface(

@@ -145,6 +145,10 @@ dependencies {
     // Coil
     implementation(libs.coil.compose)
 
+    // ML Kit（サムネイルのスマートクロップ用 注目点検出）
+    implementation(libs.mlkit.face.detection)
+    implementation(libs.mlkit.subject.segmentation)
+
     // Sentry Android SDK
     implementation(libs.sentry.android)
     implementation(libs.sentry.android.core)

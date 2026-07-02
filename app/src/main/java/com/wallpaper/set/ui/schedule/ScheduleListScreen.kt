@@ -53,6 +53,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
 import com.hilamalu.oshiwall.data.model.DayOfWeek
 import com.hilamalu.oshiwall.data.model.Schedule
 import com.hilamalu.oshiwall.data.model.TriggerType
@@ -233,7 +234,8 @@ private fun ScheduleItem(
                     modifier = Modifier
                         .size(56.dp)
                         .clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
+                    alignment = wallpaper.thumbnailAlignment()
                 )
                 Spacer(modifier = Modifier.width(12.dp))
             }

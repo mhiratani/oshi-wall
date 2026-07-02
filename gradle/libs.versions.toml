@@ -14,6 +14,8 @@ navigationCompose = "2.9.0"
 coil = "3.0.4"
 sentryGradle = "6.9.0"
 sentrySdk = "8.43.1"
+mlkitFaceDetection = "17.1.0"
+mlkitSubjectSegmentation = "16.0.0-beta1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,6 +47,9 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 sentry-android = { group = "io.sentry", name = "sentry-android", version.ref = "sentrySdk" }
 sentry-android-core = { group = "io.sentry", name = "sentry-android-core", version.ref = "sentrySdk" }
 sentry-android-replay = { group = "io.sentry", name = "sentry-android-replay", version.ref = "sentrySdk" }
+# ML Kit (unbundled: モデルは Play Services 経由で配信され APK には含まれない)
+mlkit-face-detection = { group = "com.google.android.gms", name = "play-services-mlkit-face-detection", version.ref = "mlkitFaceDetection" }
+mlkit-subject-segmentation = { group = "com.google.android.gms", name = "play-services-mlkit-subject-segmentation", version.ref = "mlkitSubjectSegmentation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -78,6 +78,7 @@ import com.hilamalu.oshiwall.data.model.Wallpaper
 import com.hilamalu.oshiwall.data.model.WallpaperTarget
 import com.hilamalu.oshiwall.ui.backup.BackupRestoreDialog
 import com.hilamalu.oshiwall.ui.common.resolve
+import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
 import com.hilamalu.oshiwall.ui.theme.KiwiMaru
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -256,7 +257,8 @@ fun WallpaperListScreen(
                         modifier = Modifier
                             .size(96.dp)
                             .clip(RoundedCornerShape(8.dp)),
-                        contentScale = ContentScale.Crop
+                        contentScale = ContentScale.Crop,
+                        alignment = wallpaper.thumbnailAlignment()
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
@@ -288,6 +290,7 @@ fun WallpaperListScreen(
         WallpaperActionDialog(
             title = wallpaper.title,
             imageUri = wallpaper.imageUri,
+            thumbnailAlignment = wallpaper.thumbnailAlignment(),
             onDismiss = { showActionDialog = null },
             onEdit = {
                 showActionDialog = null
@@ -353,7 +356,8 @@ fun WallpaperActionDialog(
     imageUri: String,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
-    onSetWallpaper: () -> Unit
+    onSetWallpaper: () -> Unit,
+    thumbnailAlignment: Alignment = Alignment.Center
 ) {
     val context = LocalContext.current
     AlertDialog(
@@ -366,7 +370,8 @@ fun WallpaperActionDialog(
                     modifier = Modifier
                         .size(48.dp)
                         .clip(RoundedCornerShape(8.dp)),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
+                    alignment = thumbnailAlignment
                 )
                 if (title.isNotBlank()) {
                     Spacer(modifier = Modifier.width(12.dp))
@@ -599,7 +604,10 @@ private fun WallpaperListItem(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(MaterialTheme.shapes.medium),
-            contentScale = ContentScale.Crop
+            contentScale = ContentScale.Crop,
+            // 正方形サムネはどセンターではなく、検出した注目点（顔・被写体）を
+            // 中心に寄せて切り抜く（未計算の間はセンター）。
+            alignment = wallpaper.thumbnailAlignment()
         )
     }
 }

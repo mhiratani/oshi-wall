@@ -30,7 +30,7 @@ class AppDatabaseMigrationTest {
         private const val TEST_DB = "migration-test"
 
         // Keep in sync with the @Database(version = ...) of AppDatabase.
-        private const val CURRENT_VERSION = 4
+        private const val CURRENT_VERSION = 5
 
     }
 
@@ -168,6 +168,41 @@ class AppDatabaseMigrationTest {
 
         // Existing row gains originalUri / cropData columns, both NULL (legacy).
         db.query("SELECT originalUri, cropData FROM wallpapers WHERE id = 1").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertTrue(cursor.isNull(0))
+            assertTrue(cursor.isNull(1))
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate4To5_addsFocalPointColumnsDefaultingToNull() {
+        // Create a v4 database with one wallpaper (no focalX / focalY yet).
+        helper.createDatabase(TEST_DB, 4).apply {
+            insert(
+                "wallpapers",
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("title", "test")
+                    put("imageUri", "wallpaper_1.jpg")
+                    put("createdAt", 1000L)
+                }
+            )
+            close()
+        }
+
+        // Run the migration and validate against the exported v5 schema.
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB,
+            5,
+            true,
+            AppDatabase.MIGRATION_4_5
+        )
+
+        // Existing row gains focalX / focalY columns, both NULL (= 未計算。
+        // 起動時のバックフィルが埋めるまで表示はセンターにフォールバック).
+        db.query("SELECT focalX, focalY FROM wallpapers WHERE id = 1").use { cursor ->
             assertTrue(cursor.moveToFirst())
             assertTrue(cursor.isNull(0))
             assertTrue(cursor.isNull(1))

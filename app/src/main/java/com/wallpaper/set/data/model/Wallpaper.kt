@@ -25,6 +25,17 @@ data class Wallpaper(
      * 編集時に前回のクロップ位置を復元するために使う。null なら未設定。
      */
     val cropData: String? = null,
+    /**
+     * [imageUri]（クロップ後 JPG）内の注目点の正規化座標 (0..1)。サムネイルが
+     * 画像と異なるアスペクト比で切り抜かれるとき、センターではなくこの点を
+     * できるだけ中央に寄せて表示する（顔・被写体が欠けないように）。
+     *
+     * ML Kit（顔検出→被写体検出）で起動時にバックフィル計算される派生データ。
+     * null は未計算（表示はセンターにフォールバック）。画像を差し替え・再クロップ
+     * すると null に戻り、次回バックフィルで再計算される。
+     */
+    val focalX: Float? = null,
+    val focalY: Float? = null,
     val createdAt: Long = System.currentTimeMillis()
 ) {
 

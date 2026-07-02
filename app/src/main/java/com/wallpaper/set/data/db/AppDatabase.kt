@@ -36,7 +36,7 @@ abstract class AppDatabase : RoomDatabase() {
          * backup manifest writer) can record it without duplicating the value.
          * Bump this together with adding a [Migration] in [getDatabase].
          */
-        const val DB_VERSION = 4
+        const val DB_VERSION = 5
 
 
         @Volatile
@@ -129,6 +129,19 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v4 → v5: サムネイルのスマートクロップ対応。`wallpapers` に注目点の
+         * 正規化座標 `focalX` / `focalY` を追加する。どちらも NULL 許容で、
+         * 既存行は NULL のまま（= 未計算。起動時のバックフィルが ML Kit で
+         * 計算して埋める。表示側は NULL をセンター扱いにフォールバック）。
+         */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `wallpapers` ADD COLUMN `focalX` REAL")
+                db.execSQL("ALTER TABLE `wallpapers` ADD COLUMN `focalY` REAL")
+            }
+        }
+
 
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -140,7 +153,7 @@ abstract class AppDatabase : RoomDatabase() {
                     // Add .addMigrations(...) here whenever the schema version
                     // changes. Do not add fallbackToDestructiveMigration() — it
                     // would wipe user data on schema mismatch.
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
                     .build()
                 INSTANCE = instance

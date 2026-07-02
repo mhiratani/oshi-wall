@@ -30,6 +30,16 @@
             android:name="io.sentry.auto-init"
             android:value="false" />
 
+        <!--
+            ML Kit: インストール時に検出モデル（顔検出・被写体セグメンテーション）を
+            Play Services 側へ事前ダウンロードさせる。モデル未取得の間は
+            FocalPointDetector が Unavailable を返し、サムネイルはセンタークロップの
+            ままになる（次回起動時のバックフィルで再計算される）。
+        -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="face,subject_segment" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

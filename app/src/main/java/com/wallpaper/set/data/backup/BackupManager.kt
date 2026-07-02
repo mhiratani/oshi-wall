@@ -310,6 +310,8 @@ object BackupManager {
         put("imageUri", imageUri)
         put("originalUri", originalUri ?: JSONObject.NULL)
         put("cropData", cropData ?: JSONObject.NULL)
+        put("focalX", focalX ?: JSONObject.NULL)
+        put("focalY", focalY ?: JSONObject.NULL)
         put("createdAt", createdAt)
     }
 
@@ -323,6 +325,9 @@ object BackupManager {
         // null 許容で読み込む（レガシー壁紙として扱う）。
         originalUri = if (o.isNull("originalUri")) null else o.optString("originalUri", "").ifBlank { null },
         cropData = if (o.isNull("cropData")) null else o.optString("cropData", "").ifBlank { null },
+        // focalX / focalY は v5 で追加。存在しなければ null（起動時バックフィルが再計算）。
+        focalX = if (o.isNull("focalX")) null else o.optDouble("focalX").toFloat(),
+        focalY = if (o.isNull("focalY")) null else o.optDouble("focalY").toFloat(),
         createdAt = o.optLong("createdAt", System.currentTimeMillis())
     )
 

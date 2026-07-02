@@ -4,6 +4,7 @@ import android.app.Application
 import com.hilamalu.oshiwall.data.LegacyOriginalMigration
 import com.hilamalu.oshiwall.data.WallpaperFileGc
 import com.hilamalu.oshiwall.data.db.AppDatabase
+import com.hilamalu.oshiwall.data.focal.FocalPointBackfill
 
 import com.hilamalu.oshiwall.data.repository.ScheduleRepository
 import com.hilamalu.oshiwall.data.repository.WallpaperRepository
@@ -53,12 +54,17 @@ class SetWallpaperApp : Application() {
      *  2. 孤児画像ファイルの回収（[WallpaperFileGc]）
      * 1→2 の順序が重要: 先に original を確定させてから GC することで、
      * まだ参照が付く前のファイルを誤って消さない。
+     *
+     * その後、サムネイルのスマートクロップ用の注目点バックフィル
+     * （[FocalPointBackfill]）を開始する。DB を購読し続けて focal 未計算の壁紙を
+     * 順次埋めるため、この呼び出しは戻らない（プロセス寿命で常駐）。
      */
     private fun runStartupMaintenance() {
         applicationScope.launch {
             val dao = database.wallpaperDao()
             LegacyOriginalMigration.runIfNeeded(this@SetWallpaperApp, dao)
             WallpaperFileGc.run(this@SetWallpaperApp, dao)
+            FocalPointBackfill.run(this@SetWallpaperApp, dao)
         }
     }
 

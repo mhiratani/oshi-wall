@@ -41,6 +41,16 @@ interface WallpaperDao {
     @Update
     suspend fun update(wallpaper: Wallpaper)
 
+    /**
+     * バックフィルが計算した注目点を保存する。検出中に画像が差し替えられた行へ
+     * 古い座標を書かないよう、`imageUri` が検出時と同じ場合のみ更新する。
+     */
+    @Query(
+        "UPDATE wallpapers SET focalX = :focalX, focalY = :focalY " +
+            "WHERE id = :id AND imageUri = :imageUri"
+    )
+    suspend fun updateFocalPoint(id: Long, imageUri: String, focalX: Float, focalY: Float)
+
     @Delete
     suspend fun delete(wallpaper: Wallpaper)
 
