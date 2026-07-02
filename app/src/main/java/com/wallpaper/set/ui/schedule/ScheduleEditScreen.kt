@@ -383,7 +383,7 @@ fun ScheduleEditScreen(
                                 Box {
                                     AsyncImage(
                                         model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-                                        contentDescription = wallpaper.title,
+                                        contentDescription = wallpaper.title.ifBlank { null },
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .height(140.dp)
@@ -410,12 +410,16 @@ fun ScheduleEditScreen(
                                         }
                                     }
                                 }
-                                Text(
-                                    text = wallpaper.title,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    modifier = Modifier.padding(4.dp),
-                                    maxLines = 1
-                                )
+                                // Title is optional; untitled wallpapers show
+                                // the thumbnail only.
+                                if (wallpaper.title.isNotBlank()) {
+                                    Text(
+                                        text = wallpaper.title,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        modifier = Modifier.padding(4.dp),
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }

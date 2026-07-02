@@ -23,6 +23,7 @@
     <string name="wallpaper_list_setting_now">Setting wallpaper…</string>
     <string name="wallpaper_list_delete_title">Delete wallpaper</string>
     <string name="wallpaper_list_delete_message">Delete \"%1$s\"?\nAny related schedules will also be removed.</string>
+    <string name="wallpaper_list_delete_message_untitled">Delete this wallpaper?\nAny related schedules will also be removed.</string>
 
     <!-- Wallpaper Action Dialog (tap a wallpaper) -->
     <string name="wallpaper_action_dialog_edit">Edit</string>
@@ -37,7 +38,7 @@
     <string name="wallpaper_edit_title_add">Add wallpaper</string>
     <string name="wallpaper_edit_preview_description">Wallpaper preview</string>
     <string name="wallpaper_edit_pick_image">Tap to choose an image</string>
-    <string name="wallpaper_edit_label_title">Title</string>
+    <string name="wallpaper_edit_label_title">Title (optional)</string>
     <string name="wallpaper_edit_placeholder_title">Enter a title for this wallpaper</string>
 
     <!-- Image Crop Screen -->

@@ -23,6 +23,7 @@
     <string name="wallpaper_list_setting_now">壁紙を設定中…</string>
     <string name="wallpaper_list_delete_title">壁紙を削除</string>
     <string name="wallpaper_list_delete_message">「%1$s」を削除しますか？\n関連する切替タイミングも削除されます。</string>
+    <string name="wallpaper_list_delete_message_untitled">この壁紙を削除しますか？\n関連する切替タイミングも削除されます。</string>
 
     <!-- Wallpaper Action Dialog (tap a wallpaper) -->
     <string name="wallpaper_action_dialog_edit">編集</string>
@@ -37,7 +38,7 @@
     <string name="wallpaper_edit_title_add">壁紙を追加</string>
     <string name="wallpaper_edit_preview_description">壁紙プレビュー</string>
     <string name="wallpaper_edit_pick_image">タップして画像を選択</string>
-    <string name="wallpaper_edit_label_title">タイトル</string>
+    <string name="wallpaper_edit_label_title">タイトル（任意）</string>
     <string name="wallpaper_edit_placeholder_title">壁紙のタイトルを入力</string>
 
     <!-- Image Crop Screen -->

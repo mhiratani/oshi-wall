@@ -23,6 +23,7 @@
     <string name="wallpaper_list_setting_now">กำลังตั้งวอลเปเปอร์…</string>
     <string name="wallpaper_list_delete_title">ลบวอลเปเปอร์</string>
     <string name="wallpaper_list_delete_message">ต้องการลบ \"%1$s\" หรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
+    <string name="wallpaper_list_delete_message_untitled">ต้องการลบวอลเปเปอร์นี้หรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
 
     <!-- Wallpaper Action Dialog (tap a wallpaper) -->
     <string name="wallpaper_action_dialog_edit">แก้ไข</string>
@@ -37,7 +38,7 @@
     <string name="wallpaper_edit_title_add">เพิ่มวอลเปเปอร์</string>
     <string name="wallpaper_edit_preview_description">ตัวอย่างวอลเปเปอร์</string>
     <string name="wallpaper_edit_pick_image">แตะเพื่อเลือกรูปภาพ</string>
-    <string name="wallpaper_edit_label_title">ชื่อ</string>
+    <string name="wallpaper_edit_label_title">ชื่อ (ไม่บังคับ)</string>
     <string name="wallpaper_edit_placeholder_title">ป้อนชื่อสำหรับวอลเปเปอร์นี้</string>
 
     <!-- Image Crop Screen -->

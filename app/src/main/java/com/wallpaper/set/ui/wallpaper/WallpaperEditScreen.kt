@@ -188,7 +188,7 @@ fun WallpaperEditScreen(
             Button(
                 onClick = { viewModel.save() },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = uiState.title.isNotBlank() && uiState.imageUri.isNotBlank() && !uiState.isLoading
+                enabled = uiState.imageUri.isNotBlank() && !uiState.isLoading
             ) {
                 Text(
                     stringResource(

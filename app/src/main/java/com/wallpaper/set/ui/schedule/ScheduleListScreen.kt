@@ -229,7 +229,7 @@ private fun ScheduleItem(
             if (wallpaper != null) {
                 AsyncImage(
                     model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-                    contentDescription = wallpaper.title,
+                    contentDescription = wallpaper.title.ifBlank { null },
                     modifier = Modifier
                         .size(56.dp)
                         .clip(RoundedCornerShape(8.dp)),
@@ -301,20 +301,28 @@ private fun ScheduleItem(
                     }
                 }
 
-                // Wallpaper name (or shuffle indicator) + target
+                // Wallpaper name (or shuffle indicator) + target. Titles are
+                // optional; an untitled wallpaper shows the target label alone
+                // (the thumbnail already identifies the image).
                 Row {
+                    val nameText = when {
+                        wallpaperCount > 1 ->
+                            stringResource(R.string.schedule_list_shuffle, wallpaperCount)
+                        wallpaper != null -> wallpaper.title
+                        else -> stringResource(R.string.schedule_list_no_wallpaper)
+                    }
+                    if (nameText.isNotBlank()) {
+                        Text(
+                            text = nameText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                        )
+                    }
                     Text(
-                        text = when {
-                            wallpaperCount > 1 ->
-                                stringResource(R.string.schedule_list_shuffle, wallpaperCount)
-                            wallpaper != null -> wallpaper.title
-                            else -> stringResource(R.string.schedule_list_no_wallpaper)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                    Text(
-                        text = " · ${stringResource(target.labelRes)}",
+                        text = if (nameText.isNotBlank())
+                            " · ${stringResource(target.labelRes)}"
+                        else
+                            stringResource(target.labelRes),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
                     )
