@@ -135,6 +135,7 @@
     <string name="message_unknown_error">不明なエラー</string>
     <string name="message_schedule_load_failed">切替タイミングの読み込みに失敗しました</string>
     <string name="message_save_failed">保存に失敗しました</string>
+    <string name="message_screen_off_conflict_disabled">画面OFF時の切替は適用先ごとに1つのみ有効です。他の%1$d件を無効にしました</string>
     <string name="message_backup_success">バックアップを保存しました（壁紙 %1$d 件 / 切替タイミング %2$d 件）</string>
     <string name="message_backup_failed">バックアップに失敗しました: %1$s</string>
     <string name="message_restore_success">復元しました（壁紙 %1$d 件 / 切替タイミング %2$d 件）</string>

@@ -22,5 +22,13 @@ enum class WallpaperTarget(
          */
         fun fromValue(value: Int): WallpaperTarget =
             entries.firstOrNull { it.value == value } ?: BOTH
+
+        /**
+         * Whether two stored target values share at least one surface
+         * (HOME vs BOTH → true, HOME vs LOCK → false). Used to decide which
+         * screen-off schedules conflict and must not be enabled together.
+         */
+        fun overlaps(a: Int, b: Int): Boolean =
+            (fromValue(a).flag and fromValue(b).flag) != 0
     }
 }

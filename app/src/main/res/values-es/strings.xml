@@ -135,6 +135,7 @@
     <string name="message_unknown_error">Error desconocido</string>
     <string name="message_schedule_load_failed">Error al cargar la programación</string>
     <string name="message_save_failed">Error al guardar</string>
+    <string name="message_screen_off_conflict_disabled">Solo una programación «Al apagar pantalla» puede estar activa por destino. Se desactivaron otras %1$d</string>
     <string name="message_backup_success">Copia guardada (%1$d fondos / %2$d programaciones)</string>
     <string name="message_backup_failed">Error en la copia: %1$s</string>
     <string name="message_restore_success">Restaurado (%1$d fondos / %2$d programaciones)</string>
