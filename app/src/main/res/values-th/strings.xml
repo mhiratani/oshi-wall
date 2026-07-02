@@ -42,6 +42,12 @@
     <string name="wallpaper_edit_placeholder_title">ป้อนชื่อสำหรับวอลเปเปอร์นี้</string>
     <string name="wallpaper_edit_crop">ครอบตัด</string>
 
+    <!-- Quick Settings Tile / Home-screen Widget (shuffle now) -->
+    <string name="tile_shuffle_now">สุ่มตอนนี้</string>
+    <string name="widget_shuffle_description">แตะครั้งเดียวเพื่อสุ่มตั้งวอลเปเปอร์จากที่ลงทะเบียนไว้</string>
+    <string name="message_shuffle_no_wallpapers">ยังไม่มีวอลเปเปอร์ที่ลงทะเบียน</string>
+    <string name="message_shuffle_failed">ตั้งค่าวอลเปเปอร์ไม่สำเร็จ</string>
+
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">ยกเลิก</string>
     <string name="image_crop_done">เสร็จ</string>

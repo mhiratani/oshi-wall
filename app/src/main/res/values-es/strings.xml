@@ -42,6 +42,12 @@
     <string name="wallpaper_edit_placeholder_title">Introduce un título para este fondo</string>
     <string name="wallpaper_edit_crop">Recortar</string>
 
+    <!-- Quick Settings Tile / Home-screen Widget (shuffle now) -->
+    <string name="tile_shuffle_now">Barajar ahora</string>
+    <string name="widget_shuffle_description">Aplica un fondo aleatorio de tu colección con un toque</string>
+    <string name="message_shuffle_no_wallpapers">Aún no hay fondos registrados</string>
+    <string name="message_shuffle_failed">No se pudo establecer el fondo</string>
+
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">Cancelar</string>
     <string name="image_crop_done">Listo</string>

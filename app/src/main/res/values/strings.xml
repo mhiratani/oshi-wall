@@ -42,6 +42,12 @@
     <string name="wallpaper_edit_placeholder_title">壁紙のタイトルを入力</string>
     <string name="wallpaper_edit_crop">クロップ</string>
 
+    <!-- Quick Settings Tile / Home-screen Widget (shuffle now) -->
+    <string name="tile_shuffle_now">今すぐシャッフル</string>
+    <string name="widget_shuffle_description">タップするたびに登録済みの壁紙からランダムに設定します</string>
+    <string name="message_shuffle_no_wallpapers">壁紙が登録されていません</string>
+    <string name="message_shuffle_failed">壁紙の設定に失敗しました</string>
+
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">キャンセル</string>
     <string name="image_crop_done">完了</string>

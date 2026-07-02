@@ -42,6 +42,12 @@
     <string name="wallpaper_edit_placeholder_title">Enter a title for this wallpaper</string>
     <string name="wallpaper_edit_crop">Crop</string>
 
+    <!-- Quick Settings Tile / Home-screen Widget (shuffle now) -->
+    <string name="tile_shuffle_now">Shuffle now</string>
+    <string name="widget_shuffle_description">Applies a random wallpaper from your collection with one tap</string>
+    <string name="message_shuffle_no_wallpapers">No wallpapers registered yet</string>
+    <string name="message_shuffle_failed">Failed to set wallpaper</string>
+
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">Cancel</string>
     <string name="image_crop_done">Done</string>

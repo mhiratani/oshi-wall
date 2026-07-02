@@ -7,6 +7,9 @@ import com.hilamalu.oshiwall.data.repository.WallpaperRepository
 import io.sentry.SentryLevel
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * SetWallpaperApp
@@ -22,6 +25,16 @@ class SetWallpaperApp : Application() {
     val scheduleRepository by lazy {
         ScheduleRepository(database.scheduleDao(), database.scheduleWallpaperDao())
     }
+
+    /**
+     * プロセス寿命のバックグラウンド作業用スコープ。
+     *
+     * QS タイルやウィジェットのように「コンポーネント自体はすぐ破棄されるが、
+     * 開始した壁紙適用は最後まで走り切ってほしい」処理はここで launch する
+     * （TileService は通知シェードを閉じた直後に unbind → destroy されうるため、
+     * サービス自身のスコープだと適用が途中でキャンセルされる）。
+     */
+    val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
         super.onCreate()

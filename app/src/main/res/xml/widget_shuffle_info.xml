@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    1x1 action-button widget. minWidth/minHeight target pre-S launchers;
+    targetCellWidth/Height, description and previewLayout are read on API 31+
+    and safely ignored below. updatePeriodMillis=0: the layout is static, so
+    no periodic updates are needed.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="40dp"
+    android:minHeight="40dp"
+    android:targetCellWidth="1"
+    android:targetCellHeight="1"
+    android:resizeMode="none"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:initialLayout="@layout/widget_shuffle"
+    android:previewLayout="@layout/widget_shuffle"
+    android:description="@string/widget_shuffle_description" />
