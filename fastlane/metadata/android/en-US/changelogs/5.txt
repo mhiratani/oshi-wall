@@ -1,0 +1,5 @@
+Oshi Wall v0.0.5 — Fixed crop misalignment
+
+- Fixed a bug where the crop shown in the app did not match the applied wallpaper
+- Non-destructive cropping: the original image is kept, so you can re-crop anytime from the edit screen
+- Bulk-imported wallpapers are now auto-cropped to the screen aspect ratio

@@ -1,0 +1,5 @@
+Oshi Wall v0.0.5 — Corrección del recorte desalineado
+
+- Se corrigió un error por el que el recorte mostrado en la app no coincidía con el fondo de pantalla aplicado
+- Recorte no destructivo: se conserva la imagen original, así puedes volver a recortar cuando quieras desde la pantalla de edición
+- Los fondos importados en lote ahora se recortan automáticamente a la proporción de la pantalla

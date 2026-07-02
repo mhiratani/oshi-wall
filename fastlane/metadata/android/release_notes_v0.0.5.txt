@@ -1,0 +1,30 @@
+# Release Name: v0.0.5 - Closed Test
+# Track: Closed Testing
+<en-US>
+Oshi Wall v0.0.5 — Fixed crop misalignment
+
+- Fixed a bug where the crop shown in the app did not match the applied wallpaper
+- Non-destructive cropping: the original image is kept, so you can re-crop anytime from the edit screen
+- Bulk-imported wallpapers are now auto-cropped to the screen aspect ratio
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.5 — クロップの表示ズレを修正
+
+- アプリ上のプレビューと実際の壁紙でクロップ位置がずれる不具合を修正
+- 元画像を保持する非破壊クロップに対応し、編集画面から何度でもクロップし直せるように
+- 一括取り込みした壁紙も画面比率に合わせて自動でクロップ
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.5 — Corrección del recorte desalineado
+
+- Se corrigió un error por el que el recorte mostrado en la app no coincidía con el fondo de pantalla aplicado
+- Recorte no destructivo: se conserva la imagen original, así puedes volver a recortar cuando quieras desde la pantalla de edición
+- Los fondos importados en lote ahora se recortan automáticamente a la proporción de la pantalla
+</es-419>
+<th>
+Oshi Wall v0.0.5 — แก้ไขการครอปที่ไม่ตรงกัน
+
+- แก้ไขปัญหาที่การครอปในแอปไม่ตรงกับวอลเปเปอร์ที่ตั้งจริง
+- การครอปแบบไม่ทำลายต้นฉบับ: เก็บภาพต้นฉบับไว้ จึงครอปใหม่จากหน้าจอแก้ไขได้ทุกเมื่อ
+- วอลเปเปอร์ที่นำเข้าเป็นชุดจะถูกครอปให้พอดีกับอัตราส่วนหน้าจอโดยอัตโนมัติ
+</th>
