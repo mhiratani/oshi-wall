@@ -3,6 +3,7 @@
 
     <!-- Common -->
     <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
     <string name="common_delete">Delete</string>
     <string name="common_save">Save</string>
     <string name="common_update">Update</string>
@@ -82,6 +83,7 @@
     <!-- Schedule Edit Screen -->
     <string name="schedule_edit_title_edit">Edit schedule</string>
     <string name="schedule_edit_title_add">Add schedule</string>
+    <string name="schedule_edit_select_time">Select time</string>
     <string name="schedule_edit_repeat">Repeat</string>
     <string name="schedule_edit_no_days_hint">If no day is selected, the schedule runs every day at the chosen time.</string>
     <string name="schedule_edit_target_label">Apply to</string>

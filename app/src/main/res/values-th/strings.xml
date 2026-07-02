@@ -3,6 +3,7 @@
 
     <!-- Common -->
     <string name="common_cancel">ยกเลิก</string>
+    <string name="common_ok">ตกลง</string>
     <string name="common_delete">ลบ</string>
     <string name="common_save">บันทึก</string>
     <string name="common_update">อัปเดต</string>
@@ -82,6 +83,7 @@
     <!-- Schedule Edit Screen -->
     <string name="schedule_edit_title_edit">แก้ไขตั้งเวลา</string>
     <string name="schedule_edit_title_add">เพิ่มตั้งเวลา</string>
+    <string name="schedule_edit_select_time">เลือกเวลา</string>
     <string name="schedule_edit_repeat">ทำซ้ำ</string>
     <string name="schedule_edit_no_days_hint">หากไม่เลือกวันใดเลย จะทำงานทุกวันตามเวลาที่กำหนด</string>
     <string name="schedule_edit_target_label">ใช้กับ</string>

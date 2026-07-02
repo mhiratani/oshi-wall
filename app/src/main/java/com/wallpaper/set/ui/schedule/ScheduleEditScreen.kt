@@ -58,8 +58,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -232,21 +233,72 @@ fun ScheduleEditScreen(
 
                 Spacer(modifier = Modifier.height(24.dp))
             } else {
-                // Time Picker - use key(uiState.id) to re-create TimePicker when schedule data is loaded
-                key(uiState.id) {
+                // Digital time display; tapping opens the analog picker in a
+                // dialog so the whole form fits on screen without scrolling.
+                // For a new schedule the picker opens right away, since choosing
+                // the time is the first thing to do.
+                var showTimePicker by remember { mutableStateOf(!isEditing) }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        onClick = { showTimePicker = true },
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "%02d".format(uiState.hour),
+                            style = MaterialTheme.typography.displayLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                        )
+                    }
+                    Text(
+                        text = ":",
+                        style = MaterialTheme.typography.displayLarge,
+                        modifier = Modifier.padding(horizontal = 6.dp)
+                    )
+                    Surface(
+                        onClick = { showTimePicker = true },
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = "%02d".format(uiState.minute),
+                            style = MaterialTheme.typography.displayLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                if (showTimePicker) {
+                    // State is created fresh each time the dialog opens, so it
+                    // always starts from the currently saved time and Cancel
+                    // discards any in-dialog changes.
                     val timePickerState = rememberTimePickerState(
                         initialHour = uiState.hour,
                         initialMinute = uiState.minute,
                         is24Hour = true
                     )
-
-                    // Sync time picker state changes back to ViewModel
-                    LaunchedEffect(timePickerState.hour, timePickerState.minute) {
-                        viewModel.updateHour(timePickerState.hour)
-                        viewModel.updateMinute(timePickerState.minute)
-                    }
-
-                    TimePicker(state = timePickerState)
+                    AlertDialog(
+                        onDismissRequest = { showTimePicker = false },
+                        title = { Text(stringResource(R.string.schedule_edit_select_time)) },
+                        text = { TimePicker(state = timePickerState) },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                viewModel.updateHour(timePickerState.hour)
+                                viewModel.updateMinute(timePickerState.minute)
+                                showTimePicker = false
+                            }) {
+                                Text(stringResource(R.string.common_ok))
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showTimePicker = false }) {
+                                Text(stringResource(R.string.common_cancel))
+                            }
+                        }
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))

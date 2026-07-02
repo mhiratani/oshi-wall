@@ -3,6 +3,7 @@
 
     <!-- Common -->
     <string name="common_cancel">キャンセル</string>
+    <string name="common_ok">OK</string>
     <string name="common_delete">削除</string>
     <string name="common_save">保存</string>
     <string name="common_update">更新</string>
@@ -82,6 +83,7 @@
     <!-- Schedule Edit Screen -->
     <string name="schedule_edit_title_edit">切替タイミングを編集</string>
     <string name="schedule_edit_title_add">切替タイミングを追加</string>
+    <string name="schedule_edit_select_time">時刻を選択</string>
     <string name="schedule_edit_repeat">繰り返し</string>
     <string name="schedule_edit_no_days_hint">曜日を選択しない場合、毎日指定時刻に実行されます</string>
     <string name="schedule_edit_target_label">適用先</string>
