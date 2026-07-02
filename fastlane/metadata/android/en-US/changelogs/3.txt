@@ -1,0 +1,4 @@
+Oshi Wall v0.0.3 — Bug fixes and icon improvement.
+
+- Fix crash when cropping very large images (e.g. 50MP photos)
+- Refreshed app icon (removed unintended transparency)

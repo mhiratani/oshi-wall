@@ -1,0 +1,8 @@
+Oshi Wall v0.0.2 — Primera versión de prueba cerrada.
+
+- Biblioteca de fondos: registra y gestiona imágenes
+- Programación por hora/día o al apagar la pantalla
+- Destino: pantalla de inicio, bloqueo o ambas
+- Rotación aleatoria entre varios fondos
+- Recorte de imagen antes de guardar
+- Copia de seguridad y restauración (compatible con Google Drive / SAF)

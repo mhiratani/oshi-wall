@@ -1,0 +1,4 @@
+Oshi Wall v0.0.3 — Correcciones de errores y mejora de ícono.
+
+- Se corrige el bloqueo al recortar imágenes de muy alta resolución (ej. 50MP)
+- Ícono de la app actualizado (se eliminó la transparencia no deseada)

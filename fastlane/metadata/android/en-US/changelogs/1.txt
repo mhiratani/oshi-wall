@@ -1,0 +1,8 @@
+Oshi Wall v0.0.1 — First closed test build.
+
+- Wallpaper library: register and manage images
+- Schedule by time (day of week) or screen-off trigger
+- Home / Lock / Both wallpaper target
+- Multi-wallpaper random shuffle per schedule
+- Image crop before saving
+- Backup & Restore (Google Drive / SAF supported)

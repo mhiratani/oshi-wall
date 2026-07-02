@@ -1,0 +1,7 @@
+Oshi Wall v0.0.4 — Easier importing and instant shuffle.
+
+- Image picking now uses the Android Photo Picker (Google Photos cloud images supported, no storage permission needed)
+- Import multiple wallpapers at once
+- Wallpaper title is now optional; the list shows a thumbnail grid
+- "Shuffle now" from a Quick Settings tile or a home screen widget
+- Only one screen-off schedule can be active per target (others are disabled automatically)

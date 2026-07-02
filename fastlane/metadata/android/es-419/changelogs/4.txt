@@ -1,0 +1,7 @@
+Oshi Wall v0.0.4 — Importación más fácil y mezcla instantánea.
+
+- La selección de imágenes ahora usa el Photo Picker de Android (compatible con fotos en la nube de Google Fotos, sin permiso de almacenamiento)
+- Importa varios fondos a la vez
+- El título del fondo ahora es opcional; la lista muestra una cuadrícula de miniaturas
+- "Mezclar ahora" desde un mosaico de ajustes rápidos o un widget de pantalla de inicio
+- Solo una programación «Al apagar pantalla» puede estar activa por destino (las demás se desactivan automáticamente)
