@@ -1,0 +1,6 @@
+Oshi Wall v0.0.6 — Miniaturas con recorte inteligente
+
+- Las miniaturas ahora detectan rostros y personajes automáticamente para mantenerlos en el encuadre
+- Composición alejada: coloca la imagen más pequeña que la pantalla y elige el relleno del fondo (color a juego automático, sólido o degradado)
+- El selector de hora ahora es un diálogo, así puedes editar los horarios sin desplazarte
+- Se agregó la información del software (versión, licencias de código abierto e historial de versiones)

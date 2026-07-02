@@ -1,0 +1,34 @@
+# Release Name: v0.0.6 - Closed Test
+# Track: Closed Testing
+<en-US>
+Oshi Wall v0.0.6 — Smart-cropped thumbnails
+
+- Thumbnails now auto-detect faces and characters to keep them in frame
+- Pulled-back compositions: place the image smaller than the screen and choose the background fill (auto-matched color, solid, or gradient)
+- The time picker is now a dialog, so schedules can be edited without scrolling
+- Added software info (version, open source licenses, and release history)
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.6 — サムネイルのスマートクロップに対応
+
+- サムネイルが顔やキャラクターを自動検出し、見せたい部分を中心に切り抜くように
+- 引き構図に対応: 画像を画面より小さく配置し、余白の背景（自動なじみ色・単色・グラデーション）を選べるように
+- 時刻ピッカーをダイアログ化し、切替タイミングの編集がスクロールなしで完結
+- アプリ情報を追加（バージョン・オープンソースライセンス・更新履歴）
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.6 — Miniaturas con recorte inteligente
+
+- Las miniaturas ahora detectan rostros y personajes automáticamente para mantenerlos en el encuadre
+- Composición alejada: coloca la imagen más pequeña que la pantalla y elige el relleno del fondo (color a juego automático, sólido o degradado)
+- El selector de hora ahora es un diálogo, así puedes editar los horarios sin desplazarte
+- Se agregó la información del software (versión, licencias de código abierto e historial de versiones)
+</es-419>
+<th>
+Oshi Wall v0.0.6 — ภาพขนาดย่อครอปอัจฉริยะ
+
+- ภาพขนาดย่อจะตรวจจับใบหน้าและตัวละครโดยอัตโนมัติเพื่อให้อยู่ในกรอบเสมอ
+- รองรับการจัดองค์ประกอบแบบถอยไกล: วางภาพให้เล็กกว่าหน้าจอและเลือกพื้นหลังของขอบได้ (สีกลมกลืนอัตโนมัติ สีพื้น หรือไล่เฉดสี)
+- ตัวเลือกเวลาเป็นไดอะล็อกแล้ว แก้ไขกำหนดเวลาได้โดยไม่ต้องเลื่อนหน้าจอ
+- เพิ่มข้อมูลซอฟต์แวร์ (เวอร์ชัน สัญญาอนุญาตโอเพนซอร์ส และประวัติการอัปเดต)
+</th>

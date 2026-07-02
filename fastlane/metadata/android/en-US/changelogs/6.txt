@@ -1,0 +1,6 @@
+Oshi Wall v0.0.6 — Smart-cropped thumbnails
+
+- Thumbnails now auto-detect faces and characters to keep them in frame
+- Pulled-back compositions: place the image smaller than the screen and choose the background fill (auto-matched color, solid, or gradient)
+- The time picker is now a dialog, so schedules can be edited without scrolling
+- Added software info (version, open source licenses, and release history)
