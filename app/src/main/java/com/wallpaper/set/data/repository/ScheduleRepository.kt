@@ -4,6 +4,8 @@ import com.hilamalu.oshiwall.data.db.ScheduleDao
 import com.hilamalu.oshiwall.data.db.ScheduleWallpaperDao
 import com.hilamalu.oshiwall.data.model.Schedule
 import com.hilamalu.oshiwall.data.model.ScheduleWallpaper
+import com.hilamalu.oshiwall.data.model.TriggerType
+import com.hilamalu.oshiwall.data.model.WallpaperTarget
 import kotlinx.coroutines.flow.Flow
 
 class ScheduleRepository(
@@ -30,6 +32,20 @@ class ScheduleRepository(
     suspend fun deleteById(id: Long) = scheduleDao.deleteById(id)
 
     suspend fun setEnabled(id: Long, enabled: Boolean) = scheduleDao.setEnabled(id, enabled)
+
+    /**
+     * Enforce that at most one screen-off schedule is enabled per wallpaper
+     * surface: disable every enabled screen-off schedule (except [excludeId])
+     * whose target overlaps [wallpaperTarget]. Screen-off schedules have no
+     * alarms, so a DB flag flip is all that is needed. Returns how many were
+     * disabled so callers can notify the user.
+     */
+    suspend fun disableConflictingScreenOffSchedules(excludeId: Long, wallpaperTarget: Int): Int {
+        val conflicts = scheduleDao.getEnabledByTriggerType(TriggerType.SCREEN_OFF.value)
+            .filter { it.id != excludeId && WallpaperTarget.overlaps(it.wallpaperTarget, wallpaperTarget) }
+        conflicts.forEach { scheduleDao.setEnabled(it.id, false) }
+        return conflicts.size
+    }
 
     // --- Schedule ↔ Wallpaper assignments (many-to-many) ---
 

@@ -4,6 +4,7 @@ import android.app.AlarmManager
 import android.app.Application
 import android.content.Context
 import android.os.Build
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.hilamalu.oshiwall.R
@@ -164,15 +165,17 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                     isEnabled = true
                 )
 
+                val savedId: Long
                 if (state.id == 0L) {
-                    val newId = scheduleRepository.insert(schedule)
-                    scheduleRepository.setWallpapersForSchedule(newId, state.selectedWallpaperIds)
+                    savedId = scheduleRepository.insert(schedule)
+                    scheduleRepository.setWallpapersForSchedule(savedId, state.selectedWallpaperIds)
                     // No-op for screen-off schedules (guarded inside scheduleAlarm).
                     WallpaperScheduler.scheduleAlarm(
                         getApplication(),
-                        schedule.copy(id = newId)
+                        schedule.copy(id = savedId)
                     )
                 } else {
+                    savedId = state.id
                     // Cancel old alarm before update (the old type may differ).
                     val oldSchedule = scheduleRepository.getById(state.id)
                     if (oldSchedule != null) {
@@ -184,6 +187,27 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
                     )
                     scheduleRepository.setWallpapersForSchedule(state.id, state.selectedWallpaperIds)
                     WallpaperScheduler.scheduleAlarm(getApplication(), schedule)
+                }
+
+                // Only one screen-off schedule may be active per surface: saving
+                // one (always enabled) disables any overlapping ones. Toast, not
+                // snackbar, because isSaved immediately navigates away.
+                if (state.triggerType == TriggerType.SCREEN_OFF.value) {
+                    val disabled = scheduleRepository.disableConflictingScreenOffSchedules(
+                        excludeId = savedId,
+                        wallpaperTarget = state.wallpaperTarget
+                    )
+                    if (disabled > 0) {
+                        val message = UiMessage(
+                            R.string.message_screen_off_conflict_disabled,
+                            listOf(disabled)
+                        )
+                        Toast.makeText(
+                            getApplication(),
+                            message.asString(getApplication()),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
 
                 // Reconcile the screen-off foreground service (starts it when a

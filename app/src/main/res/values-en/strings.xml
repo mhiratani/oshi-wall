@@ -135,6 +135,7 @@
     <string name="message_unknown_error">Unknown error</string>
     <string name="message_schedule_load_failed">Failed to load schedule</string>
     <string name="message_save_failed">Failed to save</string>
+    <string name="message_screen_off_conflict_disabled">Only one screen-off schedule can be active per target. Disabled %1$d other(s)</string>
     <string name="message_backup_success">Backup saved (%1$d wallpapers / %2$d schedules)</string>
     <string name="message_backup_failed">Backup failed: %1$s</string>
     <string name="message_restore_success">Restored (%1$d wallpapers / %2$d schedules)</string>

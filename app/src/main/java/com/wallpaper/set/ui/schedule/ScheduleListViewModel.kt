@@ -1,13 +1,17 @@
 package com.hilamalu.oshiwall.ui.schedule
 
 import android.app.Application
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.SetWallpaperApp
 import com.hilamalu.oshiwall.data.model.Schedule
+import com.hilamalu.oshiwall.data.model.TriggerType
 import com.hilamalu.oshiwall.data.model.Wallpaper
 import com.hilamalu.oshiwall.service.ScreenWallpaperServiceController
 import com.hilamalu.oshiwall.service.WallpaperScheduler
+import com.hilamalu.oshiwall.ui.common.UiMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -60,6 +64,28 @@ class ScheduleListViewModel(application: Application) : AndroidViewModel(applica
             } else {
                 WallpaperScheduler.cancelAlarm(getApplication(), updatedSchedule)
             }
+
+            // Only one screen-off schedule may be active per surface: enabling
+            // one turns off any overlapping ones (their switch flips visibly in
+            // the list; the toast explains why).
+            if (newEnabled && schedule.triggerType == TriggerType.SCREEN_OFF.value) {
+                val disabled = scheduleRepository.disableConflictingScreenOffSchedules(
+                    excludeId = schedule.id,
+                    wallpaperTarget = schedule.wallpaperTarget
+                )
+                if (disabled > 0) {
+                    val message = UiMessage(
+                        R.string.message_screen_off_conflict_disabled,
+                        listOf(disabled)
+                    )
+                    Toast.makeText(
+                        getApplication(),
+                        message.asString(getApplication()),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
             // Start/stop the screen-off service if a screen-off schedule was toggled.
             ScreenWallpaperServiceController.sync(getApplication())
         }
