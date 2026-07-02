@@ -2,6 +2,7 @@ package com.hilamalu.oshiwall.ui.wallpaper
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -67,15 +68,13 @@ fun WallpaperEditScreen(
         }
     }
 
+    // Photo Picker: Google フォト等のクラウドメディアも選択可能。
+    // クロップ後に内部ストレージへコピーするため一時的な読み取り権限で足りる
+    // (Photo Picker の URI は takePersistableUriPermission 不可)。
     val imagePickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
+        contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         uri?.let {
-            // Take persistable URI permission
-            context.contentResolver.takePersistableUriPermission(
-                it,
-                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
             // Instead of directly setting the URI, open the crop screen
             pendingCropUri = it.toString()
         }
@@ -137,7 +136,9 @@ fun WallpaperEditScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
-                    .clickable { imagePickerLauncher.launch(arrayOf("image/*")) }
+                    .clickable { imagePickerLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    ) }
             ) {
                 if (uiState.imageUri.isNotBlank()) {
                     AsyncImage(
