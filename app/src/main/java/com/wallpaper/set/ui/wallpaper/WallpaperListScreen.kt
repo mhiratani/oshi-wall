@@ -1,5 +1,8 @@
 package com.hilamalu.oshiwall.ui.wallpaper
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -80,7 +83,6 @@ import com.hilamalu.oshiwall.ui.theme.KiwiMaru
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WallpaperListScreen(
-    onAddWallpaper: () -> Unit,
     onEditWallpaper: (Long) -> Unit,
     viewModel: WallpaperListViewModel = viewModel()
 ) {
@@ -93,6 +95,35 @@ fun WallpaperListScreen(
     var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+
+    // Photo Picker（複数選択可）。
+    // - 1枚だけ選択: 従来どおりクロップ画面を経由して登録する。
+    // - 複数選択: 無題の壁紙として一括登録し、クロップやタイトルは
+    //   後から編集画面で個別に行う。
+    var pendingCropUri by remember { mutableStateOf<String?>(null) }
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia()
+    ) { uris ->
+        if (uris.size == 1) {
+            pendingCropUri = uris.first().toString()
+        } else {
+            viewModel.importWallpapers(uris)
+        }
+    }
+
+    // Show crop screen as a full-screen overlay for the single-pick flow
+    val cropUri = pendingCropUri
+    if (cropUri != null) {
+        ImageCropScreen(
+            imageUri = cropUri,
+            onCropComplete = { croppedUri ->
+                viewModel.addCroppedWallpaper(croppedUri)
+                pendingCropUri = null
+            },
+            onCancel = { pendingCropUri = null }
+        )
+        return
+    }
 
     // Show snackbar when there's a user message. The message is a UiMessage
     // (string-res based) so resolution happens in the user's current locale.
@@ -152,7 +183,11 @@ fun WallpaperListScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddWallpaper) {
+            FloatingActionButton(onClick = {
+                importLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            }) {
                 Icon(
                     Icons.Default.Add,
                     contentDescription = stringResource(R.string.wallpaper_list_add_wallpaper)

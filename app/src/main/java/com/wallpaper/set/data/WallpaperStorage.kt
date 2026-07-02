@@ -41,6 +41,34 @@ object WallpaperStorage {
     fun resolveUri(context: Context, stored: String): Uri =
         Uri.fromFile(resolveFile(context, stored))
 
+    /**
+     * Copy the image at [source] into the wallpaper directory and return the
+     * stored reference (relative file name), or null when the copy fails.
+     *
+     * Used by the bulk import from the Photo Picker: picker uris are readable
+     * only while the temporary grant lasts, so the bytes are copied immediately.
+     * The bytes are copied as-is (no re-encode); decoding paths downsample on
+     * read, so original size is not a problem.
+     */
+    fun importImage(context: Context, source: Uri): String? {
+        return try {
+            val dir = dir(context).apply { mkdirs() }
+            // newFileName() is millisecond-based, so guard against collisions
+            // when importing several images in a tight loop.
+            var file = File(dir, newFileName())
+            var attempt = 1
+            while (file.exists()) {
+                file = File(dir, "wallpaper_${System.currentTimeMillis()}_${attempt++}.jpg")
+            }
+            context.contentResolver.openInputStream(source)?.use { input ->
+                file.outputStream().use { output -> input.copyTo(output) }
+            } ?: return null
+            file.name
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** Delete the backing file for a stored reference, ignoring errors. */
     fun deleteIfExists(context: Context, stored: String) {
         try {

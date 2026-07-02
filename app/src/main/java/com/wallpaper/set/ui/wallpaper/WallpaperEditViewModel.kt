@@ -25,11 +25,17 @@ class WallpaperEditViewModel(application: Application) : AndroidViewModel(applic
     private val _uiState = MutableStateFlow(WallpaperEditUiState())
     val uiState: StateFlow<WallpaperEditUiState> = _uiState.asStateFlow()
 
+    // The image uri currently persisted in the DB for this wallpaper. Its file
+    // must never be deleted before save(): the user may still back out of the
+    // edit (e.g. after re-cropping), and the DB row would point at a dead file.
+    private var persistedImageUri: String = ""
+
     fun loadWallpaper(id: Long) {
         if (id <= 0) return
         viewModelScope.launch {
             val wallpaper = repository.getById(id)
             if (wallpaper != null) {
+                persistedImageUri = wallpaper.imageUri
                 _uiState.value = WallpaperEditUiState(
                     id = wallpaper.id,
                     title = wallpaper.title,
@@ -45,8 +51,10 @@ class WallpaperEditViewModel(application: Application) : AndroidViewModel(applic
 
     fun updateImageUri(uri: String) {
         val oldUri = _uiState.value.imageUri
-        // Delete old cropped file if it's an internal file and the value is changing
-        if (oldUri.isNotBlank() && oldUri != uri) {
+        // Delete the previous (unsaved) cropped file when it's replaced.
+        // The persisted file is left alone; save() deletes it once the new
+        // image is actually committed to the DB.
+        if (oldUri.isNotBlank() && oldUri != uri && oldUri != persistedImageUri) {
             WallpaperStorage.deleteIfExists(getApplication(), oldUri)
         }
         _uiState.value = _uiState.value.copy(imageUri = uri)

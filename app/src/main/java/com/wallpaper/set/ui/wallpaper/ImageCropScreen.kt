@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -14,14 +15,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.RotateRight
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +55,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.data.WallpaperStorage
 import java.io.File
@@ -55,8 +64,35 @@ import java.io.FileOutputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+/**
+ * フルスクリーンの Dialog として表示するクロップ画面。
+ * 呼び出し元の画面に重ねる形だと NavGraph 側のボトムナビ
+ * （壁紙/切替タイミング）が残って操作できてしまうため、モーダルにして
+ * 背後への操作を遮断する。戻るボタン/外側タップはキャンセル扱い。
+ */
 @Composable
 fun ImageCropScreen(
+    imageUri: String,
+    onCropComplete: (String) -> Unit,
+    onCancel: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onCancel,
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
+    ) {
+        ImageCropContent(
+            imageUri = imageUri,
+            onCropComplete = onCropComplete,
+            onCancel = onCancel
+        )
+    }
+}
+
+@Composable
+private fun ImageCropContent(
     imageUri: String,
     onCropComplete: (String) -> Unit,
     onCancel: () -> Unit
@@ -288,28 +324,52 @@ fun ImageCropScreen(
             }
         }
 
-        // Top bar: Cancel / Confirm buttons
+        // Bottom bar: cancel / rotate / confirm. ちょうどボトムナビがあった
+        // 位置に確定・キャンセルを置き、誤タップでの画面遷移を防ぐ。
+        // 完了は塗りつぶし・キャンセルは白枠の大きめボタンで主張を持たせる。
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp)
-                .align(Alignment.TopCenter),
-            horizontalArrangement = Arrangement.SpaceBetween
+                .align(Alignment.BottomCenter)
+                .background(Color.Black.copy(alpha = 0.6f))
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(
+            OutlinedButton(
                 onClick = onCancel,
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = Color.Black.copy(alpha = 0.5f),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(52.dp),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.7f)),
+                colors = ButtonDefaults.outlinedButtonColors(
                     contentColor = Color.White
                 )
             ) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = stringResource(R.string.image_crop_cancel)
+                Text(
+                    text = stringResource(R.string.image_crop_cancel),
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
 
             IconButton(
+                onClick = {
+                    rotationDegrees = (rotationDegrees + 90) % 360
+                },
+                modifier = Modifier.size(52.dp),
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(
+                    Icons.Default.RotateRight,
+                    contentDescription = stringResource(R.string.image_crop_rotate),
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
+            Button(
                 onClick = {
                     val croppedUri = cropAndSave(context, displayBitmap, scale, offset, cropRect)
                     if (croppedUri != null) {
@@ -318,39 +378,13 @@ fun ImageCropScreen(
                         onCancel()
                     }
                 },
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = Color.Black.copy(alpha = 0.5f),
-                    contentColor = Color.White
-                )
+                modifier = Modifier
+                    .weight(1f)
+                    .height(52.dp)
             ) {
-                Icon(
-                    Icons.Default.Check,
-                    contentDescription = stringResource(R.string.image_crop_done)
-                )
-            }
-        }
-
-        // Bottom bar: Rotate button
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .align(Alignment.BottomCenter)
-                .background(Color.Black.copy(alpha = 0.5f))
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.Center
-        ) {
-            IconButton(
-                onClick = {
-                    rotationDegrees = (rotationDegrees + 90) % 360
-                },
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = Color.Black.copy(alpha = 0.5f),
-                    contentColor = Color.White
-                )
-            ) {
-                Icon(
-                    Icons.Default.RotateRight,
-                    contentDescription = stringResource(R.string.image_crop_rotate)
+                Text(
+                    text = stringResource(R.string.image_crop_done),
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
         }

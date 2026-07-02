@@ -40,6 +40,7 @@
     <string name="wallpaper_edit_pick_image">タップして画像を選択</string>
     <string name="wallpaper_edit_label_title">タイトル（任意）</string>
     <string name="wallpaper_edit_placeholder_title">壁紙のタイトルを入力</string>
+    <string name="wallpaper_edit_crop">クロップ</string>
 
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">キャンセル</string>
@@ -119,6 +120,9 @@
 
     <!-- Snackbar / User-facing messages -->
     <string name="message_delete_failed">削除に失敗しました</string>
+    <string name="message_import_success">%1$d枚の壁紙を追加しました</string>
+    <string name="message_import_success_single">壁紙を追加しました</string>
+    <string name="message_import_failed">画像の取り込みに失敗しました</string>
     <string name="message_wallpaper_set_success">壁紙を設定しました</string>
     <string name="message_image_load_failed">画像の読み込みに失敗しました</string>
     <string name="message_wallpaper_set_failed">壁紙の設定に失敗しました: %1$s</string>

@@ -2,6 +2,7 @@ package com.hilamalu.oshiwall.ui.wallpaper
 
 import android.app.Application
 import android.content.Context
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.hilamalu.oshiwall.R
@@ -15,8 +16,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class WallpaperListViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = (application as SetWallpaperApp).wallpaperRepository
@@ -67,6 +70,41 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
     /** Surface a one-shot message via the same Snackbar used for set/delete. */
     fun showMessage(message: UiMessage) {
         _userMessage.value = message
+    }
+
+    /**
+     * Photo Picker で選択された画像を無題の壁紙として一括登録する。
+     * Picker の uri は一時的な読み取り権限しかないため、即座に内部ストレージへ
+     * コピーする。クロップやタイトルは後から編集画面で個別に行える。
+     */
+    fun importWallpapers(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        viewModelScope.launch {
+            val context = getApplication<SetWallpaperApp>()
+            val imported = withContext(Dispatchers.IO) {
+                uris.mapNotNull { uri -> WallpaperStorage.importImage(context, uri) }
+            }
+            imported.forEach { stored ->
+                repository.insert(Wallpaper(title = "", imageUri = stored))
+            }
+            _userMessage.value = when {
+                imported.isEmpty() -> UiMessage(R.string.message_import_failed)
+                imported.size == 1 -> UiMessage(R.string.message_import_success_single)
+                else -> UiMessage(R.string.message_import_success, listOf(imported.size))
+            }
+        }
+    }
+
+    /**
+     * クロップ済みの1枚を無題の壁紙として登録する。
+     * Photo Picker で1枚だけ選択されたときは（従来どおり）クロップ画面を
+     * 経由するため、こちらの経路で保存される。
+     */
+    fun addCroppedWallpaper(imageUri: String) {
+        viewModelScope.launch {
+            repository.insert(Wallpaper(title = "", imageUri = imageUri))
+            _userMessage.value = UiMessage(R.string.message_import_success_single)
+        }
     }
 
     fun deleteWallpaper(wallpaper: Wallpaper) {

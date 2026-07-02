@@ -40,6 +40,7 @@
     <string name="wallpaper_edit_pick_image">Toca para elegir una imagen</string>
     <string name="wallpaper_edit_label_title">Título (opcional)</string>
     <string name="wallpaper_edit_placeholder_title">Introduce un título para este fondo</string>
+    <string name="wallpaper_edit_crop">Recortar</string>
 
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">Cancelar</string>
@@ -119,6 +120,9 @@
 
     <!-- Snackbar / User-facing messages -->
     <string name="message_delete_failed">Error al eliminar</string>
+    <string name="message_import_success">Se añadieron %1$d fondos</string>
+    <string name="message_import_success_single">Fondo añadido</string>
+    <string name="message_import_failed">No se pudieron importar las imágenes</string>
     <string name="message_wallpaper_set_success">Fondo aplicado</string>
     <string name="message_image_load_failed">Error al cargar la imagen</string>
     <string name="message_wallpaper_set_failed">Error al aplicar el fondo: %1$s</string>

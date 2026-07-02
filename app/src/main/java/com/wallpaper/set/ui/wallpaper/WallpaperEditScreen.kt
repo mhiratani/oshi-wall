@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AddPhotoAlternate
+import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -141,14 +143,32 @@ fun WallpaperEditScreen(
                     ) }
             ) {
                 if (uiState.imageUri.isNotBlank()) {
-                    AsyncImage(
-                        model = WallpaperStorage.resolveUri(context, uiState.imageUri),
-                        contentDescription = stringResource(R.string.wallpaper_edit_preview_description),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(MaterialTheme.shapes.medium),
-                        contentScale = ContentScale.Crop
-                    )
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AsyncImage(
+                            model = WallpaperStorage.resolveUri(context, uiState.imageUri),
+                            contentDescription = stringResource(R.string.wallpaper_edit_preview_description),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(MaterialTheme.shapes.medium),
+                            contentScale = ContentScale.Crop
+                        )
+                        // 現在の画像をクロップし直すボタン。一括取り込みした画像は
+                        // クロップを経ずに登録されるため、ここが唯一のクロップ導線。
+                        FilledTonalIconButton(
+                            onClick = {
+                                pendingCropUri = WallpaperStorage
+                                    .resolveUri(context, uiState.imageUri).toString()
+                            },
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(12.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Crop,
+                                contentDescription = stringResource(R.string.wallpaper_edit_crop)
+                            )
+                        }
+                    }
                 } else {
                     Box(
                         modifier = Modifier.fillMaxSize(),

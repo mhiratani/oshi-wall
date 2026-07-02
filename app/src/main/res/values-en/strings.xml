@@ -40,6 +40,7 @@
     <string name="wallpaper_edit_pick_image">Tap to choose an image</string>
     <string name="wallpaper_edit_label_title">Title (optional)</string>
     <string name="wallpaper_edit_placeholder_title">Enter a title for this wallpaper</string>
+    <string name="wallpaper_edit_crop">Crop</string>
 
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">Cancel</string>
@@ -119,6 +120,9 @@
 
     <!-- Snackbar / User-facing messages -->
     <string name="message_delete_failed">Failed to delete</string>
+    <string name="message_import_success">Added %1$d wallpapers</string>
+    <string name="message_import_success_single">Wallpaper added</string>
+    <string name="message_import_failed">Failed to import images</string>
     <string name="message_wallpaper_set_success">Wallpaper applied</string>
     <string name="message_image_load_failed">Failed to load image</string>
     <string name="message_wallpaper_set_failed">Failed to set wallpaper: %1$s</string>
