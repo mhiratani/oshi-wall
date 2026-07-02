@@ -52,6 +52,16 @@
     <string name="image_crop_cancel">Cancel</string>
     <string name="image_crop_done">Done</string>
     <string name="image_crop_rotate">Rotate 90°</string>
+    <string name="image_crop_reset">Reset position</string>
+    <string name="image_crop_bg_title">Margin background</string>
+    <string name="image_crop_bg_message">The image doesn\'t fill the screen. Choose how to fill the margins.</string>
+    <string name="image_crop_bg_auto">Auto (color matched to image)</string>
+    <string name="image_crop_bg_solid">Pick a color</string>
+    <string name="image_crop_bg_gradient">Gradient</string>
+    <string name="image_crop_bg_apply">Apply</string>
+    <string name="image_crop_bg_hue">Hue</string>
+    <string name="image_crop_bg_saturation">Saturation</string>
+    <string name="image_crop_bg_brightness">Brightness</string>
 
     <!-- Schedule List Screen -->
     <string name="schedule_list_title">Switch timing</string>

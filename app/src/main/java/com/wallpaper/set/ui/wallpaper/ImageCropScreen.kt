@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,6 +65,7 @@ import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -193,10 +195,17 @@ private fun ImageCropContent(
     }
 
     var scale by remember { mutableFloatStateOf(1f) }
+    // ズーム下限 = fit（画像全体がクロップ枠に収まる倍率）。これ未満には引けない。
     var minScale by remember { mutableFloatStateOf(1f) }
+    // 画像がクロップ枠を覆う倍率（cover）。ズーム上限の基準と余白判定に使う。
+    var coverScale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var initialized by remember { mutableStateOf(false) }
+
+    // 「引き」構図（余白あり）で完了が押されたとき、余白の塗り方を選ぶダイアログ。
+    var showBgDialog by remember { mutableStateOf(false) }
+    val initialFill = remember(initialCropData) { BackgroundFill.fromCropData(initialCropData) }
 
     // Calculate crop rect based on device aspect ratio
     val cropRect = remember(containerSize, screenAspectRatio) {
@@ -250,10 +259,11 @@ private fun ImageCropContent(
                     cropRect.left - srcLeft * restoredScale,
                     cropRect.top - srcTop * restoredScale
                 )
-                // minScale は画像が矩形を覆える最小倍率。復元倍率がそれ未満に
-                // ならないよう、cover 倍率を下限とする。
-                minScale = computeMinScale(bmpW, bmpH, cropW, cropH)
-                scale = restoredScale.coerceAtLeast(minScale)
+                // ズーム下限は fit（全体表示）。前回「引き」構図で保存していた
+                // 場合（nWidth > 1 など）もそのまま復元できる。
+                coverScale = computeCoverScale(bmpW, bmpH, cropW, cropH)
+                minScale = computeFitScale(bmpW, bmpH, cropW, cropH)
+                scale = restoredScale.coerceIn(minScale, coverScale * MAX_ZOOM_FACTOR)
 
                 offset = restoredOffset
                 initialized = true
@@ -262,15 +272,17 @@ private fun ImageCropContent(
             }
         }
 
-        // Compute scale: for portrait images match height; for landscape cover crop rect
-        val newScale = computeMinScale(bmpW, bmpH, cropW, cropH)
+        // 初期表示は従来どおり cover（枠を覆う構図）。ピンチインで fit まで
+        // 「引き」構図を作れる。
+        val newScale = computeCoverScale(bmpW, bmpH, cropW, cropH)
 
         val newOffset = Offset(
             cropRect.center.x - bmpW * newScale / 2f,
             cropRect.center.y - bmpH * newScale / 2f
         )
 
-        minScale = newScale
+        coverScale = newScale
+        minScale = computeFitScale(bmpW, bmpH, cropW, cropH)
         scale = newScale
         offset = newOffset
         initialized = true
@@ -287,11 +299,11 @@ private fun ImageCropContent(
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged { containerSize = it }
-                .pointerInput(minScale, displayBitmap) {
+                .pointerInput(minScale, coverScale, displayBitmap) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         val newScale = (scale * zoom).coerceIn(
                             minScale,
-                            minScale * 5f
+                            coverScale * MAX_ZOOM_FACTOR
                         )
 
                         val imgW = displayBitmap.width * newScale
@@ -434,17 +446,58 @@ private fun ImageCropContent(
                 )
             }
 
+            IconButton(
+                onClick = {
+                    // 位置・ズームを初期状態（センター・cover）へ戻す。回転は
+                    // 回転ボタンで独立に操作できるため維持する。
+                    if (cropRect != Rect.Zero) {
+                        val bmpW = displayBitmap.width.toFloat()
+                        val bmpH = displayBitmap.height.toFloat()
+                        val newScale =
+                            computeCoverScale(bmpW, bmpH, cropRect.width, cropRect.height)
+                        coverScale = newScale
+                        minScale = computeFitScale(bmpW, bmpH, cropRect.width, cropRect.height)
+                        scale = newScale
+                        offset = Offset(
+                            cropRect.center.x - bmpW * newScale / 2f,
+                            cropRect.center.y - bmpH * newScale / 2f
+                        )
+                    }
+                },
+                modifier = Modifier.size(52.dp),
+                colors = IconButtonDefaults.iconButtonColors(
+                    contentColor = Color.White
+                )
+            ) {
+                Icon(
+                    Icons.Default.FitScreen,
+                    contentDescription = stringResource(R.string.image_crop_reset),
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+
                 Button(
                 onClick = {
-                    // ソースは常に内部保存済みの元画像。originalUri をそのまま結果に
-                    // 引き継ぐ（元画像は非破壊で温存）。
-                    val result = cropAndSave(
-                        context, displayBitmap, scale, offset, cropRect, rotationDegrees, originalUri
-                    )
-                    if (result != null) {
-                        onCropComplete(result)
+                    // 画像がクロップ枠を覆っていない（=「引き」で余白がある）場合は
+                    // 先に余白の塗り方を選ばせる。覆っていれば従来どおり即保存。
+                    val imgW = displayBitmap.width * scale
+                    val imgH = displayBitmap.height * scale
+                    val hasMargins = imgW < cropRect.width - MARGIN_EPSILON ||
+                        imgH < cropRect.height - MARGIN_EPSILON
+                    if (hasMargins) {
+                        showBgDialog = true
                     } else {
-                        onCancel()
+                        // ソースは常に内部保存済みの元画像。originalUri をそのまま結果に
+                        // 引き継ぐ（元画像は非破壊で温存）。
+                        val result = cropAndSave(
+                            context, displayBitmap, scale, offset, cropRect,
+                            rotationDegrees, originalUri, fill = null
+                        )
+                        if (result != null) {
+                            onCropComplete(result)
+                        } else {
+                            onCancel()
+                        }
                     }
                 },
 
@@ -459,21 +512,49 @@ private fun ImageCropContent(
             }
         }
     }
-}
 
-/**
- * 画像がクロップ矩形を覆う最小倍率（cover）を求める。縦長画像は高さ基準、
- * それでも幅が足りなければ幅基準、横長は幅・高さの大きい方に合わせる。
- */
-private fun computeMinScale(bmpW: Float, bmpH: Float, cropW: Float, cropH: Float): Float {
-    return if (bmpH >= bmpW) {
-        val scaleByHeight = cropH / bmpH
-        val scaledW = bmpW * scaleByHeight
-        if (scaledW >= cropW) scaleByHeight else cropW / bmpW
-    } else {
-        max(cropW / bmpW, cropH / bmpH)
+    // 余白の塗り方選択ダイアログ。確定でそのまま保存まで行う。
+    if (showBgDialog && cropRect != Rect.Zero) {
+        val imgW = displayBitmap.width * scale
+        val imgH = displayBitmap.height * scale
+        BackgroundFillDialog(
+            bitmap = displayBitmap,
+            imageOffsetInCrop = Offset(offset.x - cropRect.left, offset.y - cropRect.top),
+            imageSize = Size(imgW, imgH),
+            cropWidth = cropRect.width,
+            cropHeight = cropRect.height,
+            verticalMargins = imgH < cropRect.height - MARGIN_EPSILON,
+            initialFill = initialFill,
+            onConfirm = { fill ->
+                showBgDialog = false
+                val result = cropAndSave(
+                    context, displayBitmap, scale, offset, cropRect,
+                    rotationDegrees, originalUri, fill
+                )
+                if (result != null) {
+                    onCropComplete(result)
+                } else {
+                    onCancel()
+                }
+            },
+            onCancel = { showBgDialog = false }
+        )
     }
 }
+
+/** cover 倍率に対する最大ズーム倍率。 */
+private const val MAX_ZOOM_FACTOR = 5f
+
+/** 余白判定の許容誤差（view px）。浮動小数の丸めによる誤検知を防ぐ。 */
+private const val MARGIN_EPSILON = 0.5f
+
+/** 画像がクロップ矩形を完全に覆う最小倍率（cover）。初期表示とズーム上限の基準。 */
+private fun computeCoverScale(bmpW: Float, bmpH: Float, cropW: Float, cropH: Float): Float =
+    max(cropW / bmpW, cropH / bmpH)
+
+/** 画像全体がクロップ矩形に収まる倍率（fit）。ズーム下限 = 「引き」の限界。 */
+private fun computeFitScale(bmpW: Float, bmpH: Float, cropW: Float, cropH: Float): Float =
+    min(cropW / bmpW, cropH / bmpH)
 
 /**
  * Hardware-accelerated canvases reject bitmaps larger than ~100MB, so cap the
@@ -519,6 +600,10 @@ private fun decodeSampledBitmap(context: Context, uri: Uri): Bitmap? {
  * Crop the visible area within the crop rect, save to internal storage, and
  * return the resulting file name together with the normalized [CropData] so the
  * crop position can be restored later for non-destructive re-cropping.
+ *
+ * 「引き」構図ではクロップ枠が画像の外にはみ出す。その場合は [fill] の指定で
+ * 余白を塗った上に画像を合成する（プレビューと同じ [BackgroundFillRenderer]）。
+ * [fill] が null のときは従来どおり画像がクロップ枠を覆っている前提。
  */
 private fun cropAndSave(
     context: Context,
@@ -527,17 +612,42 @@ private fun cropAndSave(
     offset: Offset,
     cropRect: Rect,
     rotationDegrees: Int,
-    originalUri: String
+    originalUri: String,
+    fill: BackgroundFill?
 ): CropResult? {
 
     return try {
-        // Map crop rect back to original bitmap coordinates
-        val srcLeft = ((cropRect.left - offset.x) / scale).roundToInt().coerceIn(0, bitmap.width - 1)
-        val srcTop = ((cropRect.top - offset.y) / scale).roundToInt().coerceIn(0, bitmap.height - 1)
-        val srcWidth = (cropRect.width / scale).roundToInt().coerceIn(1, bitmap.width - srcLeft)
-        val srcHeight = (cropRect.height / scale).roundToInt().coerceIn(1, bitmap.height - srcTop)
+        // Map crop rect back to original bitmap coordinates. 引き構図では負値や
+        // 画像サイズ超になり得るため、クランプせずそのまま保持する。
+        val srcLeft = (cropRect.left - offset.x) / scale
+        val srcTop = (cropRect.top - offset.y) / scale
+        val srcWidth = cropRect.width / scale
+        val srcHeight = cropRect.height / scale
 
-        val cropped = Bitmap.createBitmap(bitmap, srcLeft, srcTop, srcWidth, srcHeight)
+        // 出力解像度はソース画素基準。引き構図では画像より大きくなり得るため、
+        // デコード時と同じ上限 (MAX_DECODE_DIMENSION) で全体を縮小してキャップする。
+        var outW = srcWidth.roundToInt().coerceAtLeast(1)
+        var outH = srcHeight.roundToInt().coerceAtLeast(1)
+        val longest = max(outW, outH)
+        if (longest > MAX_DECODE_DIMENSION) {
+            val shrink = MAX_DECODE_DIMENSION.toFloat() / longest
+            outW = (outW * shrink).roundToInt().coerceAtLeast(1)
+            outH = (outH * shrink).roundToInt().coerceAtLeast(1)
+        }
+
+        // クロップ枠 (view px) → 出力 (px) の係数から、画像の描画先矩形を求める。
+        val fx = outW / cropRect.width
+        val fy = outH / cropRect.height
+        val dst = android.graphics.RectF(
+            (offset.x - cropRect.left) * fx,
+            (offset.y - cropRect.top) * fy,
+            (offset.x - cropRect.left + bitmap.width * scale) * fx,
+            (offset.y - cropRect.top + bitmap.height * scale) * fy
+        )
+        val verticalMargins = bitmap.height * scale < cropRect.height - MARGIN_EPSILON
+        val composed = BackgroundFillRenderer.render(
+            bitmap, dst, outW, outH, fill, verticalMargins
+        )
 
         // Save to internal storage (filesDir/wallpapers)
         val dir = WallpaperStorage.dir(context)
@@ -546,17 +656,20 @@ private fun cropAndSave(
         val fileName = WallpaperStorage.newFileName()
         val file = File(dir, fileName)
         FileOutputStream(file).use { out ->
-            cropped.compress(Bitmap.CompressFormat.JPEG, 95, out)
+            composed.compress(Bitmap.CompressFormat.JPEG, 95, out)
         }
-        cropped.recycle()
+        composed.recycle()
 
-        // 正規化クロップ情報（回転後ビットマップ基準）
+        // 正規化クロップ情報（回転後ビットマップ基準・クランプなし）
         val cropData = CropData(
             rotation = rotationDegrees % 360,
-            nLeft = srcLeft.toFloat() / bitmap.width,
-            nTop = srcTop.toFloat() / bitmap.height,
-            nWidth = srcWidth.toFloat() / bitmap.width,
-            nHeight = srcHeight.toFloat() / bitmap.height
+            nLeft = srcLeft / bitmap.width,
+            nTop = srcTop / bitmap.height,
+            nWidth = srcWidth / bitmap.width,
+            nHeight = srcHeight / bitmap.height,
+            bgMode = fill?.modeString(),
+            bgColor = fill?.color,
+            bgColor2 = fill?.color2
         )
 
         // Store only the relative file name so the reference survives a

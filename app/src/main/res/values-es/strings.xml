@@ -52,6 +52,16 @@
     <string name="image_crop_cancel">Cancelar</string>
     <string name="image_crop_done">Listo</string>
     <string name="image_crop_rotate">Girar 90°</string>
+    <string name="image_crop_reset">Restablecer posición</string>
+    <string name="image_crop_bg_title">Fondo de los márgenes</string>
+    <string name="image_crop_bg_message">La imagen no llena la pantalla. Elige cómo rellenar los márgenes.</string>
+    <string name="image_crop_bg_auto">Automático (color a juego con la imagen)</string>
+    <string name="image_crop_bg_solid">Elegir un color</string>
+    <string name="image_crop_bg_gradient">Degradado</string>
+    <string name="image_crop_bg_apply">Aplicar</string>
+    <string name="image_crop_bg_hue">Tono</string>
+    <string name="image_crop_bg_saturation">Saturación</string>
+    <string name="image_crop_bg_brightness">Brillo</string>
 
     <!-- Schedule List Screen -->
     <string name="schedule_list_title">Momento de cambio</string>

@@ -52,6 +52,16 @@
     <string name="image_crop_cancel">ยกเลิก</string>
     <string name="image_crop_done">เสร็จ</string>
     <string name="image_crop_rotate">หมุน 90°</string>
+    <string name="image_crop_reset">รีเซ็ตตำแหน่ง</string>
+    <string name="image_crop_bg_title">พื้นหลังของขอบว่าง</string>
+    <string name="image_crop_bg_message">รูปภาพไม่เต็มหน้าจอ เลือกวิธีเติมขอบว่าง</string>
+    <string name="image_crop_bg_auto">อัตโนมัติ (สีกลมกลืนกับรูป)</string>
+    <string name="image_crop_bg_solid">เลือกสีเอง</string>
+    <string name="image_crop_bg_gradient">ไล่ระดับสี</string>
+    <string name="image_crop_bg_apply">ตกลง</string>
+    <string name="image_crop_bg_hue">เฉดสี</string>
+    <string name="image_crop_bg_saturation">ความอิ่มตัว</string>
+    <string name="image_crop_bg_brightness">ความสว่าง</string>
 
     <!-- Schedule List Screen -->
     <string name="schedule_list_title">จังหวะการสลับ</string>
