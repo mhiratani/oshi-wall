@@ -162,4 +162,11 @@
     <string name="backup_error_unknown_db_version">バックアップのDBバージョンが不明です</string>
     <string name="backup_error_newer_version">新しいバージョンのバックアップです（DB v%1$d）。アプリを更新してください。</string>
     <string name="restore_error_default">復元に失敗しました</string>
+
+    <!-- Software Info (info icon) -->
+    <string name="software_info_title">ソフトウェア情報</string>
+    <string name="software_info_version">バージョン %1$s</string>
+    <string name="software_info_licenses">オープンソースライセンス</string>
+    <string name="software_info_version_history">更新履歴</string>
+    <string name="version_history_empty">更新履歴がありません</string>
 </resources>

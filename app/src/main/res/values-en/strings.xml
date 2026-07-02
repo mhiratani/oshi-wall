@@ -162,4 +162,11 @@
     <string name="backup_error_unknown_db_version">Unknown DB version in the backup.</string>
     <string name="backup_error_newer_version">Backup is from a newer version (DB v%1$d). Please update the app.</string>
     <string name="restore_error_default">Restore failed.</string>
+
+    <!-- Software Info (info icon) -->
+    <string name="software_info_title">Software info</string>
+    <string name="software_info_version">Version %1$s</string>
+    <string name="software_info_licenses">Open source licenses</string>
+    <string name="software_info_version_history">"What's new"</string>
+    <string name="version_history_empty">No release notes available</string>
 </resources>

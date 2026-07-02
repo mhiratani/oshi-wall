@@ -162,4 +162,11 @@
     <string name="backup_error_unknown_db_version">ไม่ทราบเวอร์ชันฐานข้อมูลของไฟล์สำรอง</string>
     <string name="backup_error_newer_version">ไฟล์สำรองมาจากเวอร์ชันที่ใหม่กว่า (DB v%1$d) กรุณาอัปเดตแอป</string>
     <string name="restore_error_default">กู้คืนไม่สำเร็จ</string>
+
+    <!-- Software Info (info icon) -->
+    <string name="software_info_title">ข้อมูลซอฟต์แวร์</string>
+    <string name="software_info_version">เวอร์ชัน %1$s</string>
+    <string name="software_info_licenses">สัญญาอนุญาตโอเพนซอร์ส</string>
+    <string name="software_info_version_history">ประวัติการอัปเดต</string>
+    <string name="version_history_empty">ไม่มีบันทึกการอัปเดต</string>
 </resources>

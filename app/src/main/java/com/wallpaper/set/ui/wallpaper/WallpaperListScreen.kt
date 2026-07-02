@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Wallpaper
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -76,6 +77,9 @@ import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.data.WallpaperStorage
 import com.hilamalu.oshiwall.data.model.Wallpaper
 import com.hilamalu.oshiwall.data.model.WallpaperTarget
+import com.hilamalu.oshiwall.ui.about.OssLicensesDialog
+import com.hilamalu.oshiwall.ui.about.SoftwareInfoDialog
+import com.hilamalu.oshiwall.ui.about.VersionHistoryDialog
 import com.hilamalu.oshiwall.ui.backup.BackupRestoreDialog
 import com.hilamalu.oshiwall.ui.common.resolve
 import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
@@ -97,6 +101,10 @@ fun WallpaperListScreen(
     var showActionDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
+    // ソフトウェア情報（インフォアイコン）と、そこから開くライセンス/更新履歴
+    var showSoftwareInfoDialog by remember { mutableStateOf(false) }
+    var showLicensesDialog by remember { mutableStateOf(false) }
+    var showVersionHistoryDialog by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Photo Picker（複数選択可）。
@@ -191,6 +199,13 @@ fun WallpaperListScreen(
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = stringResource(R.string.wallpaper_list_backup_restore_action)
+                        )
+                    }
+                    // インフォアイコン: ソフトウェア情報（ライセンス・更新履歴）を開く。
+                    IconButton(onClick = { showSoftwareInfoDialog = true }) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = stringResource(R.string.software_info_title)
                         )
                     }
                 },
@@ -320,6 +335,27 @@ fun WallpaperListScreen(
             onDismiss = { showBackupDialog = false },
             onMessage = { msg -> viewModel.showMessage(msg) }
         )
+    }
+
+    // Software info dialog (info icon) → licenses / version history
+    if (showSoftwareInfoDialog) {
+        SoftwareInfoDialog(
+            onDismiss = { showSoftwareInfoDialog = false },
+            onShowLicenses = {
+                showSoftwareInfoDialog = false
+                showLicensesDialog = true
+            },
+            onShowVersionHistory = {
+                showSoftwareInfoDialog = false
+                showVersionHistoryDialog = true
+            }
+        )
+    }
+    if (showLicensesDialog) {
+        OssLicensesDialog(onDismiss = { showLicensesDialog = false })
+    }
+    if (showVersionHistoryDialog) {
+        VersionHistoryDialog(onDismiss = { showVersionHistoryDialog = false })
     }
 
     // Loading overlay while setting wallpaper

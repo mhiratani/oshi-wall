@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.sentry.android)
+    alias(libs.plugins.aboutlibraries.android)
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -22,7 +23,9 @@ val appLocalProps = Properties().also { props ->
 
 android {
     namespace = "com.hilamalu.oshiwall"
-    compileSdk = 36
+    // 37: AboutLibraries 15.x（と、それが引き込む androidx.core 1.19）の要求。
+    // targetSdk は 36 のまま（compileSdk だけ上げてもランタイム挙動は変わらない）。
+    compileSdk = 37
 
     signingConfigs {
         create("release") {
@@ -112,6 +115,48 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+// ──────────────────────────────────────────────────────────────
+// アプリ内「更新履歴」用に fastlane のローカライズ済みチェンジログを
+// assets へ取り込む。生成先: assets/changelogs/<locale>/<versionCode>.txt
+// fastlane/metadata/android/<locale>/changelogs/ が唯一のソース（二重管理しない）。
+// ──────────────────────────────────────────────────────────────
+abstract class GenerateReleaseNotesAssets : DefaultTask() {
+    @get:InputDirectory
+    abstract val metadataDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val outRoot = outputDir.get().asFile.resolve("changelogs")
+        outRoot.deleteRecursively()
+        metadataDir.get().asFile.listFiles { f -> f.isDirectory }?.forEach { localeDir ->
+            val changelogs = localeDir.resolve("changelogs")
+            if (!changelogs.isDirectory) return@forEach
+            val dest = outRoot.resolve(localeDir.name).apply { mkdirs() }
+            changelogs.listFiles { f -> f.isFile && f.extension == "txt" }?.forEach { txt ->
+                txt.copyTo(dest.resolve(txt.name), overwrite = true)
+            }
+        }
+    }
+}
+
+val generateReleaseNotesAssets =
+    tasks.register<GenerateReleaseNotesAssets>("generateReleaseNotesAssets") {
+        metadataDir.set(rootProject.layout.projectDirectory.dir("fastlane/metadata/android"))
+        outputDir.set(layout.buildDirectory.dir("generated/releaseNotesAssets"))
+    }
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            generateReleaseNotesAssets,
+            GenerateReleaseNotesAssets::outputDir
+        )
+    }
+}
+
 // Workaround for AGP 9.x: Android Studio invokes compile-only meta tasks
 // (:app:testClasses / :app:unitTestClasses / :app:androidTestClasses) which no
 // longer exist in AGP 9.x. Register no-op placeholders so syncs/builds from the
@@ -148,6 +193,10 @@ dependencies {
     // ML Kit（サムネイルのスマートクロップ用 注目点検出）
     implementation(libs.mlkit.face.detection)
     implementation(libs.mlkit.subject.segmentation)
+
+    // AboutLibraries（ソフトウェア情報ダイアログの OSS ライセンス表示）
+    implementation(libs.aboutlibraries.core)
+    implementation(libs.aboutlibraries.compose.m3)
 
     // Sentry Android SDK
     implementation(libs.sentry.android)

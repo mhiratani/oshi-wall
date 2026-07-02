@@ -16,6 +16,9 @@ sentryGradle = "6.9.0"
 sentrySdk = "8.43.1"
 mlkitFaceDetection = "17.1.0"
 mlkitSubjectSegmentation = "16.0.0-beta1"
+# 15.x は Kotlin 2.4 でビルドされており、本プロジェクトの Kotlin 2.2 では
+# メタデータ非互換になるため、Kotlin 2.4 移行前の最終版 14.2.1 に固定する。
+aboutLibraries = "14.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -50,9 +53,13 @@ sentry-android-replay = { group = "io.sentry", name = "sentry-android-replay", v
 # ML Kit (unbundled: モデルは Play Services 経由で配信され APK には含まれない)
 mlkit-face-detection = { group = "com.google.android.gms", name = "play-services-mlkit-face-detection", version.ref = "mlkitFaceDetection" }
 mlkit-subject-segmentation = { group = "com.google.android.gms", name = "play-services-mlkit-subject-segmentation", version.ref = "mlkitSubjectSegmentation" }
+# AboutLibraries (OSS ライセンス表示)
+aboutlibraries-core = { group = "com.mikepenz", name = "aboutlibraries-core", version.ref = "aboutLibraries" }
+aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutLibraries" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 sentry-android = { id = "io.sentry.android.gradle", version.ref = "sentryGradle" }
+aboutlibraries-android = { id = "com.mikepenz.aboutlibraries.plugin.android", version.ref = "aboutLibraries" }

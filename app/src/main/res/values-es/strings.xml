@@ -162,4 +162,11 @@
     <string name="backup_error_unknown_db_version">Versión de base de datos desconocida en la copia.</string>
     <string name="backup_error_newer_version">La copia es de una versión más reciente (DB v%1$d). Actualiza la aplicación.</string>
     <string name="restore_error_default">Error en la restauración.</string>
+
+    <!-- Software Info (info icon) -->
+    <string name="software_info_title">Información del software</string>
+    <string name="software_info_version">Versión %1$s</string>
+    <string name="software_info_licenses">Licencias de código abierto</string>
+    <string name="software_info_version_history">Novedades</string>
+    <string name="version_history_empty">No hay notas de la versión</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    AGP 9 の最適化リソースシュリンクは、コードから R.raw.aboutlibraries 経由で
+    しか参照されない生成 JSON を未使用と誤判定して削除するため、明示的に keep する。
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/aboutlibraries" />
