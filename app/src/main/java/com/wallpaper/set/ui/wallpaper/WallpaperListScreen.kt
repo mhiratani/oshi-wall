@@ -86,10 +86,12 @@ fun WallpaperListScreen(
     onEditWallpaper: (Long) -> Unit,
     viewModel: WallpaperListViewModel = viewModel()
 ) {
+    val context = LocalContext.current
     val wallpapers by viewModel.wallpapers.collectAsState()
     val userMessage by viewModel.userMessage.collectAsState()
     val isSettingWallpaper by viewModel.isSettingWallpaper.collectAsState()
     val layoutMode by viewModel.layoutMode.collectAsState()
+
     var showDeleteDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showActionDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
@@ -97,33 +99,50 @@ fun WallpaperListScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Photo Picker（複数選択可）。
-    // - 1枚だけ選択: 従来どおりクロップ画面を経由して登録する。
-    // - 複数選択: 無題の壁紙として一括登録し、クロップやタイトルは
-    //   後から編集画面で個別に行う。
-    var pendingCropUri by remember { mutableStateOf<String?>(null) }
+    // - 1枚だけ選択: クロップ画面で構図を決めてから登録する。ソースは一時 URI を
+    //   内部の元画像へコピーしたもの（クロップ画面には常に内部元画像を渡す）。
+    // - 複数選択: WallpaperImporter でセンタークロップ一括登録。位置調整は
+    //   後から編集画面の「クロップし直す」で行う。
+    // pendingCrop が非 null の間は単票クロップ画面を表示する。
+    var pendingCrop by remember { mutableStateOf<Pair<String, String>?>(null) } // (sourceUri, originalName)
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickMultipleVisualMedia()
     ) { uris ->
         if (uris.size == 1) {
-            pendingCropUri = uris.first().toString()
+            viewModel.prepareOriginalForCrop(uris.first()) { originalName ->
+                if (originalName != null) {
+                    val srcUri = WallpaperStorage
+                        .resolveUri(context, originalName).toString()
+                    pendingCrop = srcUri to originalName
+                }
+            }
         } else {
             viewModel.importWallpapers(uris)
         }
     }
 
-    // Show crop screen as a full-screen overlay for the single-pick flow
-    val cropUri = pendingCropUri
-    if (cropUri != null) {
+    // 単票選択のクロップ画面（フルスクリーンモーダル）
+    val crop = pendingCrop
+    if (crop != null) {
+        val (sourceUri, originalName) = crop
         ImageCropScreen(
-            imageUri = cropUri,
-            onCropComplete = { croppedUri ->
-                viewModel.addCroppedWallpaper(croppedUri)
-                pendingCropUri = null
+            imageUri = sourceUri,
+            originalUri = originalName,
+            onCropComplete = { result ->
+                viewModel.addCroppedWallpaper(
+                    croppedUri = result.croppedUri,
+                    originalUri = result.originalUri,
+                    cropData = result.cropData.toJson()
+                )
+                pendingCrop = null
             },
-            onCancel = { pendingCropUri = null }
+            // キャンセル時: コピー済み元画像は起動時 GC で回収される。
+            onCancel = { pendingCrop = null }
         )
         return
     }
+
+
 
     // Show snackbar when there's a user message. The message is a UiMessage
     // (string-res based) so resolution happens in the user's current locale.

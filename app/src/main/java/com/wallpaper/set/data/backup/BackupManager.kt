@@ -124,12 +124,19 @@ object BackupManager {
                     zip.putEntry(DATA_ENTRY, data.toString().toByteArray(Charsets.UTF_8))
 
                     // image files referenced by wallpapers (use the filenames so
-                    // even legacy absolute-path records resolve correctly)
+                    // even legacy absolute-path records resolve correctly).
+                    // クロップ後 JPG に加え、元画像(originalUri)も含める（3点保存）。
                     val seenFileNames = HashSet<String>()
-                    for (w in wallpapers) {
-                        val file = WallpaperStorage.resolveFile(context, w.imageUri)
+                    val refsToBackup = buildList {
+                        for (w in wallpapers) {
+                            add(w.imageUri)
+                            w.originalUri?.takeIf { it.isNotBlank() }?.let { add(it) }
+                        }
+                    }
+                    for (ref in refsToBackup) {
+                        val file = WallpaperStorage.resolveFile(context, ref)
                         if (!file.exists()) {
-                            Log.w(TAG, "Backup: missing image for wallpaper id=${w.id} uri=${w.imageUri}")
+                            Log.w(TAG, "Backup: missing image file ref=$ref")
                             continue
                         }
                         if (!seenFileNames.add(file.name)) continue
@@ -137,6 +144,7 @@ object BackupManager {
                         file.inputStream().use { it.copyTo(zip) }
                         zip.closeEntry()
                     }
+
                 }
                 BackupResult.Success(
                     wallpaperCount = wallpapers.size,
@@ -300,6 +308,8 @@ object BackupManager {
         put("id", id)
         put("title", title)
         put("imageUri", imageUri)
+        put("originalUri", originalUri ?: JSONObject.NULL)
+        put("cropData", cropData ?: JSONObject.NULL)
         put("createdAt", createdAt)
     }
 
@@ -309,8 +319,13 @@ object BackupManager {
         // Backups store only the relative file name (legacy absolute path
         // records were normalised to filename when written above).
         imageUri = o.optString("imageUri", ""),
+        // originalUri / cropData は v4 で追加。古いバックアップには存在しないため
+        // null 許容で読み込む（レガシー壁紙として扱う）。
+        originalUri = if (o.isNull("originalUri")) null else o.optString("originalUri", "").ifBlank { null },
+        cropData = if (o.isNull("cropData")) null else o.optString("cropData", "").ifBlank { null },
         createdAt = o.optLong("createdAt", System.currentTimeMillis())
     )
+
 
     private fun Schedule.toJson(): JSONObject = JSONObject().apply {
         put("id", id)

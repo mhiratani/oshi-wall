@@ -1,7 +1,10 @@
 package com.hilamalu.oshiwall
 
 import android.app.Application
+import com.hilamalu.oshiwall.data.LegacyOriginalMigration
+import com.hilamalu.oshiwall.data.WallpaperFileGc
 import com.hilamalu.oshiwall.data.db.AppDatabase
+
 import com.hilamalu.oshiwall.data.repository.ScheduleRepository
 import com.hilamalu.oshiwall.data.repository.WallpaperRepository
 import io.sentry.SentryLevel
@@ -10,6 +13,8 @@ import io.sentry.android.core.SentryAndroid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+
 
 /**
  * SetWallpaperApp
@@ -39,7 +44,25 @@ class SetWallpaperApp : Application() {
     override fun onCreate() {
         super.onCreate()
         initSentry()
+        runStartupMaintenance()
     }
+
+    /**
+     * 起動時のデータメンテナンス（バックグラウンド実行）。
+     *  1. レガシー壁紙の元画像一括生成（[LegacyOriginalMigration]・製品版で削除可能）
+     *  2. 孤児画像ファイルの回収（[WallpaperFileGc]）
+     * 1→2 の順序が重要: 先に original を確定させてから GC することで、
+     * まだ参照が付く前のファイルを誤って消さない。
+     */
+    private fun runStartupMaintenance() {
+        applicationScope.launch {
+            val dao = database.wallpaperDao()
+            LegacyOriginalMigration.runIfNeeded(this@SetWallpaperApp, dao)
+            WallpaperFileGc.run(this@SetWallpaperApp, dao)
+        }
+    }
+
+
 
     /**
      * Sentry 初期化

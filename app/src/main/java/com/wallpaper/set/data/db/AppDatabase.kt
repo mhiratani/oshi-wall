@@ -36,7 +36,8 @@ abstract class AppDatabase : RoomDatabase() {
          * backup manifest writer) can record it without duplicating the value.
          * Bump this together with adding a [Migration] in [getDatabase].
          */
-        const val DB_VERSION = 3
+        const val DB_VERSION = 4
+
 
         @Volatile
         private var INSTANCE: AppDatabase? = null
@@ -115,6 +116,20 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * v3 → v4: 非破壊クロップ対応。`wallpapers` に元画像ファイル名
+         * `originalUri` とクロップ矩形の正規化情報 `cropData` を追加する。
+         * どちらも NULL 許容で、既存行（レガシー: 元画像を持たない）は NULL のまま。
+         * 適用に使う `imageUri`（クロップ後 JPG）は従来どおりなので挙動は不変。
+         */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `wallpapers` ADD COLUMN `originalUri` TEXT")
+                db.execSQL("ALTER TABLE `wallpapers` ADD COLUMN `cropData` TEXT")
+            }
+        }
+
+
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -125,7 +140,8 @@ abstract class AppDatabase : RoomDatabase() {
                     // Add .addMigrations(...) here whenever the schema version
                     // changes. Do not add fallbackToDestructiveMigration() — it
                     // would wipe user data on schema mismatch.
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+
                     .build()
                 INSTANCE = instance
                 instance

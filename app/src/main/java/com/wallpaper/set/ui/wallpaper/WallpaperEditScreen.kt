@@ -46,8 +46,25 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.data.model.CropData
+
+/**
+ * クロップ画面を開くために必要な入力。編集画面のローカル状態として保持する。
+ * ソースは常に内部保存済みの元画像（[originalUri]）。
+ *
+ * @param source 元画像の `file://` URI（文字列）
+ * @param originalUri 元画像のファイル名（クロップ結果に引き継ぐ）
+ * @param initialCropData 前回のクロップ矩形（JSON）。復元表示に使う。
+ */
+private data class PendingCrop(
+    val source: String,
+    val originalUri: String,
+    val initialCropData: String? = null
+)
+
 
 @OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 fun WallpaperEditScreen(
     wallpaperId: Long = 0,
@@ -57,8 +74,8 @@ fun WallpaperEditScreen(
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
 
-    // State to hold the original (pre-crop) URI for the crop screen
-    var pendingCropUri by remember { mutableStateOf<String?>(null) }
+    // 「クロップし直す」で開くクロップ画面の入力。ソースは常に内部の元画像。
+    var pendingCrop by remember { mutableStateOf<PendingCrop?>(null) }
 
     LaunchedEffect(wallpaperId) {
         viewModel.loadWallpaper(wallpaperId)
@@ -71,32 +88,37 @@ fun WallpaperEditScreen(
     }
 
     // Photo Picker: Google フォト等のクラウドメディアも選択可能。
-    // クロップ後に内部ストレージへコピーするため一時的な読み取り権限で足りる
-    // (Photo Picker の URI は takePersistableUriPermission 不可)。
+    // 選択したら即座に内部へ取り込む（元画像コピー＋センタークロップ JPG＋cropData）。
+    // ここではクロップ画面を挟まず、位置調整は「クロップし直す」で行う。
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
-        uri?.let {
-            // Instead of directly setting the URI, open the crop screen
-            pendingCropUri = it.toString()
-        }
+        uri?.let { viewModel.importPickedImage(it) }
     }
 
-    // Show crop screen as a full-screen overlay if we have a pending crop URI
-    val cropUri = pendingCropUri
-    if (cropUri != null) {
+    // Show crop screen as a full-screen overlay if we have a pending crop
+    val crop = pendingCrop
+    if (crop != null) {
         ImageCropScreen(
-            imageUri = cropUri,
-            onCropComplete = { croppedUri ->
-                viewModel.updateImageUri(croppedUri)
-                pendingCropUri = null
+            imageUri = crop.source,
+            originalUri = crop.originalUri,
+            initialCropData = CropData.fromJsonOrNull(crop.initialCropData),
+            onCropComplete = { result ->
+                viewModel.updateCropResult(
+                    croppedUri = result.croppedUri,
+                    originalUri = result.originalUri,
+                    cropData = result.cropData.toJson()
+                )
+                pendingCrop = null
             },
             onCancel = {
-                pendingCropUri = null
+                pendingCrop = null
             }
         )
         return
     }
+
+
 
     val isEditing = wallpaperId > 0
 
@@ -152,12 +174,28 @@ fun WallpaperEditScreen(
                                 .clip(MaterialTheme.shapes.medium),
                             contentScale = ContentScale.Crop
                         )
-                        // 現在の画像をクロップし直すボタン。一括取り込みした画像は
-                        // クロップを経ずに登録されるため、ここが唯一のクロップ導線。
+                        // 現在の画像をクロップし直すボタン。ソースは常に元画像
+                        // (originalUri)。通常フローでは取り込み時に必ず元画像を保持し、
+                        // レガシー行も初回起動の一括処理で元画像化されるため originalUri は
+                        // 存在する。万一 null の場合はクロップ済み JPG をソースに
+                        // フォールバックする（それが新たな元画像扱いになる）。
                         FilledTonalIconButton(
                             onClick = {
-                                pendingCropUri = WallpaperStorage
-                                    .resolveUri(context, uiState.imageUri).toString()
+                                val original = uiState.originalUri
+                                pendingCrop = if (!original.isNullOrBlank()) {
+                                    PendingCrop(
+                                        source = WallpaperStorage
+                                            .resolveUri(context, original).toString(),
+                                        originalUri = original,
+                                        initialCropData = uiState.cropData
+                                    )
+                                } else {
+                                    PendingCrop(
+                                        source = WallpaperStorage
+                                            .resolveUri(context, uiState.imageUri).toString(),
+                                        originalUri = uiState.imageUri
+                                    )
+                                }
                             },
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
@@ -168,6 +206,7 @@ fun WallpaperEditScreen(
                                 contentDescription = stringResource(R.string.wallpaper_edit_crop)
                             )
                         }
+
                     }
                 } else {
                     Box(

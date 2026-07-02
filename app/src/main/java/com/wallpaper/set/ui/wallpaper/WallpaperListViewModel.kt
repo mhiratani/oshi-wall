@@ -8,8 +8,10 @@ import androidx.lifecycle.viewModelScope
 import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.SetWallpaperApp
 import com.hilamalu.oshiwall.data.WallpaperApplier
+import com.hilamalu.oshiwall.data.WallpaperImporter
 import com.hilamalu.oshiwall.data.WallpaperStorage
 import com.hilamalu.oshiwall.data.model.Wallpaper
+
 import com.hilamalu.oshiwall.data.model.WallpaperTarget
 import com.hilamalu.oshiwall.ui.common.UiMessage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,17 +77,30 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
     /**
      * Photo Picker で選択された画像を無題の壁紙として一括登録する。
      * Picker の uri は一時的な読み取り権限しかないため、即座に内部ストレージへ
-     * コピーする。クロップやタイトルは後から編集画面で個別に行える。
+     * コピーする。このとき元画像を保持しつつ、デバイスのアスペクト比で
+     * センタークロップした JPG を生成して保存する（3点保存）。
+     * これにより壁紙適用時（左上基準）でも見た目がずれない。位置調整は
+     * 取り込み後に編集画面の「クロップし直す」で非破壊に行える。
      */
     fun importWallpapers(uris: List<Uri>) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
             val context = getApplication<SetWallpaperApp>()
+            val screenAspectRatio = getDeviceAspectRatio(context)
             val imported = withContext(Dispatchers.IO) {
-                uris.mapNotNull { uri -> WallpaperStorage.importImage(context, uri) }
+                uris.mapNotNull { uri ->
+                    WallpaperImporter.importWithCenterCrop(context, uri, screenAspectRatio)
+                }
             }
-            imported.forEach { stored ->
-                repository.insert(Wallpaper(title = "", imageUri = stored))
+            imported.forEach { result ->
+                repository.insert(
+                    Wallpaper(
+                        title = "",
+                        imageUri = result.croppedUri,
+                        originalUri = result.originalUri,
+                        cropData = result.cropData.toJson()
+                    )
+                )
             }
             _userMessage.value = when {
                 imported.isEmpty() -> UiMessage(R.string.message_import_failed)
@@ -96,19 +111,43 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
     }
 
     /**
-     * クロップ済みの1枚を無題の壁紙として登録する。
-     * Photo Picker で1枚だけ選択されたときは（従来どおり）クロップ画面を
-     * 経由するため、こちらの経路で保存される。
+     * 単票選択フロー用: Photo Picker の一時 URI を内部の元画像としてコピーし、
+     * クロップ画面に渡せる内部 URI（file://）とファイル名を返す。失敗時は null。
+     * コピー後にクロップをキャンセルした場合、この元画像は孤児になるが起動時 GC で
+     * 回収される。
      */
-    fun addCroppedWallpaper(imageUri: String) {
+    fun prepareOriginalForCrop(source: Uri, onReady: (originalName: String?) -> Unit) {
         viewModelScope.launch {
-            repository.insert(Wallpaper(title = "", imageUri = imageUri))
+            val context = getApplication<SetWallpaperApp>()
+            val name = withContext(Dispatchers.IO) {
+                WallpaperStorage.importOriginal(context, source)
+            }
+            onReady(name)
+        }
+    }
+
+    /**
+     * クロップ済みの1枚を無題の壁紙として登録する（単票選択→クロップ経由）。
+     * 元画像・クロップ情報も併せて保持する。
+     */
+    fun addCroppedWallpaper(croppedUri: String, originalUri: String, cropData: String?) {
+        viewModelScope.launch {
+            repository.insert(
+                Wallpaper(
+                    title = "",
+                    imageUri = croppedUri,
+                    originalUri = originalUri,
+                    cropData = cropData
+                )
+            )
             _userMessage.value = UiMessage(R.string.message_import_success_single)
         }
     }
 
     fun deleteWallpaper(wallpaper: Wallpaper) {
+
         viewModelScope.launch {
+
             try {
                 // Delete the cropped image file from internal storage if it exists
                 WallpaperStorage.deleteIfExists(getApplication(), wallpaper.imageUri)

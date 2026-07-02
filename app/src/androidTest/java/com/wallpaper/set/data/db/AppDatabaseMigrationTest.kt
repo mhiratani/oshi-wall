@@ -30,7 +30,8 @@ class AppDatabaseMigrationTest {
         private const val TEST_DB = "migration-test"
 
         // Keep in sync with the @Database(version = ...) of AppDatabase.
-        private const val CURRENT_VERSION = 3
+        private const val CURRENT_VERSION = 4
+
     }
 
     @get:Rule
@@ -139,4 +140,40 @@ class AppDatabaseMigrationTest {
         }
         db.close()
     }
+
+    @Test
+    fun migrate3To4_addsOriginalUriAndCropDataDefaultingToNull() {
+        // Create a v3 database with one wallpaper (no originalUri / cropData yet).
+        helper.createDatabase(TEST_DB, 3).apply {
+            insert(
+                "wallpapers",
+                android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE,
+                ContentValues().apply {
+                    put("id", 1L)
+                    put("title", "legacy")
+                    put("imageUri", "wallpaper_1.jpg")
+                    put("createdAt", 1000L)
+                }
+            )
+            close()
+        }
+
+        // Run the migration and validate against the exported v4 schema.
+        val db = helper.runMigrationsAndValidate(
+            TEST_DB,
+            4,
+            true,
+            AppDatabase.MIGRATION_3_4
+        )
+
+        // Existing row gains originalUri / cropData columns, both NULL (legacy).
+        db.query("SELECT originalUri, cropData FROM wallpapers WHERE id = 1").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertTrue(cursor.isNull(0))
+            assertTrue(cursor.isNull(1))
+        }
+        db.close()
+    }
 }
+
+

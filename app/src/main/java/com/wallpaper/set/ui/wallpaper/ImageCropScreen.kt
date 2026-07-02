@@ -59,21 +59,50 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.data.WallpaperStorage
+import com.hilamalu.oshiwall.data.model.CropData
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+/**
+ * クロップ完了時に返す結果。3点保存（元画像＋クロップ座標＋クロップ後JPG）に対応。
+ *
+ * @param croppedUri クロップ後 JPG のファイル名（壁紙適用・サムネに使う）
+ * @param originalUri 元画像のファイル名（非破壊の再クロップ用）。呼び出し側が
+ *   事前に内部保存した元画像を引き継ぐため常に非 null。
+ * @param cropData 元画像に対するクロップ矩形の正規化情報。
+ */
+data class CropResult(
+    val croppedUri: String,
+    val originalUri: String,
+    val cropData: CropData
+)
+
 
 /**
  * フルスクリーンの Dialog として表示するクロップ画面。
  * 呼び出し元の画面に重ねる形だと NavGraph 側のボトムナビ
  * （壁紙/切替タイミング）が残って操作できてしまうため、モーダルにして
  * 背後への操作を遮断する。戻るボタン/外側タップはキャンセル扱い。
+ *
+ * 画像の取り込み（一時 URI → 内部コピー）は呼び出し側の責務。この画面は
+ * 「既に内部保存済みの元画像」を受け取ってクロップし、クロップ後 JPG と
+ * [CropData] を返すことだけに専念する。
+ *
+ * @param imageUri クロップ対象＝内部元画像の `file://` URI（文字列）。
+ * @param originalUri その元画像のファイル名。結果 [CropResult.originalUri] に
+ *   そのまま引き継ぐ（元画像は非破壊で温存される）。
+ * @param initialCropData 前回のクロップ位置。デバイスのアスペクト比と一致する
+ *   場合のみ初期表示に反映し、一致しなければ無視してセンター初期化する。
  */
 @Composable
 fun ImageCropScreen(
     imageUri: String,
-    onCropComplete: (String) -> Unit,
+    originalUri: String,
+    initialCropData: CropData? = null,
+    onCropComplete: (CropResult) -> Unit,
     onCancel: () -> Unit
 ) {
     Dialog(
@@ -85,6 +114,8 @@ fun ImageCropScreen(
     ) {
         ImageCropContent(
             imageUri = imageUri,
+            originalUri = originalUri,
+            initialCropData = initialCropData,
             onCropComplete = onCropComplete,
             onCancel = onCancel
         )
@@ -94,9 +125,12 @@ fun ImageCropScreen(
 @Composable
 private fun ImageCropContent(
     imageUri: String,
-    onCropComplete: (String) -> Unit,
+    originalUri: String,
+    initialCropData: CropData?,
+    onCropComplete: (CropResult) -> Unit,
     onCancel: () -> Unit
 ) {
+
     val context = LocalContext.current
 
     // Get device screen aspect ratio (width / height)
@@ -128,8 +162,13 @@ private fun ImageCropContent(
         }
     }
 
-    // Rotation in 90deg increments (0, 90, 180, 270)
-    var rotationDegrees by remember { mutableIntStateOf(0) }
+    // Rotation in 90deg increments (0, 90, 180, 270). 前回のクロップ情報があれば
+    // その回転から開始する。
+    var rotationDegrees by remember { mutableIntStateOf(initialCropData?.rotation ?: 0) }
+
+    // 前回位置(initialCropData)の復元は初回の初期化時のみ行う。以降の回転操作後は
+    // センター初期化に戻す。
+    var cropDataConsumed by remember { mutableStateOf(false) }
 
     // Display bitmap reflects current rotation. When rotation == 0 we reuse the
     // source bitmap; otherwise we generate a rotated copy. The copy is recycled
@@ -192,14 +231,39 @@ private fun ImageCropContent(
         val cropW = cropRect.width
         val cropH = cropRect.height
 
-        // Compute scale: for portrait images match height; for landscape cover crop rect
-        val newScale = if (bmpH >= bmpW) {
-            val scaleByHeight = cropH / bmpH
-            val scaledW = bmpW * scaleByHeight
-            if (scaledW >= cropW) scaleByHeight else cropW / bmpW
-        } else {
-            max(cropW / bmpW, cropH / bmpH)
+        // 前回のクロップ位置を復元できるか判定する。回転が一致し、まだ復元していない
+        // 状態で、かつ矩形のアスペクト比が現在のデバイス比率とほぼ一致する場合のみ
+        // 厳密復元する（機種変で比率が変わった場合はセンター初期化にフォールバック）。
+        val restore = initialCropData
+        if (restore != null && !cropDataConsumed &&
+            restore.rotation % 360 == rotationDegrees % 360 &&
+            restore.nWidth > 0f && restore.nHeight > 0f
+        ) {
+            val cropAspect = restore.aspectRatio(bmpW.toInt(), bmpH.toInt())
+            val rectAspect = cropW / cropH
+            if (cropAspect > 0f && abs(cropAspect - rectAspect) / rectAspect < 0.02f) {
+                // scale = cropRect幅 / (正規化幅 * bmp幅)
+                val restoredScale = cropW / (restore.nWidth * bmpW)
+                val srcLeft = restore.nLeft * bmpW
+                val srcTop = restore.nTop * bmpH
+                val restoredOffset = Offset(
+                    cropRect.left - srcLeft * restoredScale,
+                    cropRect.top - srcTop * restoredScale
+                )
+                // minScale は画像が矩形を覆える最小倍率。復元倍率がそれ未満に
+                // ならないよう、cover 倍率を下限とする。
+                minScale = computeMinScale(bmpW, bmpH, cropW, cropH)
+                scale = restoredScale.coerceAtLeast(minScale)
+
+                offset = restoredOffset
+                initialized = true
+                cropDataConsumed = true
+                return@LaunchedEffect
+            }
         }
+
+        // Compute scale: for portrait images match height; for landscape cover crop rect
+        val newScale = computeMinScale(bmpW, bmpH, cropW, cropH)
 
         val newOffset = Offset(
             cropRect.center.x - bmpW * newScale / 2f,
@@ -210,6 +274,7 @@ private fun ImageCropContent(
         scale = newScale
         offset = newOffset
         initialized = true
+        cropDataConsumed = true
     }
 
     Box(
@@ -369,15 +434,20 @@ private fun ImageCropContent(
                 )
             }
 
-            Button(
+                Button(
                 onClick = {
-                    val croppedUri = cropAndSave(context, displayBitmap, scale, offset, cropRect)
-                    if (croppedUri != null) {
-                        onCropComplete(croppedUri)
+                    // ソースは常に内部保存済みの元画像。originalUri をそのまま結果に
+                    // 引き継ぐ（元画像は非破壊で温存）。
+                    val result = cropAndSave(
+                        context, displayBitmap, scale, offset, cropRect, rotationDegrees, originalUri
+                    )
+                    if (result != null) {
+                        onCropComplete(result)
                     } else {
                         onCancel()
                     }
                 },
+
                 modifier = Modifier
                     .weight(1f)
                     .height(52.dp)
@@ -388,6 +458,20 @@ private fun ImageCropContent(
                 )
             }
         }
+    }
+}
+
+/**
+ * 画像がクロップ矩形を覆う最小倍率（cover）を求める。縦長画像は高さ基準、
+ * それでも幅が足りなければ幅基準、横長は幅・高さの大きい方に合わせる。
+ */
+private fun computeMinScale(bmpW: Float, bmpH: Float, cropW: Float, cropH: Float): Float {
+    return if (bmpH >= bmpW) {
+        val scaleByHeight = cropH / bmpH
+        val scaledW = bmpW * scaleByHeight
+        if (scaledW >= cropW) scaleByHeight else cropW / bmpW
+    } else {
+        max(cropW / bmpW, cropH / bmpH)
     }
 }
 
@@ -432,15 +516,20 @@ private fun decodeSampledBitmap(context: Context, uri: Uri): Bitmap? {
 }
 
 /**
- * Crop the visible area within the crop rect and save to internal storage.
+ * Crop the visible area within the crop rect, save to internal storage, and
+ * return the resulting file name together with the normalized [CropData] so the
+ * crop position can be restored later for non-destructive re-cropping.
  */
 private fun cropAndSave(
     context: Context,
     bitmap: Bitmap,
     scale: Float,
     offset: Offset,
-    cropRect: Rect
-): String? {
+    cropRect: Rect,
+    rotationDegrees: Int,
+    originalUri: String
+): CropResult? {
+
     return try {
         // Map crop rect back to original bitmap coordinates
         val srcLeft = ((cropRect.left - offset.x) / scale).roundToInt().coerceIn(0, bitmap.width - 1)
@@ -461,9 +550,22 @@ private fun cropAndSave(
         }
         cropped.recycle()
 
+        // 正規化クロップ情報（回転後ビットマップ基準）
+        val cropData = CropData(
+            rotation = rotationDegrees % 360,
+            nLeft = srcLeft.toFloat() / bitmap.width,
+            nTop = srcTop.toFloat() / bitmap.height,
+            nWidth = srcWidth.toFloat() / bitmap.width,
+            nHeight = srcHeight.toFloat() / bitmap.height
+        )
+
         // Store only the relative file name so the reference survives a
         // backup restore / data-dir path change.
-        fileName
+        CropResult(
+            croppedUri = fileName,
+            originalUri = originalUri,
+            cropData = cropData
+        )
     } catch (e: Exception) {
         e.printStackTrace()
         null
