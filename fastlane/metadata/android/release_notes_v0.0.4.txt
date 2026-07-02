@@ -1,0 +1,38 @@
+# Release Name: v0.0.4 - Closed Test
+# Track: Closed Testing
+<en-US>
+Oshi Wall v0.0.4 — Easier importing and instant shuffle.
+
+- Image picking now uses the Android Photo Picker (Google Photos cloud images supported, no storage permission needed)
+- Import multiple wallpapers at once
+- Wallpaper title is now optional; the list shows a thumbnail grid
+- "Shuffle now" from a Quick Settings tile or a home screen widget
+- Only one screen-off schedule can be active per target (others are disabled automatically)
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.4 — 取り込み改善・今すぐシャッフル追加
+
+- 画像選択を Android フォトピッカーに移行（Google フォトのクラウド写真に対応、ストレージ権限が不要に）
+- 複数の壁紙を一括で取り込み可能に
+- 壁紙タイトルを任意項目化し、一覧をサムネイルグリッド表示に変更
+- クイック設定タイルとホームウィジェットから「今すぐシャッフル」
+- 画面OFF時の切替は適用先ごとに1つのみ有効に（他は自動で無効化）
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.4 — Importación más fácil y mezcla instantánea.
+
+- La selección de imágenes ahora usa el Photo Picker de Android (compatible con fotos en la nube de Google Fotos, sin permiso de almacenamiento)
+- Importa varios fondos a la vez
+- El título del fondo ahora es opcional; la lista muestra una cuadrícula de miniaturas
+- "Mezclar ahora" desde un mosaico de ajustes rápidos o un widget de pantalla de inicio
+- Solo una programación «Al apagar pantalla» puede estar activa por destino (las demás se desactivan automáticamente)
+</es-419>
+<th>
+Oshi Wall v0.0.4 — นำเข้าง่ายขึ้น และสุ่มวอลเปเปอร์ได้ทันที
+
+- เลือกภาพผ่าน Photo Picker ของ Android (รองรับภาพบนคลาวด์ของ Google Photos ไม่ต้องใช้สิทธิ์พื้นที่เก็บข้อมูล)
+- นำเข้าวอลเปเปอร์หลายภาพพร้อมกัน
+- ชื่อวอลเปเปอร์เป็นตัวเลือกเสริม รายการแสดงเป็นตารางภาพขนาดย่อ
+- "สุ่มตอนนี้" จากไทล์การตั้งค่าด่วนหรือวิดเจ็ตหน้าจอหลัก
+- กำหนดการ "เมื่อปิดหน้าจอ" ใช้งานได้ครั้งละ 1 รายการต่อปลายทาง (รายการอื่นถูกปิดใช้งานอัตโนมัติ)
+</th>

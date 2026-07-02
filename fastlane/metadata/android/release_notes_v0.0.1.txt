@@ -1,0 +1,40 @@
+<en-US>
+Oshi Wall v0.0.1 — First closed test build.
+
+- Wallpaper library: register and manage images
+- Schedule by time (day of week) or screen-off trigger
+- Home / Lock / Both wallpaper target
+- Multi-wallpaper random shuffle per schedule
+- Image crop before saving
+- Backup & Restore (Google Drive / SAF supported)
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.1 — 初回クローズドテストビルド
+
+- 壁紙ライブラリ：画像の登録・管理
+- スケジュール：時刻＋曜日指定、または画面オフ連動
+- 適用先：ホーム／ロック／両方から選択
+- 複数壁紙のランダムシャッフル
+- 画像クロップ機能
+- バックアップ＆リストア（Google Drive等対応）
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.1 — Primera versión de prueba cerrada.
+
+- Biblioteca de fondos: registra y gestiona imágenes
+- Programación por hora/día o al apagar la pantalla
+- Destino: pantalla de inicio, bloqueo o ambas
+- Rotación aleatoria entre varios fondos
+- Recorte de imagen antes de guardar
+- Copia de seguridad y restauración (compatible con Google Drive / SAF)
+</es-419>
+<th>
+Oshi Wall v0.0.1 — บิลด์ทดสอบแบบปิดครั้งแรก
+
+- คลังวอลเปเปอร์: บันทึกและจัดการภาพ
+- กำหนดเวลาตามชั่วโมง/วัน หรือทริกเกอร์ปิดหน้าจอ
+- เป้าหมาย: หน้าจอหลัก / ล็อก / ทั้งสอง
+- สุ่มวอลเปเปอร์หลายภาพต่อตาราง
+- ครอปภาพก่อนบันทึก
+- สำรองและกู้คืน (รองรับ Google Drive / SAF)
+</th>

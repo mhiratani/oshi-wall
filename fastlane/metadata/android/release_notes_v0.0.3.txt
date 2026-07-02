@@ -1,0 +1,26 @@
+# Release Name: v0.0.3 - Closed Test
+# Track: Closed Testing
+<en-US>
+Oshi Wall v0.0.3 — Bug fixes and icon improvement.
+
+- Fix crash when cropping very large images (e.g. 50MP photos)
+- Refreshed app icon (removed unintended transparency)
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.3 — バグ修正・アイコン改善
+
+- 高解像度画像（例：5000万画素）でクロップ画面がクラッシュする不具合を修正
+- アプリアイコンの余計な透過を修正し、デザインを刷新
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.3 — Correcciones de errores y mejora de ícono.
+
+- Se corrige el bloqueo al recortar imágenes de muy alta resolución (ej. 50MP)
+- Ícono de la app actualizado (se eliminó la transparencia no deseada)
+</es-419>
+<th>
+Oshi Wall v0.0.3 — แก้ไขบัก และปรับปรุงไอคอน
+
+- แก้ไขการหยุดทำงานเมื่อครอปภาพความละเอียดสูงมาก (เช่น 50MP)
+- อัปเดตไอคอนแอป (ลบความโปร่งใสที่ไม่ต้องการออก)
+</th>
