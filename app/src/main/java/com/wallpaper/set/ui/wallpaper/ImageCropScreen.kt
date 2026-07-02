@@ -68,14 +68,10 @@ fun ImageCropScreen(
         getDeviceAspectRatio(context)
     }
 
-    // Load bitmap
+    // Load bitmap, downsampled so it stays drawable on a hardware canvas
     val bitmap = remember(imageUri) {
         try {
-            val uri = Uri.parse(imageUri)
-            // use {} guarantees the stream is closed even if decodeStream throws
-            context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                BitmapFactory.decodeStream(inputStream)
-            }
+            decodeSampledBitmap(context, Uri.parse(imageUri))
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -358,6 +354,46 @@ fun ImageCropScreen(
                 )
             }
         }
+    }
+}
+
+/**
+ * Hardware-accelerated canvases reject bitmaps larger than ~100MB, so cap the
+ * decoded size at 4096px on the longest side (4096 * 4096 * 4B = 64MB). This
+ * also stays within the GPU max texture size of virtually all devices, and is
+ * still well above any screen resolution the crop result will be shown at.
+ */
+private const val MAX_DECODE_DIMENSION = 4096
+
+/**
+ * Decode the image at [uri], subsampling large images so that neither side
+ * exceeds [MAX_DECODE_DIMENSION]. Returns null if the image cannot be opened
+ * or decoded.
+ */
+private fun decodeSampledBitmap(context: Context, uri: Uri): Bitmap? {
+    // First pass: read only the image bounds. Note decodeStream always
+    // returns null with inJustDecodeBounds, so success is checked via
+    // outWidth/outHeight rather than the return value.
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    val boundsStream = context.contentResolver.openInputStream(uri) ?: return null
+    boundsStream.use { inputStream ->
+        BitmapFactory.decodeStream(inputStream, null, bounds)
+    }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    // inSampleSize must be a power of 2; pick the smallest one that brings
+    // both sides under the cap.
+    var inSampleSize = 1
+    while (bounds.outWidth / inSampleSize > MAX_DECODE_DIMENSION ||
+        bounds.outHeight / inSampleSize > MAX_DECODE_DIMENSION
+    ) {
+        inSampleSize *= 2
+    }
+
+    val options = BitmapFactory.Options().apply { this.inSampleSize = inSampleSize }
+    // Re-open the stream for the actual decode.
+    return context.contentResolver.openInputStream(uri)?.use { inputStream ->
+        BitmapFactory.decodeStream(inputStream, null, options)
     }
 }
 
