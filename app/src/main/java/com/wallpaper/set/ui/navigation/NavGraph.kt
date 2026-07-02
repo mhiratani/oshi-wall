@@ -98,10 +98,9 @@ fun SetWallpaperNavGraph() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.WallpaperList.route) {
+                // 追加は一覧の FAB から Photo Picker（複数選択）で直接取り込む。
+                // この画面への遷移は既存壁紙の編集のみ。
                 WallpaperListScreen(
-                    onAddWallpaper = {
-                        navController.navigate(Screen.WallpaperEdit.createRoute())
-                    },
                     onEditWallpaper = { id ->
                         navController.navigate(Screen.WallpaperEdit.createRoute(id))
                     }

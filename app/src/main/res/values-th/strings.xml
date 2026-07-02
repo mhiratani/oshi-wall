@@ -40,6 +40,7 @@
     <string name="wallpaper_edit_pick_image">แตะเพื่อเลือกรูปภาพ</string>
     <string name="wallpaper_edit_label_title">ชื่อ (ไม่บังคับ)</string>
     <string name="wallpaper_edit_placeholder_title">ป้อนชื่อสำหรับวอลเปเปอร์นี้</string>
+    <string name="wallpaper_edit_crop">ครอบตัด</string>
 
     <!-- Image Crop Screen -->
     <string name="image_crop_cancel">ยกเลิก</string>
@@ -119,6 +120,9 @@
 
     <!-- Snackbar / User-facing messages -->
     <string name="message_delete_failed">ลบไม่สำเร็จ</string>
+    <string name="message_import_success">เพิ่มวอลเปเปอร์แล้ว %1$d รายการ</string>
+    <string name="message_import_success_single">เพิ่มวอลเปเปอร์แล้ว</string>
+    <string name="message_import_failed">นำเข้ารูปภาพไม่สำเร็จ</string>
     <string name="message_wallpaper_set_success">ตั้งวอลเปเปอร์เรียบร้อยแล้ว</string>
     <string name="message_image_load_failed">โหลดรูปภาพไม่สำเร็จ</string>
     <string name="message_wallpaper_set_failed">ตั้งวอลเปเปอร์ไม่สำเร็จ: %1$s</string>
