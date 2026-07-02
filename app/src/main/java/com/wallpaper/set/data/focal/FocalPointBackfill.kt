@@ -1,9 +1,11 @@
 package com.hilamalu.oshiwall.data.focal
 
 import android.content.Context
+import android.util.Log
 import com.hilamalu.oshiwall.data.WallpaperStorage
 import com.hilamalu.oshiwall.data.db.WallpaperDao
 import com.hilamalu.oshiwall.data.focal.FocalPointDetector.FocalResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -22,6 +24,8 @@ import kotlinx.coroutines.flow.map
  */
 object FocalPointBackfill {
 
+    private const val TAG = "FocalPointBackfill"
+
     suspend fun run(context: Context, dao: WallpaperDao) {
         // Unavailable だった行。ホットループ（NULL のまま → 同じ emission → 再検出）
         // を避けるため、このプロセスでは再試行しない。
@@ -33,14 +37,23 @@ object FocalPointBackfill {
             .collect { pending ->
                 for (wallpaper in pending) {
                     if (wallpaper.id in unavailable) continue
-                    val file = WallpaperStorage.resolveFile(context, wallpaper.imageUri)
-                    when (val result = FocalPointDetector.detect(file)) {
-                        is FocalResult.Found ->
-                            dao.updateFocalPoint(wallpaper.id, wallpaper.imageUri, result.x, result.y)
-                        FocalResult.None ->
-                            dao.updateFocalPoint(wallpaper.id, wallpaper.imageUri, 0.5f, 0.5f)
-                        FocalResult.Unavailable ->
-                            unavailable += wallpaper.id
+                    try {
+                        val file = WallpaperStorage.resolveFile(context, wallpaper.imageUri)
+                        when (val result = FocalPointDetector.detect(file)) {
+                            is FocalResult.Found ->
+                                dao.updateFocalPoint(wallpaper.id, wallpaper.imageUri, result.x, result.y)
+                            FocalResult.None ->
+                                dao.updateFocalPoint(wallpaper.id, wallpaper.imageUri, 0.5f, 0.5f)
+                            FocalResult.Unavailable ->
+                                unavailable += wallpaper.id
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        // バックフィルは best-effort。1件の失敗（DB 書き込み等）で
+                        // 購読ループごと止めない。同一 emission の再検出も避ける。
+                        Log.w(TAG, "Focal point backfill failed for id=${wallpaper.id}", e)
+                        unavailable += wallpaper.id
                     }
                 }
             }

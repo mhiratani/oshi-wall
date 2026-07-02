@@ -12,6 +12,7 @@ import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
 import java.io.File
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /**
@@ -69,26 +70,24 @@ object FocalPointDetector {
         try {
             val image = InputImage.fromBitmap(bitmap, 0)
 
-            val faceBox = try {
-                faceDetector.process(image).awaitResult()
-                    .map { it.boundingBox }
-                    .unionOrNull()
-            } catch (e: Exception) {
-                return FocalResult.Unavailable
-            }
+            val faceBox = faceDetector.process(image).awaitResult()
+                .map { it.boundingBox }
+                .unionOrNull()
             if (faceBox != null) return faceBox.toFocal(bitmap)
 
-            val subjectBox = try {
-                subjectSegmenter.process(image).awaitResult()
-                    .subjects
-                    .map { Rect(it.startX, it.startY, it.startX + it.width, it.startY + it.height) }
-                    .unionOrNull()
-            } catch (e: Exception) {
-                return FocalResult.Unavailable
-            }
+            val subjectBox = subjectSegmenter.process(image).awaitResult()
+                .subjects
+                .map { Rect(it.startX, it.startY, it.startX + it.width, it.startY + it.height) }
+                .unionOrNull()
             if (subjectBox != null) return subjectBox.toFocal(bitmap)
 
             return FocalResult.None
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // unbundled な ML Kit は Task の失敗だけでなく同期的にも例外を投げうる
+            // （実例: InputImage.fromBitmap 内部の NPE）。全て検出不能として扱う。
+            return FocalResult.Unavailable
         } finally {
             bitmap.recycle()
         }

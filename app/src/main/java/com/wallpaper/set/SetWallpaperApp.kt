@@ -8,9 +8,12 @@ import com.hilamalu.oshiwall.data.focal.FocalPointBackfill
 
 import com.hilamalu.oshiwall.data.repository.ScheduleRepository
 import com.hilamalu.oshiwall.data.repository.WallpaperRepository
+import android.util.Log
+import io.sentry.Sentry
 import io.sentry.SentryLevel
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,8 +42,17 @@ class SetWallpaperApp : Application() {
      * 開始した壁紙適用は最後まで走り切ってほしい」処理はここで launch する
      * （TileService は通知シェードを閉じた直後に unbind → destroy されうるため、
      * サービス自身のスコープだと適用が途中でキャンセルされる）。
+     *
+     * バックグラウンドのメンテナンス作業がアプリを道連れにしないよう、
+     * 漏れた例外はクラッシュさせず Sentry へ非致命エラーとして送る
+     * （Sentry 未初期化時は captureException が no-op なので安全）。
      */
-    val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val applicationScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e ->
+            Log.e("SetWallpaperApp", "Uncaught exception in applicationScope", e)
+            Sentry.captureException(e)
+        }
+    )
 
     override fun onCreate() {
         super.onCreate()
