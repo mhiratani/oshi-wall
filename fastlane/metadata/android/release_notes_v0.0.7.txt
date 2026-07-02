@@ -1,0 +1,26 @@
+# Release Name: v0.0.7 - Closed Test
+# Track: Closed Testing
+<en-US>
+Oshi Wall v0.0.7 — Stability fix
+
+- Fixed a crash that could occur right after launch while detecting subjects in thumbnails on some devices
+- Images that can't be analyzed are now center-cropped and automatically retried on the next launch
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.7 — 安定性の改善
+
+- 一部の端末で、サムネイルの被写体検出中に起動直後アプリが落ちる不具合を修正
+- 検出できない画像は中央に寄せて表示し、次回起動時に自動で再試行するように
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.7 — Mejora de estabilidad
+
+- Se corrigió un fallo que podía ocurrir justo después del inicio al detectar sujetos en las miniaturas en algunos dispositivos
+- Las imágenes que no se pueden analizar ahora se recortan al centro y se reintentan automáticamente en el próximo inicio
+</es-419>
+<th>
+Oshi Wall v0.0.7 — ปรับปรุงความเสถียร
+
+- แก้ไขปัญหาแอปปิดตัวทันทีหลังเปิดใช้งานขณะตรวจจับวัตถุในภาพขนาดย่อบนอุปกรณ์บางรุ่น
+- ภาพที่วิเคราะห์ไม่ได้จะแสดงแบบครอปกึ่งกลางและลองใหม่โดยอัตโนมัติในการเปิดครั้งถัดไป
+</th>

@@ -1,0 +1,4 @@
+Oshi Wall v0.0.7 — Stability fix
+
+- Fixed a crash that could occur right after launch while detecting subjects in thumbnails on some devices
+- Images that can't be analyzed are now center-cropped and automatically retried on the next launch

@@ -1,0 +1,4 @@
+Oshi Wall v0.0.7 — Mejora de estabilidad
+
+- Se corrigió un fallo que podía ocurrir justo después del inicio al detectar sujetos en las miniaturas en algunos dispositivos
+- Las imágenes que no se pueden analizar ahora se recortan al centro y se reintentan automáticamente en el próximo inicio
