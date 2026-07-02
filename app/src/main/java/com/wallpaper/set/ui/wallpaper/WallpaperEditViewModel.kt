@@ -53,8 +53,10 @@ class WallpaperEditViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun save() {
-        val state = _uiState.value
-        if (state.title.isBlank() || state.imageUri.isBlank()) return
+        // Title is optional: an empty string is stored as-is and the UI hides
+        // it wherever blank (thumbnails carry the identification instead).
+        val state = _uiState.value.let { it.copy(title = it.title.trim()) }
+        if (state.imageUri.isBlank()) return
 
         viewModelScope.launch {
             _uiState.value = state.copy(isLoading = true)

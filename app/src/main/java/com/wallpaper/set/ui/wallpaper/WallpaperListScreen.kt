@@ -13,11 +13,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -184,13 +188,30 @@ fun WallpaperListScreen(
 
     // Delete confirmation dialog
     showDeleteDialog?.let { wallpaper ->
+        val context = LocalContext.current
         AlertDialog(
             onDismissRequest = { showDeleteDialog = null },
             title = { Text(stringResource(R.string.wallpaper_list_delete_title)) },
             text = {
-                Text(
-                    stringResource(R.string.wallpaper_list_delete_message, wallpaper.title)
-                )
+                // Identify the wallpaper by thumbnail; the title (when present)
+                // is embedded in the message, otherwise a generic one is used.
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    AsyncImage(
+                        model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
+                        contentDescription = wallpaper.title.ifBlank { null },
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        if (wallpaper.title.isNotBlank())
+                            stringResource(R.string.wallpaper_list_delete_message, wallpaper.title)
+                        else
+                            stringResource(R.string.wallpaper_list_delete_message_untitled)
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
@@ -212,6 +233,7 @@ fun WallpaperListScreen(
     showActionDialog?.let { wallpaper ->
         WallpaperActionDialog(
             title = wallpaper.title,
+            imageUri = wallpaper.imageUri,
             onDismiss = { showActionDialog = null },
             onEdit = {
                 showActionDialog = null
@@ -269,22 +291,38 @@ fun WallpaperListScreen(
 /**
  * 壁紙タップ時に表示するアクション選択ダイアログ。
  * 「編集」「壁紙に設定する」のメニューを縦に並べる。
+ * タイトル部はサムネイル＋タイトル（タイトルは任意なので空なら出さない）。
  */
 @Composable
 fun WallpaperActionDialog(
     title: String,
+    imageUri: String,
     onDismiss: () -> Unit,
     onEdit: () -> Unit,
     onSetWallpaper: () -> Unit
 ) {
+    val context = LocalContext.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
-                text = title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AsyncImage(
+                    model = WallpaperStorage.resolveUri(context, imageUri),
+                    contentDescription = title.ifBlank { null },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop
+                )
+                if (title.isNotBlank()) {
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         },
         text = {
             Column {
@@ -433,34 +471,24 @@ private fun WallpaperGridItem(
             ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column {
-            AsyncImage(
-                model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-                contentDescription = wallpaper.title,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(deviceAspectRatio)
-                    .clip(MaterialTheme.shapes.medium),
-                contentScale = ContentScale.Crop
-            )
-            Column(modifier = Modifier.padding(8.dp)) {
-                Text(
-                    text = wallpaper.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        // タイトルは任意項目になったためカード上には出さない（サムネイルのみ）。
+        AsyncImage(
+            model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
+            contentDescription = wallpaper.title.ifBlank { null },
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(deviceAspectRatio)
+                .clip(MaterialTheme.shapes.medium),
+            contentScale = ContentScale.Crop
+        )
     }
 }
 
 /**
- * 縦並び表示。各行は左に正方形サムネ、右に名前。
+ * 縦並び表示。タイトルは任意項目になったため出さず、3列の正方形サムネグリッド。
  * - タップ → アクション選択ダイアログ（編集 / 壁紙に設定する）
  * - ロングプレス → 削除確認
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WallpaperVerticalList(
     wallpapers: List<Wallpaper>,
@@ -468,17 +496,19 @@ private fun WallpaperVerticalList(
     onLongPress: (Wallpaper) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
 
     LaunchedEffect(wallpapers.size) {
         if (wallpapers.isNotEmpty()) {
-            listState.animateScrollToItem(0)
+            gridState.animateScrollToItem(0)
         }
     }
 
-    LazyColumn(
-        state = listState,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3),
+        state = gridState,
+        contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.fillMaxSize()
     ) {
@@ -502,38 +532,20 @@ private fun WallpaperListItem(
     val context = LocalContext.current
 
     Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = onTap,
-                onLongClick = onLongPress
-            ),
+        modifier = Modifier.combinedClickable(
+            onClick = onTap,
+            onLongClick = onLongPress
+        ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Row(
+        AsyncImage(
+            model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
+            contentDescription = wallpaper.title.ifBlank { null },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // 正方形サムネ
-            AsyncImage(
-                model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-                contentDescription = wallpaper.title,
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            // 名前
-            Text(
-                text = wallpaper.title,
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+                .aspectRatio(1f)
+                .clip(MaterialTheme.shapes.medium),
+            contentScale = ContentScale.Crop
+        )
     }
 }
