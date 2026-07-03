@@ -38,7 +38,7 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
     private val _isSettingWallpaper = MutableStateFlow(false)
     val isSettingWallpaper: StateFlow<Boolean> = _isSettingWallpaper.asStateFlow()
 
-    // ─── レイアウト表示モード（横並び/縦並び）の状態と永続化 ─────────
+    // ─── レイアウト表示モード（プレビュー/クロップ）の状態と永続化 ─────────
     // SharedPreferences に保存して、再起動後も最後に選んだモードを再現する。
     private val prefs = application.getSharedPreferences(
         PREFS_NAME, Context.MODE_PRIVATE
@@ -49,7 +49,7 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
     )
     val layoutMode: StateFlow<WallpaperLayoutMode> = _layoutMode.asStateFlow()
 
-    /** 横/縦の表示モードを切り替えて永続化する。 */
+    /** プレビュー/クロップの表示モードを切り替えて永続化する。 */
     fun setLayoutMode(mode: WallpaperLayoutMode) {
         if (_layoutMode.value == mode) return
         _layoutMode.value = mode
@@ -59,8 +59,8 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
     /** 現在のモードと逆のモードに切り替える便宜メソッド。 */
     fun toggleLayoutMode() {
         val next = when (_layoutMode.value) {
-            WallpaperLayoutMode.GRID_HORIZONTAL -> WallpaperLayoutMode.LIST_VERTICAL
-            WallpaperLayoutMode.LIST_VERTICAL -> WallpaperLayoutMode.GRID_HORIZONTAL
+            WallpaperLayoutMode.PREVIEW -> WallpaperLayoutMode.CROP
+            WallpaperLayoutMode.CROP -> WallpaperLayoutMode.PREVIEW
         }
         setLayoutMode(next)
     }

@@ -16,8 +16,8 @@
     <string name="nav_schedule">จังหวะการสลับ</string>
 
     <!-- Wallpaper List Screen -->
-    <string name="wallpaper_list_switch_to_vertical">สลับเป็นมุมมอง 3 คอลัมน์</string>
-    <string name="wallpaper_list_switch_to_horizontal">สลับเป็นมุมมอง 2 คอลัมน์</string>
+    <string name="wallpaper_list_switch_to_crop">สลับเป็นมุมมองครอบตัด</string>
+    <string name="wallpaper_list_switch_to_preview">สลับเป็นมุมมองพรีวิว</string>
     <string name="wallpaper_list_backup_restore_action">สำรอง / กู้คืน</string>
     <string name="wallpaper_list_add_wallpaper">เพิ่มวอลเปเปอร์</string>
     <string name="wallpaper_list_empty">ยังไม่มีวอลเปเปอร์</string>

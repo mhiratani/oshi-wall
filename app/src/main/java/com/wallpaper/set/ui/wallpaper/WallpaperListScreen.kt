@@ -175,17 +175,17 @@ fun WallpaperListScreen(
                 },
                 actions = {
                     // 表示モード切替ボタン: 歯車の左に配置。
-                    // 横並び中は「縦リスト」アイコン、縦並び中は「グリッド」アイコンを出して、
+                    // プレビュー中は「クロップ」アイコン、クロップ中は「プレビュー」アイコンを出して、
                     // 押下後に切り替わる先のレイアウトを示す（永続化は ViewModel が担当）。
                     IconButton(onClick = { viewModel.toggleLayoutMode() }) {
                         when (layoutMode) {
-                            WallpaperLayoutMode.GRID_HORIZONTAL -> Icon(
+                            WallpaperLayoutMode.PREVIEW -> Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ViewList,
-                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_vertical)
+                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_crop)
                             )
-                            WallpaperLayoutMode.LIST_VERTICAL -> Icon(
+                            WallpaperLayoutMode.CROP -> Icon(
                                 imageVector = Icons.Filled.ViewModule,
-                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_horizontal)
+                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_preview)
                             )
                         }
                     }
@@ -231,18 +231,18 @@ fun WallpaperListScreen(
             EmptyWallpaperContent(modifier = Modifier.padding(paddingValues))
         } else {
             when (layoutMode) {
-                WallpaperLayoutMode.GRID_HORIZONTAL -> {
-                    WallpaperGrid(
+                WallpaperLayoutMode.PREVIEW -> {
+                    WallpaperPreviewGrid(
                         wallpapers = wallpapers,
                         onTap = { showActionDialog = it },
                         onLongPress = { showDeleteDialog = it },
                         modifier = Modifier.padding(paddingValues)
                     )
                 }
-                WallpaperLayoutMode.LIST_VERTICAL -> {
-                    // 縦並び/横並びともに、タップでアクション選択ダイアログ
+                WallpaperLayoutMode.CROP -> {
+                    // プレビュー/クロップともに、タップでアクション選択ダイアログ
                     //（編集 / 壁紙に設定する）を表示し、ロングプレスで削除確認を出す。
-                    WallpaperVerticalList(
+                    WallpaperCropGrid(
                         wallpapers = wallpapers,
                         onTap = { showActionDialog = it },
                         onLongPress = { showDeleteDialog = it },
@@ -513,12 +513,12 @@ private fun EmptyWallpaperContent(modifier: Modifier = Modifier) {
 }
 
 /**
- * デバイス比サムネを2列・縦スクロールで並べるグリッド表示。
+ * プレビュー表示。デバイス比サムネを2列・縦スクロールで並べるグリッド。
  * 列幅は [GridCells.Fixed] が画面幅ぴったりに均等割りするため、固定幅指定は不要。
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WallpaperGrid(
+private fun WallpaperPreviewGrid(
     wallpapers: List<Wallpaper>,
     onTap: (Wallpaper) -> Unit,
     onLongPress: (Wallpaper) -> Unit,
@@ -541,7 +541,7 @@ private fun WallpaperGrid(
         modifier = modifier.fillMaxSize()
     ) {
         items(wallpapers, key = { it.id }) { wallpaper ->
-            WallpaperGridItem(
+            WallpaperPreviewGridItem(
                 wallpaper = wallpaper,
                 onTap = { onTap(wallpaper) },
                 onLongPress = { onLongPress(wallpaper) }
@@ -552,7 +552,7 @@ private fun WallpaperGrid(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WallpaperGridItem(
+private fun WallpaperPreviewGridItem(
     wallpaper: Wallpaper,
     onTap: () -> Unit,
     onLongPress: () -> Unit
@@ -583,12 +583,12 @@ private fun WallpaperGridItem(
 }
 
 /**
- * 縦並び表示。タイトルは任意項目になったため出さず、3列の正方形サムネグリッド。
+ * クロップ表示。タイトルは任意項目になったため出さず、3列の正方形サムネグリッド。
  * - タップ → アクション選択ダイアログ（編集 / 壁紙に設定する）
  * - ロングプレス → 削除確認
  */
 @Composable
-private fun WallpaperVerticalList(
+private fun WallpaperCropGrid(
     wallpapers: List<Wallpaper>,
     onTap: (Wallpaper) -> Unit,
     onLongPress: (Wallpaper) -> Unit,
@@ -611,7 +611,7 @@ private fun WallpaperVerticalList(
         modifier = modifier.fillMaxSize()
     ) {
         items(wallpapers, key = { it.id }) { wallpaper ->
-            WallpaperListItem(
+            WallpaperCropGridItem(
                 wallpaper = wallpaper,
                 onTap = { onTap(wallpaper) },
                 onLongPress = { onLongPress(wallpaper) }
@@ -622,7 +622,7 @@ private fun WallpaperVerticalList(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WallpaperListItem(
+private fun WallpaperCropGridItem(
     wallpaper: Wallpaper,
     onTap: () -> Unit,
     onLongPress: () -> Unit
