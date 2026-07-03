@@ -81,6 +81,7 @@ import com.hilamalu.oshiwall.data.WallpaperStorage
 import com.hilamalu.oshiwall.data.model.DayOfWeek
 import com.hilamalu.oshiwall.data.model.TriggerType
 import com.hilamalu.oshiwall.data.model.WallpaperTarget
+import com.hilamalu.oshiwall.ui.common.SelectionCheckBadge
 import com.hilamalu.oshiwall.ui.common.resolve
 import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
 
@@ -456,23 +457,12 @@ fun ScheduleEditScreen(
                                         alignment = wallpaper.thumbnailAlignment()
                                     )
                                     if (isSelected) {
-                                        Surface(
-                                            shape = CircleShape,
-                                            color = MaterialTheme.colorScheme.primary,
+                                        SelectionCheckBadge(
                                             modifier = Modifier
                                                 .align(Alignment.TopEnd)
-                                                .padding(6.dp)
-                                                .size(24.dp)
-                                        ) {
-                                            Box(contentAlignment = Alignment.Center) {
-                                                Icon(
-                                                    Icons.Default.Check,
-                                                    contentDescription = stringResource(R.string.schedule_edit_selected_check),
-                                                    tint = MaterialTheme.colorScheme.onPrimary,
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                            }
-                                        }
+                                                .padding(6.dp),
+                                            contentDescription = stringResource(R.string.schedule_edit_selected_check)
+                                        )
                                     }
                                 }
                                 // Title is optional; untitled wallpapers show

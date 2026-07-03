@@ -26,12 +26,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
@@ -51,7 +49,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -85,6 +82,7 @@ import com.hilamalu.oshiwall.ui.about.OssLicensesDialog
 import com.hilamalu.oshiwall.ui.about.SoftwareInfoDialog
 import com.hilamalu.oshiwall.ui.about.VersionHistoryDialog
 import com.hilamalu.oshiwall.ui.backup.BackupRestoreDialog
+import com.hilamalu.oshiwall.ui.common.SelectionCheckBadge
 import com.hilamalu.oshiwall.ui.common.resolve
 import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
 import com.hilamalu.oshiwall.ui.theme.KiwiMaru
@@ -554,25 +552,6 @@ private fun EmptyWallpaperContent(modifier: Modifier = Modifier) {
                 text = stringResource(R.string.wallpaper_list_empty),
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
-        }
-    }
-}
-
-/** 複数選択中のサムネに重ねる選択済みバッジ（丸チェックマーク）。 */
-@Composable
-private fun SelectionCheckBadge(modifier: Modifier = Modifier) {
-    Surface(
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.size(24.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                Icons.Default.Check,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(16.dp)
             )
         }
     }
