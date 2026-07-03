@@ -219,11 +219,11 @@ fun WallpaperListScreen(
                     IconButton(onClick = { viewModel.toggleLayoutMode() }) {
                         when (layoutMode) {
                             WallpaperLayoutMode.PREVIEW -> Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ViewList,
+                                imageVector = Icons.Filled.ViewModule,
                                 contentDescription = stringResource(R.string.wallpaper_list_switch_to_crop)
                             )
                             WallpaperLayoutMode.CROP -> Icon(
-                                imageVector = Icons.Filled.ViewModule,
+                                imageVector = Icons.AutoMirrored.Filled.ViewList,
                                 contentDescription = stringResource(R.string.wallpaper_list_switch_to_preview)
                             )
                         }
