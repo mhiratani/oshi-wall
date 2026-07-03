@@ -6,7 +6,6 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +37,6 @@ import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -84,6 +82,8 @@ import com.hilamalu.oshiwall.ui.about.VersionHistoryDialog
 import com.hilamalu.oshiwall.ui.backup.BackupRestoreDialog
 import com.hilamalu.oshiwall.ui.common.SelectionCheckBadge
 import com.hilamalu.oshiwall.ui.common.resolve
+import com.hilamalu.oshiwall.ui.common.selectionBorder
+import com.hilamalu.oshiwall.ui.common.selectionCardElevation
 import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
 import com.hilamalu.oshiwall.ui.theme.KiwiMaru
 
@@ -611,16 +611,12 @@ private fun WallpaperPreviewGridItem(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .then(
-                if (isSelected)
-                    Modifier.border(3.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
-                else Modifier
-            )
+            .selectionBorder(isSelected)
             .combinedClickable(
                 onClick = onTap,
                 onLongClick = onLongPress
             ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 2.dp)
+        elevation = selectionCardElevation(isSelected)
     ) {
         Box {
             // タイトルは任意項目になったためカード上には出さない（サムネイルのみ）。
@@ -696,16 +692,12 @@ private fun WallpaperCropGridItem(
 
     Card(
         modifier = Modifier
-            .then(
-                if (isSelected)
-                    Modifier.border(3.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
-                else Modifier
-            )
+            .selectionBorder(isSelected)
             .combinedClickable(
                 onClick = onTap,
                 onLongClick = onLongPress
             ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 2.dp)
+        elevation = selectionCardElevation(isSelected)
     ) {
         Box {
             AsyncImage(
