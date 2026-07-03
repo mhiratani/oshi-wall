@@ -25,6 +25,7 @@
     <string name="wallpaper_list_delete_title">Eliminar fondo</string>
     <string name="wallpaper_list_selected_count">%1$d seleccionados</string>
     <string name="wallpaper_list_cancel_selection">Cancelar selección</string>
+    <string name="wallpaper_list_add_schedule_from_selection">Agregar programación desde los fondos seleccionados</string>
     <string name="wallpaper_list_delete_selected">Eliminar fondos seleccionados</string>
     <string name="wallpaper_list_delete_selected_message_one">¿Eliminar el fondo seleccionado?\nLas programaciones relacionadas también se eliminarán.</string>
     <string name="wallpaper_list_delete_selected_message">¿Eliminar los %1$d fondos seleccionados?\nLas programaciones relacionadas también se eliminarán.</string>

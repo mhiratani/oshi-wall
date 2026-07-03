@@ -128,7 +128,8 @@ fun SetWallpaperNavGraph() {
                         navController.navigate(Screen.WallpaperEdit.createRoute(id))
                     },
                     selectedIds = selectedWallpaperIds,
-                    onSelectedIdsChange = { selectedWallpaperIds = it }
+                    onSelectedIdsChange = { selectedWallpaperIds = it },
+                    onAddScheduleFromSelection = { showScheduleTriggerDialog = true }
                 )
             }
 

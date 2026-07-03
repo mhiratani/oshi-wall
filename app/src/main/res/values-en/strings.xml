@@ -25,6 +25,7 @@
     <string name="wallpaper_list_delete_title">Delete wallpaper</string>
     <string name="wallpaper_list_selected_count">%1$d selected</string>
     <string name="wallpaper_list_cancel_selection">Cancel selection</string>
+    <string name="wallpaper_list_add_schedule_from_selection">Add schedule from selected wallpapers</string>
     <string name="wallpaper_list_delete_selected">Delete selected wallpapers</string>
     <string name="wallpaper_list_delete_selected_message_one">Delete the selected wallpaper?\nAny related schedules will also be removed.</string>
     <string name="wallpaper_list_delete_selected_message">Delete the %1$d selected wallpapers?\nAny related schedules will also be removed.</string>

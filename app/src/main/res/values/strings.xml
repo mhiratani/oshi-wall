@@ -25,6 +25,7 @@
     <string name="wallpaper_list_delete_title">壁紙を削除</string>
     <string name="wallpaper_list_selected_count">%1$d件選択中</string>
     <string name="wallpaper_list_cancel_selection">選択を解除</string>
+    <string name="wallpaper_list_add_schedule_from_selection">選択した壁紙から切替タイミングを追加</string>
     <string name="wallpaper_list_delete_selected">選択した壁紙を削除</string>
     <string name="wallpaper_list_delete_selected_message_one">選択した壁紙を削除しますか？\n関連する切替タイミングも削除されます。</string>
     <string name="wallpaper_list_delete_selected_message">選択した%1$d件を削除しますか？\n関連する切替タイミングも削除されます。</string>

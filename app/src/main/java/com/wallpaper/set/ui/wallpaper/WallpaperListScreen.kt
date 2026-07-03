@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Wallpaper
@@ -93,6 +94,7 @@ fun WallpaperListScreen(
     onEditWallpaper: (Long) -> Unit,
     selectedIds: Set<Long> = emptySet(),
     onSelectedIdsChange: (Set<Long>) -> Unit = {},
+    onAddScheduleFromSelection: () -> Unit = {},
     viewModel: WallpaperListViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -179,6 +181,16 @@ fun WallpaperListScreen(
         }
     }
 
+    // 複数選択中はヘッダーの背景/文字色を切り替えて、通常時と視覚的に区別する。
+    val headerContainerColor = if (isSelecting)
+        MaterialTheme.colorScheme.secondaryContainer
+    else
+        MaterialTheme.colorScheme.primaryContainer
+    val headerContentColor = if (isSelecting)
+        MaterialTheme.colorScheme.onSecondaryContainer
+    else
+        MaterialTheme.colorScheme.onPrimaryContainer
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -213,51 +225,62 @@ fun WallpaperListScreen(
                     }
                 },
                 actions = {
-                    // 表示モード切替ボタン: 歯車の左に配置。
-                    // プレビュー中は「クロップ」アイコン、クロップ中は「プレビュー」アイコンを出して、
-                    // 押下後に切り替わる先のレイアウトを示す（永続化は ViewModel が担当）。
-                    IconButton(onClick = { viewModel.toggleLayoutMode() }) {
-                        when (layoutMode) {
-                            WallpaperLayoutMode.PREVIEW -> Icon(
-                                imageVector = Icons.Filled.ViewModule,
-                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_crop)
-                            )
-                            WallpaperLayoutMode.CROP -> Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ViewList,
-                                contentDescription = stringResource(R.string.wallpaper_list_switch_to_preview)
+                    if (isSelecting) {
+                        // 複数選択中は通常時のアクション（表示切替・設定・インフォ）を隠し、
+                        // 選択に対して意味のある操作だけに絞ってユーザーの目線を誘導する。
+                        IconButton(onClick = onAddScheduleFromSelection) {
+                            Icon(
+                                imageVector = Icons.Default.Schedule,
+                                contentDescription = stringResource(
+                                    R.string.wallpaper_list_add_schedule_from_selection
+                                )
                             )
                         }
-                    }
-                    // 複数選択中のみ、グリッド切替の横に一括削除のゴミ箱を出す。
-                    if (isSelecting) {
                         IconButton(onClick = { showDeleteSelectedDialog = true }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = stringResource(R.string.wallpaper_list_delete_selected)
                             )
                         }
-                    }
-                    // Gear icon: opens the backup / restore dialog. Placed in
-                    // the wallpaper list header because the user accesses
-                    // backups by analogy with image import flows.
-                    IconButton(onClick = { showBackupDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.wallpaper_list_backup_restore_action)
-                        )
-                    }
-                    // インフォアイコン: ソフトウェア情報（ライセンス・更新履歴）を開く。
-                    IconButton(onClick = { showSoftwareInfoDialog = true }) {
-                        Icon(
-                            imageVector = Icons.Outlined.Info,
-                            contentDescription = stringResource(R.string.software_info_title)
-                        )
+                    } else {
+                        // 表示モード切替ボタン: 歯車の左に配置。
+                        // プレビュー中は「クロップ」アイコン、クロップ中は「プレビュー」アイコンを出して、
+                        // 押下後に切り替わる先のレイアウトを示す（永続化は ViewModel が担当）。
+                        IconButton(onClick = { viewModel.toggleLayoutMode() }) {
+                            when (layoutMode) {
+                                WallpaperLayoutMode.PREVIEW -> Icon(
+                                    imageVector = Icons.Filled.ViewModule,
+                                    contentDescription = stringResource(R.string.wallpaper_list_switch_to_crop)
+                                )
+                                WallpaperLayoutMode.CROP -> Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ViewList,
+                                    contentDescription = stringResource(R.string.wallpaper_list_switch_to_preview)
+                                )
+                            }
+                        }
+                        // Gear icon: opens the backup / restore dialog. Placed in
+                        // the wallpaper list header because the user accesses
+                        // backups by analogy with image import flows.
+                        IconButton(onClick = { showBackupDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = stringResource(R.string.wallpaper_list_backup_restore_action)
+                            )
+                        }
+                        // インフォアイコン: ソフトウェア情報（ライセンス・更新履歴）を開く。
+                        IconButton(onClick = { showSoftwareInfoDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Outlined.Info,
+                                contentDescription = stringResource(R.string.software_info_title)
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    containerColor = headerContainerColor,
+                    titleContentColor = headerContentColor,
+                    navigationIconContentColor = headerContentColor,
+                    actionIconContentColor = headerContentColor
                 ),
                 expandedHeight = 48.dp
             )
