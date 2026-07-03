@@ -9,20 +9,24 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,6 +61,7 @@ import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -415,7 +420,10 @@ fun ScheduleEditScreen(
                     )
                 }
             } else {
+                val listState = rememberLazyListState()
+
                 LazyRow(
+                    state = listState,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(wallpapers, key = { it.id }) { wallpaper ->
@@ -479,6 +487,13 @@ fun ScheduleEditScreen(
                     }
                 }
 
+                HorizontalScrollIndicator(
+                    listState = listState,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp)
+                )
+
                 val selectedCount = uiState.selectedWallpaperIds.size
                 Text(
                     text = when {
@@ -526,5 +541,60 @@ fun ScheduleEditScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * 壁紙選択の横スクロールLazyRowの下に出す、横スクロール可能であることを示す
+ * 簡易スクロールバー。Compose Foundationに標準のスクロールバーが無いため、
+ * [LazyListState] から見えている割合・スクロール位置を概算してトラック内の
+ * つまみの幅・位置に反映する。
+ */
+@Composable
+private fun HorizontalScrollIndicator(
+    listState: LazyListState,
+    modifier: Modifier = Modifier
+) {
+    val progress by remember {
+        derivedStateOf {
+            val layoutInfo = listState.layoutInfo
+            val totalCount = layoutInfo.totalItemsCount
+            val visibleItems = layoutInfo.visibleItemsInfo
+            if (totalCount == 0 || visibleItems.isEmpty()) {
+                return@derivedStateOf 0f to 1f
+            }
+            val itemSizePx = visibleItems.first().size.toFloat()
+            val visibleCount = (layoutInfo.viewportSize.width / itemSizePx).coerceAtLeast(1f)
+            val thumbFraction = (visibleCount / totalCount).coerceIn(0.1f, 1f)
+            val maxIndex = (totalCount - visibleCount).coerceAtLeast(0f)
+            val currentIndex = listState.firstVisibleItemIndex +
+                listState.firstVisibleItemScrollOffset / itemSizePx
+            val scrollFraction = if (maxIndex > 0f) (currentIndex / maxIndex).coerceIn(0f, 1f) else 0f
+            scrollFraction to thumbFraction
+        }
+    }
+    val (scrollFraction, thumbFraction) = progress
+
+    // 全アイテムが収まっていて実際にはスクロール不要なら表示しない。
+    if (thumbFraction >= 1f) return
+
+    val before = scrollFraction * (1f - thumbFraction)
+    val after = (1f - thumbFraction - before).coerceAtLeast(0f)
+
+    Row(
+        modifier = modifier
+            .height(4.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        if (before > 0f) Spacer(Modifier.weight(before))
+        Box(
+            Modifier
+                .weight(thumbFraction)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(2.dp))
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        if (after > 0f) Spacer(Modifier.weight(after))
     }
 }
