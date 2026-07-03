@@ -144,13 +144,20 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    /** 複数選択(長押しで開始)からの一括削除。1件のみの選択もこれで賄う。 */
+    /**
+     * 複数選択(長押しで開始)からの一括削除。1件のみの選択もこれで賄う。
+     * DB削除を先に行うことで、途中で失敗しても「DBには無いのにファイルだけ
+     * 消えている」孤立参照を作らない(逆順だとDB削除失敗時にそれが起こる)。
+     * ファイル削除はブロッキングI/OなのでDispatchers.IOで行う。
+     */
     fun deleteWallpapers(items: List<Wallpaper>) {
         if (items.isEmpty()) return
         viewModelScope.launch {
             try {
-                items.forEach { WallpaperStorage.deleteIfExists(getApplication(), it.imageUri) }
                 repository.deleteMany(items)
+                withContext(Dispatchers.IO) {
+                    items.forEach { WallpaperStorage.deleteIfExists(getApplication(), it.imageUri) }
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 _userMessage.value = UiMessage(R.string.message_delete_failed)
