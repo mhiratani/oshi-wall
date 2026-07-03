@@ -324,8 +324,13 @@ private fun ImageCropContent(
                                     cropRect.left
                                 )
                             } else {
-                                // Image narrower than crop rect: center horizontally
-                                newOffsetX = cropRect.left + (cropRect.width - imgW) / 2f
+                                // Image narrower than crop rect (margins/"引き"):
+                                // let the user freely position it within the
+                                // frame instead of forcing it to stay centered.
+                                newOffsetX = newOffsetX.coerceIn(
+                                    cropRect.left,
+                                    cropRect.right - imgW
+                                )
                             }
                             if (imgH >= cropRect.height) {
                                 newOffsetY = newOffsetY.coerceIn(
@@ -333,8 +338,13 @@ private fun ImageCropContent(
                                     cropRect.top
                                 )
                             } else {
-                                // Image shorter than crop rect: center vertically
-                                newOffsetY = cropRect.top + (cropRect.height - imgH) / 2f
+                                // Image shorter than crop rect (margins/"引き"):
+                                // let the user freely position it within the
+                                // frame instead of forcing it to stay centered.
+                                newOffsetY = newOffsetY.coerceIn(
+                                    cropRect.top,
+                                    cropRect.bottom - imgH
+                                )
                             }
                         }
 
