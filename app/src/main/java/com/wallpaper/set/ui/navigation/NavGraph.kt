@@ -156,6 +156,9 @@ fun SetWallpaperNavGraph() {
                         )
                     },
                     onEditSchedule = { id ->
+                        // 既存スケジュールの編集なので、壁紙一覧からの引き継ぎ分が
+                        // 残っていれば誤って適用されないようクリアしておく。
+                        pendingScheduleWallpaperIds = emptySet()
                         navController.navigate(Screen.ScheduleEdit.createRoute(id))
                     }
                 )
