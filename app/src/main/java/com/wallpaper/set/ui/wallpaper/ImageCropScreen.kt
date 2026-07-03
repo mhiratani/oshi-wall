@@ -312,40 +312,13 @@ private fun ImageCropContent(
                         var newOffsetX = offset.x + pan.x
                         var newOffsetY = offset.y + pan.y
 
-                        // Constrain so image always covers the crop rect.
-                        // Guard against floating-point precision issues where
-                        // imgW/imgH may be marginally smaller than cropRect's
-                        // size at minimum scale, which would produce an
-                        // invalid (min > max) range for coerceIn.
+                        // Constrain each axis so the image stays anchored to the
+                        // crop rect: if it covers that axis, both edges must
+                        // bracket the rect; if it's narrower (margins/"引き"),
+                        // it must stay within the rect but can move freely.
                         if (cropRect != Rect.Zero) {
-                            if (imgW >= cropRect.width) {
-                                newOffsetX = newOffsetX.coerceIn(
-                                    cropRect.right - imgW,
-                                    cropRect.left
-                                )
-                            } else {
-                                // Image narrower than crop rect (margins/"引き"):
-                                // let the user freely position it within the
-                                // frame instead of forcing it to stay centered.
-                                newOffsetX = newOffsetX.coerceIn(
-                                    cropRect.left,
-                                    cropRect.right - imgW
-                                )
-                            }
-                            if (imgH >= cropRect.height) {
-                                newOffsetY = newOffsetY.coerceIn(
-                                    cropRect.bottom - imgH,
-                                    cropRect.top
-                                )
-                            } else {
-                                // Image shorter than crop rect (margins/"引き"):
-                                // let the user freely position it within the
-                                // frame instead of forcing it to stay centered.
-                                newOffsetY = newOffsetY.coerceIn(
-                                    cropRect.top,
-                                    cropRect.bottom - imgH
-                                )
-                            }
+                            newOffsetX = clampAxis(newOffsetX, imgW, cropRect.left, cropRect.right)
+                            newOffsetY = clampAxis(newOffsetY, imgH, cropRect.top, cropRect.bottom)
                         }
 
                         scale = newScale
@@ -565,6 +538,19 @@ private fun computeCoverScale(bmpW: Float, bmpH: Float, cropW: Float, cropH: Flo
 /** 画像全体がクロップ矩形に収まる倍率（fit）。ズーム下限 = 「引き」の限界。 */
 private fun computeFitScale(bmpW: Float, bmpH: Float, cropW: Float, cropH: Float): Float =
     min(cropW / bmpW, cropH / bmpH)
+
+/**
+ * 1 軸分のオフセットを、画像がクロップ枠を覆うかどうかに応じて拘束する。
+ * 覆う場合は画像の両端が枠を挟むように、覆わない場合（余白あり）は画像が
+ * 枠内に収まる範囲で自由に動かせるように制限する。
+ */
+private fun clampAxis(newOffset: Float, imgSize: Float, cropMin: Float, cropMax: Float): Float {
+    return if (imgSize >= cropMax - cropMin) {
+        newOffset.coerceIn(cropMax - imgSize, cropMin)
+    } else {
+        newOffset.coerceIn(cropMin, cropMax - imgSize)
+    }
+}
 
 /**
  * Hardware-accelerated canvases reject bitmaps larger than ~100MB, so cap the
