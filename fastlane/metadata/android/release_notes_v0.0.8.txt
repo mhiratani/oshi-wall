@@ -1,0 +1,34 @@
+# Release Name: v0.0.8 - Closed Test
+# Track: Closed Testing
+<en-US>
+Oshi Wall v0.0.8 — Multi-select and bulk delete for the wallpaper list
+
+- Long-press the wallpaper list to multi-select wallpapers — bulk delete them or jump straight into adding a switch schedule
+- Wallpaper list now shows a 2-column vertical-scrolling grid
+- Fixed a bug where images couldn't be dragged from center in pull compositions
+- Fixed wrapping text on the crop screen's "Cancel" button
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.8 — 壁紙一覧に複数選択・一括削除を追加
+
+- 壁紙一覧で長押しすると複数選択でき、まとめて削除したりそのまま「切替タイミング」の追加に進めるように
+- 壁紙一覧の表示を縦スクロール2列のグリッドに変更
+- 引き構図で画像を中央からドラッグして動かせなかった不具合を修正
+- クロップ画面の「キャンセル」ボタンの文字が折り返される不具合を修正
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.8 — Selección múltiple y eliminación masiva en la lista de fondos
+
+- Mantén pulsado en la lista de fondos para seleccionar varios: elimínalos en bloque o continúa directamente a agregar un horario de cambio
+- La lista de fondos ahora se muestra en una cuadrícula de 2 columnas con desplazamiento vertical
+- Se corrigió un error que impedía arrastrar la imagen desde el centro en composiciones alejadas
+- Se corrigió el texto cortado en el botón "Cancelar" de la pantalla de recorte
+</es-419>
+<th>
+Oshi Wall v0.0.8 — เพิ่มการเลือกหลายรายการและลบพร้อมกันในรายการวอลเปเปอร์
+
+- กดค้างที่รายการวอลเปเปอร์เพื่อเลือกหลายรายการ ลบพร้อมกันหรือไปเพิ่มกำหนดการสลับได้ทันที
+- รายการวอลเปเปอร์แสดงเป็นกริด 2 คอลัมน์แบบเลื่อนแนวตั้ง
+- แก้ไขปัญหาที่ลากภาพจากกึ่งกลางไม่ได้ในองค์ประกอบแบบถอยห่าง
+- แก้ไขข้อความตัดบรรทัดบนปุ่ม "ยกเลิก" ในหน้าจอครอบตัด
+</th>

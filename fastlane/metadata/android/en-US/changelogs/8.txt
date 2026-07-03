@@ -1,0 +1,6 @@
+Oshi Wall v0.0.8 — Multi-select and bulk delete for the wallpaper list
+
+- Long-press the wallpaper list to multi-select wallpapers — bulk delete them or jump straight into adding a switch schedule
+- Wallpaper list now shows a 2-column vertical-scrolling grid
+- Fixed a bug where images couldn't be dragged from center in pull compositions
+- Fixed wrapping text on the crop screen's "Cancel" button

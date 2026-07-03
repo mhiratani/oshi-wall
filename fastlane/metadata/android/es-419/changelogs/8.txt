@@ -1,0 +1,6 @@
+Oshi Wall v0.0.8 — Selección múltiple y eliminación masiva en la lista de fondos
+
+- Mantén pulsado en la lista de fondos para seleccionar varios: elimínalos en bloque o continúa directamente a agregar un horario de cambio
+- La lista de fondos ahora se muestra en una cuadrícula de 2 columnas con desplazamiento vertical
+- Se corrigió un error que impedía arrastrar la imagen desde el centro en composiciones alejadas
+- Se corrigió el texto cortado en el botón "Cancelar" de la pantalla de recorte
