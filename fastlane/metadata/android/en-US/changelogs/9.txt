@@ -1,0 +1,9 @@
+Oshi Wall v0.0.9 — Multi-select polish and stability fixes
+
+- The header now switches to selection actions while multi-selecting
+- The device back button now exits selection mode
+- Fixed multi-select state being lost on screen rotation
+- Fixed a leftover wallpaper selection carrying over when editing an existing schedule
+- Fixed bulk delete order and reliability
+- Fixed the view-toggle icon showing the current view instead of the one it switches to
+- Fixed extra empty space above the header

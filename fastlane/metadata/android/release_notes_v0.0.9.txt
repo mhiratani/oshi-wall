@@ -1,0 +1,46 @@
+# Release Name: v0.0.9 - Closed Test
+# Track: Closed Testing
+<en-US>
+Oshi Wall v0.0.9 — Multi-select polish and stability fixes
+
+- The header now switches to selection actions while multi-selecting
+- The device back button now exits selection mode
+- Fixed multi-select state being lost on screen rotation
+- Fixed a leftover wallpaper selection carrying over when editing an existing schedule
+- Fixed bulk delete order and reliability
+- Fixed the view-toggle icon showing the current view instead of the one it switches to
+- Fixed extra empty space above the header
+</en-US>
+<ja-JP>
+Oshi Wall v0.0.9 — 複数選択まわりの使い勝手と安定性を改善
+
+- 複数選択中はヘッダーが選択操作用の表示に切り替わるように
+- 選択モード中に端末の戻るボタンで選択を解除できるように
+- 画面回転などで複数選択の状態が消える不具合を修正
+- 既存スケジュールの編集時に前回の壁紙選択が残る不具合を修正
+- 一括削除が正しい順序で確実に行われるよう修正
+- 表示切替ボタンのアイコンが切替後ではなく現在の表示を示していた不具合を修正
+- ヘッダー上部に余分な余白ができる不具合を修正
+</ja-JP>
+<es-419>
+Oshi Wall v0.0.9 — Mejoras de usabilidad y estabilidad en la selección múltiple
+
+- El encabezado ahora cambia a acciones de selección durante la selección múltiple
+- El botón Atrás del dispositivo ahora sale del modo de selección
+- Se corrigió la pérdida del estado de selección múltiple al rotar la pantalla
+- Se corrigió que la selección de fondos anterior quedara al editar un horario existente
+- Se corrigió el orden y la fiabilidad de la eliminación masiva
+- Se corrigió que el ícono de cambio de vista mostrara la vista actual en lugar de la siguiente
+- Se corrigió el espacio vacío adicional sobre el encabezado
+</es-419>
+<th>
+Oshi Wall v0.0.9 — ปรับปรุงการใช้งานและความเสถียรของการเลือกหลายรายการ
+
+- ส่วนหัวจะเปลี่ยนเป็นปุ่มสำหรับการเลือกขณะเลือกหลายรายการ
+- ใช้ปุ่มย้อนกลับของเครื่องเพื่อออกจากโหมดเลือกได้แล้ว
+- แก้ไขสถานะการเลือกหลายรายการหายเมื่อหมุนหน้าจอ
+- แก้ไขการเลือกวอลเปเปอร์ครั้งก่อนค้างอยู่เมื่อแก้ไขกำหนดการเดิม
+- แก้ไขลำดับและความเสถียรของการลบพร้อมกัน
+- แก้ไขไอคอนสลับมุมมองที่แสดงมุมมองปัจจุบันแทนมุมมองหลังสลับ
+- แก้ไขช่องว่างส่วนเกินเหนือส่วนหัว
+</th>

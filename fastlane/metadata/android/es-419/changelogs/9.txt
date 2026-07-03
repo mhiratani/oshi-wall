@@ -1,0 +1,9 @@
+Oshi Wall v0.0.9 — Mejoras de usabilidad y estabilidad en la selección múltiple
+
+- El encabezado ahora cambia a acciones de selección durante la selección múltiple
+- El botón Atrás del dispositivo ahora sale del modo de selección
+- Se corrigió la pérdida del estado de selección múltiple al rotar la pantalla
+- Se corrigió que la selección de fondos anterior quedara al editar un horario existente
+- Se corrigió el orden y la fiabilidad de la eliminación masiva
+- Se corrigió que el ícono de cambio de vista mostrara la vista actual en lugar de la siguiente
+- Se corrigió el espacio vacío adicional sobre el encabezado
