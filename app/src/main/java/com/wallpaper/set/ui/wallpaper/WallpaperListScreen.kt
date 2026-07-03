@@ -1,5 +1,6 @@
 package com.hilamalu.oshiwall.ui.wallpaper
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -107,6 +108,11 @@ fun WallpaperListScreen(
     val isSelecting = selectedIds.isNotEmpty()
     val toggleSelection: (Long) -> Unit = { id ->
         onSelectedIdsChange(if (id in selectedIds) selectedIds - id else selectedIds + id)
+    }
+
+    // 選択中は端末の戻るボタンで一覧から抜けるのではなく、まず選択解除する。
+    BackHandler(enabled = isSelecting) {
+        onSelectedIdsChange(emptySet())
     }
 
     var showDeleteSelectedDialog by remember { mutableStateOf(false) }
