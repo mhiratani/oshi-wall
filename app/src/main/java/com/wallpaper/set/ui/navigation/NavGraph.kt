@@ -13,7 +13,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,12 +64,13 @@ fun SetWallpaperNavGraph() {
 
     // 壁紙一覧での複数選択（長押しで開始）。ボトムナビは別コンポーザブルの
     // WallpaperListScreen をまたいで参照する必要があるため、ここに持ち上げる。
-    var selectedWallpaperIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    // rememberSaveableにして、回転やプロセス再生成をまたいでも選択状態を保つ。
+    var selectedWallpaperIds by rememberSaveable { mutableStateOf<Set<Long>>(emptySet()) }
 
     // 複数選択中に「切替タイミング」タブを押したときのトリガー種別選択ダイアログ。
     // 選んだ種別と、そのとき選択されていた壁紙IDをスケジュール追加画面に引き継ぐ。
-    var showScheduleTriggerDialog by remember { mutableStateOf(false) }
-    var pendingScheduleWallpaperIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var showScheduleTriggerDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingScheduleWallpaperIds by rememberSaveable { mutableStateOf<Set<Long>>(emptySet()) }
 
     Scaffold(
         bottomBar = {
