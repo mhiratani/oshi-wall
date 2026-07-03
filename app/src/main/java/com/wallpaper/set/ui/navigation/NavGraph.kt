@@ -1,5 +1,7 @@
 package com.hilamalu.oshiwall.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Schedule
@@ -113,12 +115,20 @@ fun SetWallpaperNavGraph() {
                     }
                 }
             }
-        }
+        },
+        // ステータスバー等の inset は各画面が自前の Scaffold/TopAppBar で処理する。
+        // ここで確保すると TopAppBar 内部の inset 処理と二重になり、
+        // ヘッダー上部にステータスバー分の無駄な余白が生まれる。
+        contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = Screen.WallpaperList.route,
-            modifier = Modifier.padding(innerPadding)
+            // ボトムナビ分として適用した padding は consumed として伝搬し、
+            // 内側の Scaffold が同じ inset を再度確保しないようにする。
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding)
         ) {
             composable(Screen.WallpaperList.route) {
                 // 追加は一覧の FAB から Photo Picker（複数選択）で直接取り込む。
