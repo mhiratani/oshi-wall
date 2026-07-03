@@ -127,6 +127,16 @@ class ScheduleEditViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    /**
+     * 壁紙一覧の複数選択から「切替タイミングを追加」した場合に、選んでいた
+     * 壁紙をあらかじめ選択済みにする。NEWスケジュールのときのみ有効。
+     */
+    fun initSelectedWallpaperIds(ids: Set<Long>) {
+        if (_uiState.value.id == 0L && ids.isNotEmpty()) {
+            _uiState.value = _uiState.value.copy(selectedWallpaperIds = ids)
+        }
+    }
+
     fun canScheduleExactAlarms(): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val alarmManager = getApplication<Application>()

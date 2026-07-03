@@ -115,36 +115,11 @@ fun ScheduleListScreen(
     }
 
     if (showAddDialog) {
-        AlertDialog(
-            onDismissRequest = { showAddDialog = false },
-            title = { Text(stringResource(R.string.schedule_add_dialog_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TriggerType.entries.forEach { type ->
-                        OutlinedButton(
-                            onClick = {
-                                showAddDialog = false
-                                onAddSchedule(type.value)
-                            },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = if (type == TriggerType.SCREEN_OFF)
-                                    Icons.Default.LockClock else Icons.Default.Alarm,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(type.labelRes))
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { showAddDialog = false }) {
-                    Text(stringResource(R.string.common_cancel))
-                }
+        TriggerTypeDialog(
+            onDismiss = { showAddDialog = false },
+            onSelect = { triggerType ->
+                showAddDialog = false
+                onAddSchedule(triggerType)
             }
         )
     }
@@ -169,6 +144,47 @@ fun ScheduleListScreen(
             }
         )
     }
+}
+
+/**
+ * 「切替タイミングを追加」で最初に出す、トリガー種別（時刻指定 / 画面オフ時）の
+ * 選択ダイアログ。壁紙一覧の複数選択から直接スケジュール追加へ入る導線でも
+ * 同じものを使い回す。
+ */
+@Composable
+fun TriggerTypeDialog(
+    onDismiss: () -> Unit,
+    onSelect: (Int) -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.schedule_add_dialog_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TriggerType.entries.forEach { type ->
+                    OutlinedButton(
+                        onClick = { onSelect(type.value) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = if (type == TriggerType.SCREEN_OFF)
+                                Icons.Default.LockClock else Icons.Default.Alarm,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(stringResource(type.labelRes))
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.common_cancel))
+            }
+        }
+    )
 }
 
 @Composable

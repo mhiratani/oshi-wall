@@ -5,6 +5,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,10 +25,14 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.Wallpaper
@@ -45,6 +50,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -86,6 +92,8 @@ import com.hilamalu.oshiwall.ui.theme.KiwiMaru
 @Composable
 fun WallpaperListScreen(
     onEditWallpaper: (Long) -> Unit,
+    selectedIds: Set<Long> = emptySet(),
+    onSelectedIdsChange: (Set<Long>) -> Unit = {},
     viewModel: WallpaperListViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -94,7 +102,14 @@ fun WallpaperListScreen(
     val isSettingWallpaper by viewModel.isSettingWallpaper.collectAsState()
     val layoutMode by viewModel.layoutMode.collectAsState()
 
-    var showDeleteDialog by remember { mutableStateOf<Wallpaper?>(null) }
+    // 長押しで開始する複数選択。選択中はタップがトグルになり、トップバーの
+    // グリッド切替アイコンの横にゴミ箱が出る（一括削除）。
+    val isSelecting = selectedIds.isNotEmpty()
+    val toggleSelection: (Long) -> Unit = { id ->
+        onSelectedIdsChange(if (id in selectedIds) selectedIds - id else selectedIds + id)
+    }
+
+    var showDeleteSelectedDialog by remember { mutableStateOf(false) }
     var showActionDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showTargetDialog by remember { mutableStateOf<Wallpaper?>(null) }
     var showBackupDialog by remember { mutableStateOf(false) }
@@ -165,13 +180,33 @@ fun WallpaperListScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    // ブランドワードマーク: 丸ゴシック(Kiwi Maru)で "Oshi Wall" を表示
-                    Text(
-                        text = "Oshi Wall",
-                        fontFamily = KiwiMaru,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 24.sp
-                    )
+                    if (isSelecting) {
+                        Text(
+                            text = stringResource(
+                                R.string.wallpaper_list_selected_count,
+                                selectedIds.size
+                            )
+                        )
+                    } else {
+                        // ブランドワードマーク: 丸ゴシック(Kiwi Maru)で "Oshi Wall" を表示
+                        Text(
+                            text = "Oshi Wall",
+                            fontFamily = KiwiMaru,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 24.sp
+                        )
+                    }
+                },
+                navigationIcon = {
+                    // 複数選択中のみ、選択解除用の閉じるアイコンを出す。
+                    if (isSelecting) {
+                        IconButton(onClick = { onSelectedIdsChange(emptySet()) }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.wallpaper_list_cancel_selection)
+                            )
+                        }
+                    }
                 },
                 actions = {
                     // 表示モード切替ボタン: 歯車の左に配置。
@@ -186,6 +221,15 @@ fun WallpaperListScreen(
                             WallpaperLayoutMode.CROP -> Icon(
                                 imageVector = Icons.Filled.ViewModule,
                                 contentDescription = stringResource(R.string.wallpaper_list_switch_to_preview)
+                            )
+                        }
+                    }
+                    // 複数選択中のみ、グリッド切替の横に一括削除のゴミ箱を出す。
+                    if (isSelecting) {
+                        IconButton(onClick = { showDeleteSelectedDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.wallpaper_list_delete_selected)
                             )
                         }
                     }
@@ -230,22 +274,30 @@ fun WallpaperListScreen(
         if (wallpapers.isEmpty()) {
             EmptyWallpaperContent(modifier = Modifier.padding(paddingValues))
         } else {
+            // 複数選択中はタップがトグルになり、そうでなければ従来どおり
+            // アクション選択ダイアログを開く。ロングプレスは常に選択のトグル
+            // （まだ選択中でなければそのまま選択開始）。
+            val onTap: (Wallpaper) -> Unit = { wallpaper ->
+                if (isSelecting) toggleSelection(wallpaper.id) else showActionDialog = wallpaper
+            }
+            val onLongPress: (Wallpaper) -> Unit = { wallpaper -> toggleSelection(wallpaper.id) }
+
             when (layoutMode) {
                 WallpaperLayoutMode.PREVIEW -> {
                     WallpaperPreviewGrid(
                         wallpapers = wallpapers,
-                        onTap = { showActionDialog = it },
-                        onLongPress = { showDeleteDialog = it },
+                        selectedIds = selectedIds,
+                        onTap = onTap,
+                        onLongPress = onLongPress,
                         modifier = Modifier.padding(paddingValues)
                     )
                 }
                 WallpaperLayoutMode.CROP -> {
-                    // プレビュー/クロップともに、タップでアクション選択ダイアログ
-                    //（編集 / 壁紙に設定する）を表示し、ロングプレスで削除確認を出す。
                     WallpaperCropGrid(
                         wallpapers = wallpapers,
-                        onTap = { showActionDialog = it },
-                        onLongPress = { showDeleteDialog = it },
+                        selectedIds = selectedIds,
+                        onTap = onTap,
+                        onLongPress = onLongPress,
                         modifier = Modifier.padding(paddingValues)
                     )
                 }
@@ -253,44 +305,33 @@ fun WallpaperListScreen(
         }
     }
 
-    // Delete confirmation dialog
-    showDeleteDialog?.let { wallpaper ->
-        val context = LocalContext.current
+    // Bulk delete confirmation dialog (trash icon while selecting)
+    if (showDeleteSelectedDialog) {
         AlertDialog(
-            onDismissRequest = { showDeleteDialog = null },
+            onDismissRequest = { showDeleteSelectedDialog = false },
             title = { Text(stringResource(R.string.wallpaper_list_delete_title)) },
             text = {
-                // Identify the wallpaper by thumbnail; the title (when present)
-                // is embedded in the message, otherwise a generic one is used.
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AsyncImage(
-                        model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-                        contentDescription = wallpaper.title.ifBlank { null },
-                        modifier = Modifier
-                            .size(96.dp)
-                            .clip(RoundedCornerShape(8.dp)),
-                        contentScale = ContentScale.Crop,
-                        alignment = wallpaper.thumbnailAlignment()
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text(
-                        if (wallpaper.title.isNotBlank())
-                            stringResource(R.string.wallpaper_list_delete_message, wallpaper.title)
-                        else
-                            stringResource(R.string.wallpaper_list_delete_message_untitled)
-                    )
-                }
+                Text(
+                    if (selectedIds.size == 1)
+                        stringResource(R.string.wallpaper_list_delete_selected_message_one)
+                    else
+                        stringResource(
+                            R.string.wallpaper_list_delete_selected_message,
+                            selectedIds.size
+                        )
+                )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.deleteWallpaper(wallpaper)
-                        showDeleteDialog = null
+                        viewModel.deleteWallpapers(wallpapers.filter { it.id in selectedIds })
+                        showDeleteSelectedDialog = false
+                        onSelectedIdsChange(emptySet())
                     }
                 ) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteDialog = null }) {
+                TextButton(onClick = { showDeleteSelectedDialog = false }) {
                     Text(stringResource(R.string.common_cancel))
                 }
             }
@@ -512,6 +553,25 @@ private fun EmptyWallpaperContent(modifier: Modifier = Modifier) {
     }
 }
 
+/** 複数選択中のサムネに重ねる選択済みバッジ（丸チェックマーク）。 */
+@Composable
+private fun SelectionCheckBadge(modifier: Modifier = Modifier) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.size(24.dp)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                Icons.Default.Check,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(16.dp)
+            )
+        }
+    }
+}
+
 /**
  * プレビュー表示。デバイス比サムネを2列・縦スクロールで並べるグリッド。
  * 列幅は [GridCells.Fixed] が画面幅ぴったりに均等割りするため、固定幅指定は不要。
@@ -520,6 +580,7 @@ private fun EmptyWallpaperContent(modifier: Modifier = Modifier) {
 @Composable
 private fun WallpaperPreviewGrid(
     wallpapers: List<Wallpaper>,
+    selectedIds: Set<Long>,
     onTap: (Wallpaper) -> Unit,
     onLongPress: (Wallpaper) -> Unit,
     modifier: Modifier = Modifier
@@ -543,6 +604,7 @@ private fun WallpaperPreviewGrid(
         items(wallpapers, key = { it.id }) { wallpaper ->
             WallpaperPreviewGridItem(
                 wallpaper = wallpaper,
+                isSelected = wallpaper.id in selectedIds,
                 onTap = { onTap(wallpaper) },
                 onLongPress = { onLongPress(wallpaper) }
             )
@@ -554,6 +616,7 @@ private fun WallpaperPreviewGrid(
 @Composable
 private fun WallpaperPreviewGridItem(
     wallpaper: Wallpaper,
+    isSelected: Boolean,
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
@@ -563,33 +626,48 @@ private fun WallpaperPreviewGridItem(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (isSelected)
+                    Modifier.border(3.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
+                else Modifier
+            )
             .combinedClickable(
                 onClick = onTap,
                 onLongClick = onLongPress
             ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 2.dp)
     ) {
-        // タイトルは任意項目になったためカード上には出さない（サムネイルのみ）。
-        AsyncImage(
-            model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-            contentDescription = wallpaper.title.ifBlank { null },
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(deviceAspectRatio)
-                .clip(MaterialTheme.shapes.medium),
-            contentScale = ContentScale.Crop
-        )
+        Box {
+            // タイトルは任意項目になったためカード上には出さない（サムネイルのみ）。
+            AsyncImage(
+                model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
+                contentDescription = wallpaper.title.ifBlank { null },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(deviceAspectRatio)
+                    .clip(MaterialTheme.shapes.medium),
+                contentScale = ContentScale.Crop
+            )
+            if (isSelected) {
+                SelectionCheckBadge(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                )
+            }
+        }
     }
 }
 
 /**
  * クロップ表示。タイトルは任意項目になったため出さず、3列の正方形サムネグリッド。
- * - タップ → アクション選択ダイアログ（編集 / 壁紙に設定する）
- * - ロングプレス → 削除確認
+ * - タップ → アクション選択ダイアログ（編集 / 壁紙に設定する）。複数選択中は選択のトグル。
+ * - ロングプレス → 複数選択の開始/トグル
  */
 @Composable
 private fun WallpaperCropGrid(
     wallpapers: List<Wallpaper>,
+    selectedIds: Set<Long>,
     onTap: (Wallpaper) -> Unit,
     onLongPress: (Wallpaper) -> Unit,
     modifier: Modifier = Modifier
@@ -613,6 +691,7 @@ private fun WallpaperCropGrid(
         items(wallpapers, key = { it.id }) { wallpaper ->
             WallpaperCropGridItem(
                 wallpaper = wallpaper,
+                isSelected = wallpaper.id in selectedIds,
                 onTap = { onTap(wallpaper) },
                 onLongPress = { onLongPress(wallpaper) }
             )
@@ -624,29 +703,45 @@ private fun WallpaperCropGrid(
 @Composable
 private fun WallpaperCropGridItem(
     wallpaper: Wallpaper,
+    isSelected: Boolean,
     onTap: () -> Unit,
     onLongPress: () -> Unit
 ) {
     val context = LocalContext.current
 
     Card(
-        modifier = Modifier.combinedClickable(
-            onClick = onTap,
-            onLongClick = onLongPress
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        modifier = Modifier
+            .then(
+                if (isSelected)
+                    Modifier.border(3.dp, MaterialTheme.colorScheme.primary, MaterialTheme.shapes.medium)
+                else Modifier
+            )
+            .combinedClickable(
+                onClick = onTap,
+                onLongClick = onLongPress
+            ),
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 4.dp else 2.dp)
     ) {
-        AsyncImage(
-            model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
-            contentDescription = wallpaper.title.ifBlank { null },
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(1f)
-                .clip(MaterialTheme.shapes.medium),
-            contentScale = ContentScale.Crop,
-            // 正方形サムネはどセンターではなく、検出した注目点（顔・被写体）を
-            // 中心に寄せて切り抜く（未計算の間はセンター）。
-            alignment = wallpaper.thumbnailAlignment()
-        )
+        Box {
+            AsyncImage(
+                model = WallpaperStorage.resolveUri(context, wallpaper.imageUri),
+                contentDescription = wallpaper.title.ifBlank { null },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(MaterialTheme.shapes.medium),
+                contentScale = ContentScale.Crop,
+                // 正方形サムネはどセンターではなく、検出した注目点（顔・被写体）を
+                // 中心に寄せて切り抜く（未計算の間はセンター）。
+                alignment = wallpaper.thumbnailAlignment()
+            )
+            if (isSelected) {
+                SelectionCheckBadge(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                )
+            }
+        }
     }
 }

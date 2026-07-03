@@ -23,8 +23,11 @@
     <string name="wallpaper_list_empty">ยังไม่มีวอลเปเปอร์</string>
     <string name="wallpaper_list_setting_now">กำลังตั้งวอลเปเปอร์…</string>
     <string name="wallpaper_list_delete_title">ลบวอลเปเปอร์</string>
-    <string name="wallpaper_list_delete_message">ต้องการลบ \"%1$s\" หรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
-    <string name="wallpaper_list_delete_message_untitled">ต้องการลบวอลเปเปอร์นี้หรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
+    <string name="wallpaper_list_selected_count">เลือกแล้ว %1$d รายการ</string>
+    <string name="wallpaper_list_cancel_selection">ยกเลิกการเลือก</string>
+    <string name="wallpaper_list_delete_selected">ลบวอลเปเปอร์ที่เลือก</string>
+    <string name="wallpaper_list_delete_selected_message_one">ต้องการลบวอลเปเปอร์ที่เลือกหรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
+    <string name="wallpaper_list_delete_selected_message">ต้องการลบวอลเปเปอร์ที่เลือกไว้ %1$d รายการหรือไม่?\nรายการตั้งเวลาที่เกี่ยวข้องจะถูกลบไปด้วย</string>
 
     <!-- Wallpaper Action Dialog (tap a wallpaper) -->
     <string name="wallpaper_action_dialog_edit">แก้ไข</string>

@@ -89,6 +89,7 @@ import com.hilamalu.oshiwall.ui.common.thumbnailAlignment
 fun ScheduleEditScreen(
     scheduleId: Long = 0,
     initialTriggerType: Int = 0,
+    initialSelectedWallpaperIds: Set<Long> = emptySet(),
     onNavigateBack: () -> Unit,
     viewModel: ScheduleEditViewModel = viewModel()
 ) {
@@ -100,6 +101,8 @@ fun ScheduleEditScreen(
         viewModel.loadSchedule(scheduleId)
         // For a new schedule, apply the trigger type chosen in the add dialog.
         viewModel.initTriggerType(initialTriggerType)
+        // ...and any wallpapers already selected on the wallpaper list screen.
+        viewModel.initSelectedWallpaperIds(initialSelectedWallpaperIds)
     }
 
     val isScreenOff = uiState.triggerType == TriggerType.SCREEN_OFF.value

@@ -144,14 +144,13 @@ class WallpaperListViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    fun deleteWallpaper(wallpaper: Wallpaper) {
-
+    /** 複数選択(長押しで開始)からの一括削除。1件のみの選択もこれで賄う。 */
+    fun deleteWallpapers(items: List<Wallpaper>) {
+        if (items.isEmpty()) return
         viewModelScope.launch {
-
             try {
-                // Delete the cropped image file from internal storage if it exists
-                WallpaperStorage.deleteIfExists(getApplication(), wallpaper.imageUri)
-                repository.delete(wallpaper)
+                items.forEach { WallpaperStorage.deleteIfExists(getApplication(), it.imageUri) }
+                repository.deleteMany(items)
             } catch (e: Exception) {
                 e.printStackTrace()
                 _userMessage.value = UiMessage(R.string.message_delete_failed)

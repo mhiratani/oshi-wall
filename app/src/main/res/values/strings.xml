@@ -23,8 +23,11 @@
     <string name="wallpaper_list_empty">壁紙がまだ登録されていません</string>
     <string name="wallpaper_list_setting_now">壁紙を設定中…</string>
     <string name="wallpaper_list_delete_title">壁紙を削除</string>
-    <string name="wallpaper_list_delete_message">「%1$s」を削除しますか？\n関連する切替タイミングも削除されます。</string>
-    <string name="wallpaper_list_delete_message_untitled">この壁紙を削除しますか？\n関連する切替タイミングも削除されます。</string>
+    <string name="wallpaper_list_selected_count">%1$d件選択中</string>
+    <string name="wallpaper_list_cancel_selection">選択を解除</string>
+    <string name="wallpaper_list_delete_selected">選択した壁紙を削除</string>
+    <string name="wallpaper_list_delete_selected_message_one">選択した壁紙を削除しますか？\n関連する切替タイミングも削除されます。</string>
+    <string name="wallpaper_list_delete_selected_message">選択した%1$d件を削除しますか？\n関連する切替タイミングも削除されます。</string>
 
     <!-- Wallpaper Action Dialog (tap a wallpaper) -->
     <string name="wallpaper_action_dialog_edit">編集</string>

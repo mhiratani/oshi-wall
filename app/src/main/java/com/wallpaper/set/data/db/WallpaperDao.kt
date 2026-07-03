@@ -51,8 +51,9 @@ interface WallpaperDao {
     )
     suspend fun updateFocalPoint(id: Long, imageUri: String, focalX: Float, focalY: Float)
 
+    /** 複数選択削除用。Roomが単一トランザクションで一括削除する（1件のみも可）。 */
     @Delete
-    suspend fun delete(wallpaper: Wallpaper)
+    suspend fun deleteMany(wallpapers: List<Wallpaper>)
 
     @Query("DELETE FROM wallpapers WHERE id = :id")
     suspend fun deleteById(id: Long)

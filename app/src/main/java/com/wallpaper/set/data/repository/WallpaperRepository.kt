@@ -16,7 +16,7 @@ class WallpaperRepository(private val wallpaperDao: WallpaperDao) {
 
     suspend fun update(wallpaper: Wallpaper) = wallpaperDao.update(wallpaper)
 
-    suspend fun delete(wallpaper: Wallpaper) = wallpaperDao.delete(wallpaper)
+    suspend fun deleteMany(wallpapers: List<Wallpaper>) = wallpaperDao.deleteMany(wallpapers)
 
     suspend fun deleteById(id: Long) = wallpaperDao.deleteById(id)
 }
