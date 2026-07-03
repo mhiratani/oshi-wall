@@ -16,8 +16,8 @@
     <string name="nav_schedule">Switch timing</string>
 
     <!-- Wallpaper List Screen -->
-    <string name="wallpaper_list_switch_to_vertical">Switch to vertical layout</string>
-    <string name="wallpaper_list_switch_to_horizontal">Switch to grid layout</string>
+    <string name="wallpaper_list_switch_to_vertical">Switch to 3-column view</string>
+    <string name="wallpaper_list_switch_to_horizontal">Switch to 2-column view</string>
     <string name="wallpaper_list_backup_restore_action">Backup / Restore</string>
     <string name="wallpaper_list_add_wallpaper">Add wallpaper</string>
     <string name="wallpaper_list_empty">No wallpapers yet.</string>

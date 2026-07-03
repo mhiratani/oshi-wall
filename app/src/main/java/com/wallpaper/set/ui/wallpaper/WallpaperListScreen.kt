@@ -20,13 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ViewList
@@ -235,7 +232,7 @@ fun WallpaperListScreen(
         } else {
             when (layoutMode) {
                 WallpaperLayoutMode.GRID_HORIZONTAL -> {
-                    WallpaperRow(
+                    WallpaperGrid(
                         wallpapers = wallpapers,
                         onTap = { showActionDialog = it },
                         onLongPress = { showDeleteDialog = it },
@@ -515,27 +512,33 @@ private fun EmptyWallpaperContent(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * デバイス比サムネを2列・縦スクロールで並べるグリッド表示。
+ * 列幅は [GridCells.Fixed] が画面幅ぴったりに均等割りするため、固定幅指定は不要。
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun WallpaperRow(
+private fun WallpaperGrid(
     wallpapers: List<Wallpaper>,
     onTap: (Wallpaper) -> Unit,
     onLongPress: (Wallpaper) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
 
     LaunchedEffect(wallpapers.size) {
         if (wallpapers.isNotEmpty()) {
-            listState.animateScrollToItem(0)
+            gridState.animateScrollToItem(0)
         }
     }
 
-    LazyRow(
-        state = listState,
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        state = gridState,
         contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxSize()
     ) {
         items(wallpapers, key = { it.id }) { wallpaper ->
             WallpaperGridItem(
@@ -559,7 +562,7 @@ private fun WallpaperGridItem(
 
     Card(
         modifier = Modifier
-            .width(160.dp)
+            .fillMaxWidth()
             .combinedClickable(
                 onClick = onTap,
                 onLongClick = onLongPress
