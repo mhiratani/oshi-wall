@@ -17,11 +17,14 @@ import androidx.core.content.ContextCompat
 import com.hilamalu.oshiwall.R
 import com.hilamalu.oshiwall.SetWallpaperApp
 import com.hilamalu.oshiwall.data.model.TriggerType
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Resident foreground service that listens for [Intent.ACTION_SCREEN_OFF] and
@@ -37,6 +40,11 @@ import kotlinx.coroutines.launch
 class ScreenWallpaperService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // Serializes wallpaper applies: rapid screen off/on/off can deliver a second
+    // SCREEN_OFF while the previous apply is still writing shuffle state
+    // (lastWallpaperId/markShown), and applyNext is not transactional.
+    private val applyMutex = Mutex()
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -89,23 +97,36 @@ class ScreenWallpaperService : Service() {
         )
         wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS)
 
-        scope.launch {
-            try {
+        val job = scope.launch {
+            applyMutex.withLock {
                 try {
                     val schedules =
                         app.scheduleRepository.getEnabledByTriggerType(TriggerType.SCREEN_OFF.value)
                     for (schedule in schedules) {
                         try {
                             ScheduleWallpaperApplier.applyNext(this@ScreenWallpaperService, app, schedule)
+                        } catch (e: CancellationException) {
+                            throw e
                         } catch (e: Exception) {
                             Log.e(TAG, "Failed to apply wallpaper for schedule ${schedule.id}", e)
                         }
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Throwable) {
                     Log.e(TAG, "Failed to process screen-off event", e)
                 }
-            } finally {
-                wakeLock.release()
+            }
+        }
+        // invokeOnCompletion (not finally) so the release also runs when
+        // scope.cancel() from onDestroy kills the job before its body ever starts.
+        // runCatching because the timed acquire can auto-release concurrently and
+        // release() on an already-released lock throws.
+        job.invokeOnCompletion {
+            runCatching {
+                if (wakeLock.isHeld) {
+                    wakeLock.release()
+                }
             }
         }
     }
