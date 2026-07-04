@@ -67,6 +67,7 @@
     <string name="image_crop_bg_hue">Hue</string>
     <string name="image_crop_bg_saturation">Saturation</string>
     <string name="image_crop_bg_brightness">Brightness</string>
+    <string name="image_crop_bg_pick_from_image">Tap the image to pick a color</string>
 
     <!-- Schedule List Screen -->
     <string name="schedule_list_title">Switch timing</string>

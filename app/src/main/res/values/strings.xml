@@ -67,6 +67,7 @@
     <string name="image_crop_bg_hue">色相</string>
     <string name="image_crop_bg_saturation">彩度</string>
     <string name="image_crop_bg_brightness">明度</string>
+    <string name="image_crop_bg_pick_from_image">画像をタップして色を選択</string>
 
     <!-- Schedule List Screen -->
     <string name="schedule_list_title">切替タイミング</string>
