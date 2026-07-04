@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.IBinder
+import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
@@ -74,19 +75,37 @@ class ScreenWallpaperService : Service() {
 
     private fun applyForAllScreenOffSchedules() {
         val app = applicationContext as SetWallpaperApp
+
+        // onReceive() returns immediately after launching this coroutine, so without
+        // a wake lock the CPU can suspend right after the screen turns off, pausing
+        // the DB/bitmap/WallpaperManager work until the next time the device wakes
+        // up (e.g. unlock). Acquiring here, synchronously while the broadcast is
+        // still being delivered (not inside the coroutine), guarantees the lock is
+        // held before the CPU gets a chance to suspend.
+        val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val wakeLock = powerManager.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "$TAG:screenOffApply"
+        )
+        wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS)
+
         scope.launch {
             try {
-                val schedules =
-                    app.scheduleRepository.getEnabledByTriggerType(TriggerType.SCREEN_OFF.value)
-                for (schedule in schedules) {
-                    try {
-                        ScheduleWallpaperApplier.applyNext(this@ScreenWallpaperService, app, schedule)
-                    } catch (e: Exception) {
-                        Log.e(TAG, "Failed to apply wallpaper for schedule ${schedule.id}", e)
+                try {
+                    val schedules =
+                        app.scheduleRepository.getEnabledByTriggerType(TriggerType.SCREEN_OFF.value)
+                    for (schedule in schedules) {
+                        try {
+                            ScheduleWallpaperApplier.applyNext(this@ScreenWallpaperService, app, schedule)
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Failed to apply wallpaper for schedule ${schedule.id}", e)
+                        }
                     }
+                } catch (e: Throwable) {
+                    Log.e(TAG, "Failed to process screen-off event", e)
                 }
-            } catch (e: Throwable) {
-                Log.e(TAG, "Failed to process screen-off event", e)
+            } finally {
+                wakeLock.release()
             }
         }
     }
@@ -125,5 +144,6 @@ class ScreenWallpaperService : Service() {
         private const val TAG = "ScreenWallpaperService"
         private const val CHANNEL_ID = "screen_off_wallpaper"
         private const val NOTIFICATION_ID = 1001
+        private const val WAKE_LOCK_TIMEOUT_MS = 10_000L
     }
 }
