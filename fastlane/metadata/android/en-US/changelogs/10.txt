@@ -1,0 +1,5 @@
+Oshi Wall v1.0.0 — First stable release
+
+- Added an eyedropper to the solid-color background picker so you can lift a color straight from the source image (a magnifier follows your finger for precise picks)
+- Fixed wallpaper changes made while the screen is off not applying until the next unlock
+- Hardened the switching logic so rapidly turning the screen on and off no longer causes conflicting updates

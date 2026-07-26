@@ -1,0 +1,30 @@
+# Release Name: v1.0.0 - Production
+# Track: 製品版 (Production)
+<en-US>
+Oshi Wall v1.0.0 — First stable release
+
+- Added an eyedropper to the solid-color background picker so you can lift a color straight from the source image (a magnifier follows your finger for precise picks)
+- Fixed wallpaper changes made while the screen is off not applying until the next unlock
+- Hardened the switching logic so rapidly turning the screen on and off no longer causes conflicting updates
+</en-US>
+<ja-JP>
+Oshi Wall v1.0.0 — 正式版リリース
+
+- 余白背景の単色選択に、元画像から色を吸い取るスポイト機能を追加（ドラッグ中はルーペで拡大表示され、狙った色を選びやすくなりました）
+- 画面OFF中の壁紙切替が、次にロックを解除するまで反映されないことがある不具合を修正
+- 画面のON/OFFを短時間に繰り返しても切替処理が競合しないよう内部処理を安定化
+</ja-JP>
+<es-419>
+Oshi Wall v1.0.0 — Primera versión estable
+
+- Se agregó un cuentagotas al selector de color sólido del fondo para tomar el color directamente de la imagen original (una lupa sigue tu dedo para elegir con precisión)
+- Se corrigió que los cambios de fondo de pantalla con la pantalla apagada no se aplicaran hasta el siguiente desbloqueo
+- Se reforzó la lógica de cambio para que encender y apagar la pantalla rápidamente no genere actualizaciones en conflicto
+</es-419>
+<th>
+Oshi Wall v1.0.0 — เวอร์ชันเสถียรแรก
+
+- เพิ่มเครื่องมือดูดสีในตัวเลือกสีพื้นหลังแบบสีเดียว เพื่อเลือกสีจากภาพต้นฉบับได้โดยตรง (มีแว่นขยายตามนิ้วเพื่อเลือกได้แม่นยำ)
+- แก้ไขการเปลี่ยนวอลเปเปอร์ขณะหน้าจอดับที่ไม่มีผลจนกว่าจะปลดล็อกครั้งถัดไป
+- ปรับปรุงการทำงานภายในให้การเปิด/ปิดหน้าจอซ้ำ ๆ อย่างรวดเร็วไม่ทำให้การเปลี่ยนวอลเปเปอร์ขัดแย้งกัน
+</th>

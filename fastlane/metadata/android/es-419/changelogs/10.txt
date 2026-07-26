@@ -1,0 +1,5 @@
+Oshi Wall v1.0.0 — Primera versión estable
+
+- Se agregó un cuentagotas al selector de color sólido del fondo para tomar el color directamente de la imagen original (una lupa sigue tu dedo para elegir con precisión)
+- Se corrigió que los cambios de fondo de pantalla con la pantalla apagada no se aplicaran hasta el siguiente desbloqueo
+- Se reforzó la lógica de cambio para que encender y apagar la pantalla rápidamente no genere actualizaciones en conflicto
