@@ -21,6 +21,12 @@ val appLocalProps = Properties().also { props ->
     if (f.exists()) f.inputStream().use { props.load(it) }
 }
 
+// 版の番号は main のコミットの数にする（開発と配布のルール 3章）。手で上げない
+val commitCount: Int = providers.exec {
+    commandLine("git", "rev-list", "--count", "HEAD")
+    isIgnoreExitValue = true
+}.standardOutput.asText.get().trim().toIntOrNull() ?: 1
+
 android {
     namespace = "com.hilamalu.oshiwall"
     // 37: AboutLibraries 15.x（と、それが引き込む androidx.core 1.19）の要求。
@@ -41,8 +47,9 @@ android {
         applicationId = "com.hilamalu.oshiwall"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "1.0.0"
+        versionCode = commitCount
+        // メジャー・マイナーは手で決める。最後の桁はコミットの数
+        versionName = "1.0.$commitCount"
 
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -117,7 +124,8 @@ ksp {
 
 // ──────────────────────────────────────────────────────────────
 // アプリ内「更新履歴」用に fastlane のローカライズ済みチェンジログを
-// assets へ取り込む。生成先: assets/changelogs/<locale>/<versionCode>.txt
+// assets へ取り込む。生成先: assets/changelogs/<locale>/<版>.txt
+// 版はストアに出したときの versionName の「メジャー.マイナー」（例: 1.1.txt）。versionCode はコミットの数なので使わない
 // fastlane/metadata/android/<locale>/changelogs/ が唯一のソース（二重管理しない）。
 // ──────────────────────────────────────────────────────────────
 abstract class GenerateReleaseNotesAssets : DefaultTask() {
