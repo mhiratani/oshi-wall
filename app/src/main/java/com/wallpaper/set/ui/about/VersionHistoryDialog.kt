@@ -35,11 +35,14 @@ import kotlinx.coroutines.withContext
 
 /**
  * 1 リリース分のノート。ソースは fastlane のローカライズ済みチェンジログで、
- * ビルド時に assets/changelogs/<locale>/<versionCode>.txt として取り込まれる
+ * ビルド時に assets/changelogs/<locale>/<版>.txt として取り込まれる。版はストアに出したときの
+ * versionName の「メジャー.マイナー」（例: 1.1）。versionCode はコミットの数なので名前に使わない
+ * （開発と配布のルール 3章）
  * （app/build.gradle.kts の generateReleaseNotesAssets 参照）。
  */
 private data class ReleaseNote(
-    val versionCode: Int,
+    /** ファイル名の版（例: "1.0"）。並べ替えとリストのキーに使う。 */
+    val version: String,
     /** 1行目（例: "Oshi Wall v0.0.5 — クロップの表示ズレを修正"）。 */
     val heading: String,
     /** 2行目以降の本文。 */
@@ -106,7 +109,7 @@ fun VersionHistoryDialog(onDismiss: () -> Unit) {
                             .padding(padding),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)
                     ) {
-                        items(loaded, key = { it.versionCode }) { note ->
+                        items(loaded, key = { it.version }) { note ->
                             Text(
                                 text = note.heading,
                                 style = MaterialTheme.typography.titleMedium,
@@ -151,15 +154,31 @@ private fun loadReleaseNotes(context: Context): List<ReleaseNote> {
     val files = runCatching { assets.list("changelogs/$dir")?.toList() }
         .getOrNull().orEmpty()
     return files
-        .mapNotNull { name -> name.removeSuffix(".txt").toIntOrNull()?.let { it to name } }
-        .sortedByDescending { it.first }
-        .mapNotNull { (code, name) ->
+        .mapNotNull { name ->
+            val version = name.removeSuffix(".txt")
+            versionParts(version)?.let { Triple(version, it, name) }
+        }
+        .sortedWith { a, b -> compareVersions(b.second, a.second) }
+        .mapNotNull { (version, _, name) ->
             runCatching {
                 val text = assets.open("changelogs/$dir/$name")
                     .bufferedReader(Charsets.UTF_8).use { it.readText() }.trim()
                 val heading = text.lineSequence().firstOrNull().orEmpty()
                 val body = text.lineSequence().drop(1).joinToString("\n").trim()
-                ReleaseNote(versionCode = code, heading = heading, body = body)
+                ReleaseNote(version = version, heading = heading, body = body)
             }.getOrNull()
         }
+}
+
+/** "1.0" や "0.0.5" を数の並びにする。数でない部分があれば null。 */
+private fun versionParts(version: String): List<Int>? =
+    version.split('.').map { it.toIntOrNull() ?: return null }
+
+/** 版を前の桁から比べる。桁が足りない方は 0 とみなす（1.0 と 1.0.0 は同じ）。 */
+private fun compareVersions(a: List<Int>, b: List<Int>): Int {
+    for (i in 0 until maxOf(a.size, b.size)) {
+        val c = a.getOrElse(i) { 0 }.compareTo(b.getOrElse(i) { 0 })
+        if (c != 0) return c
+    }
+    return 0
 }
