@@ -89,7 +89,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
+            // local.properties に鍵があるときだけ Gradle で署名する（Android Studio から AAB を作るとき）。
+            // GitHub Actions には無いので、署名なしで作り build_apk.sh が署名する
+            if (appLocalProps.getProperty("KEYSTORE_PATH", "").isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
         debug {
             isDebuggable = true
