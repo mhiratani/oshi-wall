@@ -261,7 +261,8 @@ val sentryOrgName: String = run {
         lp.inputStream().use { p.load(it) }
         v = (p.getProperty("SENTRY_ORG") ?: "").trim()
     }
-    v
+    // GitHub Actions では gradle.properties の値を使う
+    v.ifEmpty { providers.gradleProperty("SENTRY_ORG").orNull?.trim() ?: "" }
 }
 val sentryProjectName: String = run {
     var v = System.getenv("SENTRY_PROJECT") ?: ""
@@ -271,7 +272,8 @@ val sentryProjectName: String = run {
         lp.inputStream().use { p.load(it) }
         v = (p.getProperty("SENTRY_PROJECT") ?: "").trim()
     }
-    v
+    // GitHub Actions では gradle.properties の値を使う
+    v.ifEmpty { providers.gradleProperty("SENTRY_PROJECT").orNull?.trim() ?: "" }
 }
 val sentryServerUrl: String = run {
     var v = System.getenv("SENTRY_URL") ?: ""
