@@ -23,3 +23,6 @@
 *.apk
 *.aab
 **/.kotlin
+
+# Cloudflare Wrangler（プライバシーポリシーの Pages 公開）が作る手元の状態
+/.wrangler/
